@@ -12,6 +12,17 @@ body {
   @apply min-h-screen bg-[#00265B];
 }
 
+/* Graphics are decorative: never selectable, never draggable. */
+img,
+svg,
+canvas,
+picture,
+video {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 ::selection {
   background-color: #00b7e4;
   color: #001E53;

@@ -19,23 +19,54 @@ function App() {
 			noisePatternSize={130}
 			noisePatternRefreshInterval={2}
 		>
-			<div className="px-[10vw] md:px-[25vw]py-[5vh] text-white flex justify-center items-center min-h-screen">
+			<div className="px-[10vw] md:px-[25vw] text-white flex justify-center items-center min-h-screen py-20">
 				<div className="flex flex-col gap-6">
 					<div className="flex items-center justify-between">
 						<div>
 							<p className="font-headline text-4xl font-black">TIKA CAPON</p>
-							<p className="font-semibold">Product Architect & Engineer</p>
 						</div>
 
-						<img src="/clover.svg" alt="Clover" className="h-15 hidden sm:block" draggable={false} />
+						<img
+							src="/clover.svg"
+							alt="Clover"
+							className="h-15 hidden sm:block"
+							draggable={false}
+						/>
 					</div>
 					<p className="max-w-[692px]">
-						Building product at <a href="https://interfere.com" target="_blank" rel="noopener noreferrer" className="hover:underline">Interfere Inc.</a><br /><br />
-						Mechanical Engineering at UCL (via Tufts University)<br /><br /> 
-						Last summer I was at <a href="https://delphi.ai" target="_blank" rel="noopener noreferrer" className="hover:underline">Delphi</a>: AWS infra, growth engineering, and full-stack development
+						Mechanical Engineering at UCL (via Tufts University)
 						<br />
-						<br />I am obsessed with autonomy, aesthetics, and efficiency. I
-						build things to learn how they break, then I build them again.
+						Currently in London, working on atoms.
+						<br />
+						<br />I built the agent harness behind{" "}
+						<a
+							href="https://interfere.com"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="group"
+						>
+							<span className="relative before:absolute before:inset-0 before:bg-[url(/companies/interfere.svg)] before:bg-[length:1.25rem] before:bg-left before:bg-no-repeat before:content-['']">
+								{"\u00a0\u00a0\u00a0"}
+							</span>
+							<span className="group-hover:underline">Interfere</span>
+						</a>
+						's self-healing software. Durable agent execution in production: resume semantics, bounded fan-out,
+						investigation timeline.  Before that, AWS infra and growth engineering at{" "}
+						<a
+							href="https://delphi.ai"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="group"
+						>
+							<span className="relative before:absolute before:inset-0 before:bg-[url(/companies/delphi.svg)] before:bg-[length:1rem] before:bg-left before:bg-no-repeat before:content-['']">
+								{"\u00a0\u00a0\u00a0"}
+							</span>
+							<span className="group-hover:underline">Delphi</span>
+						</a>
+						: AWS infra, growth engineering, and full-stack development.
+						<br />
+						<br />
+						When software costs nothing, the bottleneck moves to atoms.
 					</p>
 					<div className="flex justify-between items-center">
 						<div className="flex gap-2">
@@ -58,10 +89,18 @@ function App() {
 					</div>
 
 					<div className="flex justify-between font-semibold">
-						<a href="https://x.com/iocapon" className="hover:underline" title="SOCIAL">
+						<a
+							href="https://x.com/iocapon"
+							className="hover:underline"
+							title="SOCIAL"
+						>
 							X
 						</a>
-						<a href="mailto:tika@capon.io" className="hover:underline" title="EMAIL">
+						<a
+							href="mailto:tika@capon.io"
+							className="hover:underline"
+							title="EMAIL"
+						>
 							Email
 						</a>
 						<a
@@ -71,7 +110,11 @@ function App() {
 						>
 							LinkedIn
 						</a>
-						<a href="https://github.com/tika" className="hover:underline" title="WORK">
+						<a
+							href="https://github.com/tika"
+							className="hover:underline"
+							title="WORK"
+						>
 							GitHub
 						</a>
 					</div>

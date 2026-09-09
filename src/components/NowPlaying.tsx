@@ -55,6 +55,7 @@ function NowPlayingDetails({ discordId }: { discordId: Types.Snowflake }) {
 					src={albumArt}
 					alt={`${song} by ${artist}`}
 					className="w-16 h-16 object-cover shrink-0 rounded"
+					draggable={false}
 				/>
 			)}
 		</div>
