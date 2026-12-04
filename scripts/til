@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+file="$repo/til/$(date +%F).md"
+
+case "${1:-}" in
+  "")
+    touch "$file"
+    "${EDITOR:-nano}" "$file"
+    ;;
+  ship)
+    git -C "$repo" add til
+    git -C "$repo" commit -m "til: $(date +%F)"
+    git -C "$repo" push
+    ;;
+  show)
+    cat "$file" 2>/dev/null || echo "nothing yet today"
+    ;;
+  *)
+    echo "- $*" >> "$file"
+    cat "$file"
+    ;;
+esac

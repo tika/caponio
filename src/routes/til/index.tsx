@@ -22,17 +22,8 @@ export const Route = createFileRoute("/til/")({
 
 function Til() {
 	return (
-		<div className="til" style={{ display: "flex", alignItems: "flex-start" }}>
-			<nav
-				style={{
-					position: "sticky",
-					top: 0,
-					maxHeight: "100vh",
-					overflowY: "auto",
-					padding: "0 2em 0 1em",
-					flexShrink: 0,
-				}}
-			>
+		<div className="til">
+			<nav>
 				<p>
 					<a href="/">capon.io</a> / til
 					<br />
@@ -46,12 +37,11 @@ function Til() {
 					))}
 				</ul>
 			</nav>
-			<main style={{ maxWidth: "40em", paddingBottom: "50vh" }}>
+			<main>
 				<h1>Today I Learned</h1>
 				{tilDays.map((day) => (
 					<section key={day.date} id={day.date}>
 						<h2>{formatDay(day.date)}</h2>
-						{/* biome-ignore lint/security/noDangerouslySetInnerHtml: rendered from my own markdown files */}
 						<div dangerouslySetInnerHTML={{ __html: day.html }} />
 					</section>
 				))}

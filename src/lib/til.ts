@@ -1,6 +1,3 @@
-// Today I Learned: one markdown file per day in /til, named YYYY-MM-DD.md.
-// Files are bundled at build time, so a new entry ships with the next deploy.
-
 const files = import.meta.glob("/til/*.md", {
 	query: "?raw",
 	import: "default",
@@ -8,8 +5,8 @@ const files = import.meta.glob("/til/*.md", {
 }) as Record<string, string>;
 
 export type TilDay = {
-	date: string; // YYYY-MM-DD
-	html: string; // rendered bullet list
+	date: string;
+	html: string;
 };
 
 export const tilDays: TilDay[] = Object.entries(files)
@@ -20,7 +17,6 @@ export const tilDays: TilDay[] = Object.entries(files)
 	.filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day.date))
 	.sort((a, b) => b.date.localeCompare(a.date));
 
-// Dates are calendar days, read as UTC so they never shift with the server's timezone.
 export function dayToDate(date: string) {
 	return new Date(`${date}T00:00:00Z`);
 }
@@ -43,7 +39,6 @@ export function escapeHtml(text: string) {
 		.replaceAll('"', "&quot;");
 }
 
-// Inline markdown: `code`, [text](url), **bold**, *italic*.
 function renderInline(text: string) {
 	return escapeHtml(text)
 		.replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -52,10 +47,9 @@ function renderInline(text: string) {
 		.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 }
 
-// Bullet lists with nesting by indent ("- " or "* "). Other lines become paragraphs.
 function renderBullets(markdown: string) {
 	let html = "";
-	const depths: number[] = []; // indent of each open <ul>
+	const depths: number[] = [];
 
 	const closeTo = (indent: number) => {
 		while (depths.length && depths[depths.length - 1] > indent) {

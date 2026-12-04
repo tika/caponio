@@ -27,6 +27,14 @@
 			"recommended": true
 		}
 	},
+	"overrides": [
+		{
+			"includes": ["**/src/routes/til/index.tsx"],
+			"linter": {
+				"rules": { "security": { "noDangerouslySetInnerHtml": "off" } }
+			}
+		}
+	],
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "double"
