@@ -10,11 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TilIndexRouteImport } from './routes/til/index'
+import { Route as TilRssDotxmlRouteImport } from './routes/til/rss[.]xml'
 import { Route as ApiInterfereSplatRouteImport } from './routes/api/interfere/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TilIndexRoute = TilIndexRouteImport.update({
+  id: '/til/',
+  path: '/til/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TilRssDotxmlRoute = TilRssDotxmlRouteImport.update({
+  id: '/til/rss.xml',
+  path: '/til/rss.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiInterfereSplatRoute = ApiInterfereSplatRouteImport.update({
@@ -25,27 +37,35 @@ const ApiInterfereSplatRoute = ApiInterfereSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/til/rss.xml': typeof TilRssDotxmlRoute
+  '/til/': typeof TilIndexRoute
   '/api/interfere/$': typeof ApiInterfereSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/til/rss.xml': typeof TilRssDotxmlRoute
+  '/til': typeof TilIndexRoute
   '/api/interfere/$': typeof ApiInterfereSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/til/rss.xml': typeof TilRssDotxmlRoute
+  '/til/': typeof TilIndexRoute
   '/api/interfere/$': typeof ApiInterfereSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/interfere/$'
+  fullPaths: '/' | '/til/rss.xml' | '/til/' | '/api/interfere/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/interfere/$'
-  id: '__root__' | '/' | '/api/interfere/$'
+  to: '/' | '/til/rss.xml' | '/til' | '/api/interfere/$'
+  id: '__root__' | '/' | '/til/rss.xml' | '/til/' | '/api/interfere/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  TilRssDotxmlRoute: typeof TilRssDotxmlRoute
+  TilIndexRoute: typeof TilIndexRoute
   ApiInterfereSplatRoute: typeof ApiInterfereSplatRoute
 }
 
@@ -56,6 +76,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/til/': {
+      id: '/til/'
+      path: '/til'
+      fullPath: '/til/'
+      preLoaderRoute: typeof TilIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/til/rss.xml': {
+      id: '/til/rss.xml'
+      path: '/til/rss.xml'
+      fullPath: '/til/rss.xml'
+      preLoaderRoute: typeof TilRssDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/interfere/$': {
@@ -70,6 +104,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  TilRssDotxmlRoute: TilRssDotxmlRoute,
+  TilIndexRoute: TilIndexRoute,
   ApiInterfereSplatRoute: ApiInterfereSplatRoute,
 }
 export const routeTree = rootRouteImport

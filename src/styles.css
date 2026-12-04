@@ -33,6 +33,18 @@ code {
     monospace;
 }
 
+/* /til is plain browser-default HTML: undo the site theme and Tailwind's reset. */
+body:has(.til) {
+  all: revert;
+}
+.til,
+.til * {
+  all: revert;
+}
+.til {
+  font-family: "Literata", Georgia, serif;
+}
+
 .font-headline {
   font-family: "Syne", sans-serif;
 }
