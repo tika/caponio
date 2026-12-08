@@ -6,6 +6,7 @@
     "dev": "vite dev --port 5005",
     "build": "vite build",
     "serve": "vite preview",
+    "deploy": "vite build && wrangler deploy",
     "test": "vitest run",
     "format": "biome format",
     "lint": "biome lint",
@@ -26,7 +27,6 @@
     "clsx": "^2.1.1",
     "cnfast": "^0.0.8",
     "lucide-react": "^0.544.0",
-    "nitro": "latest",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tailwind-merge": "^3.4.0",
@@ -36,6 +36,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.4",
+    "@cloudflare/vite-plugin": "^1.72.1",
     "@tanstack/devtools-vite": "^0.3.11",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.2.0",
@@ -48,7 +49,8 @@
     "typescript": "^5.7.2",
     "vite": "^8.0.13",
     "vitest": "^3.0.5",
-    "web-vitals": "^5.1.0"
+    "web-vitals": "^5.1.0",
+    "wrangler": "^4.171.1"
   },
   "packageManager": "pnpm@10.22.0+sha512.bf049efe995b28f527fd2b41ae0474ce29186f7edcb3bf545087bd61fbbebb2bf75362d1307fda09c2d288e1e499787ac12d4fcb617a974718a6051f2eee741c"
 }
