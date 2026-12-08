@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { formatDay, tilDays } from "@/lib/til";
+import { formatDay, getTilDays } from "@/lib/til";
 
 export const Route = createFileRoute("/til/")({
 	head: () => ({
@@ -17,10 +17,12 @@ export const Route = createFileRoute("/til/")({
 			},
 		],
 	}),
+	loader: () => getTilDays(),
 	component: Til,
 });
 
 function Til() {
+	const tilDays = Route.useLoaderData();
 	return (
 		<div className="til">
 			<nav>

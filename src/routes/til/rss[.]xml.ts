@@ -1,13 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { dayToDate, escapeHtml, formatDay, tilDays } from "@/lib/til";
+import {
+	CACHE_HEADER,
+	dayToDate,
+	escapeHtml,
+	formatDay,
+	loadTilDays,
+} from "@/lib/til";
 
 const SITE = "https://capon.io";
 
 export const Route = createFileRoute("/til/rss.xml")({
 	server: {
 		handlers: {
-			GET: () => {
-				const items = tilDays
+			GET: async () => {
+				const items = (await loadTilDays())
 					.map((day) => {
 						const link = `${SITE}/til#${day.date}`;
 						return `<item>
@@ -35,7 +41,7 @@ ${items}
 				return new Response(xml, {
 					headers: {
 						"Content-Type": "application/rss+xml; charset=utf-8",
-						"Cache-Control": "public, max-age=3600",
+						"Cache-Control": CACHE_HEADER,
 					},
 				});
 			},
