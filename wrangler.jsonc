@@ -4,5 +4,10 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "capon.io", "custom_domain": true },
+    { "pattern": "www.capon.io", "custom_domain": true }
+  ]
 }
