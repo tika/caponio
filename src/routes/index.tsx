@@ -36,8 +36,6 @@ function App() {
 					<p className="max-w-[692px]">
 						Mechanical Engineering at UCL (via Tufts University)
 						<br />
-						Currently in London, working on atoms.
-						<br />
 						<br />I built the agent harness behind{" "}
 						<a
 							href="https://interfere.com"
@@ -66,7 +64,7 @@ function App() {
 						: AWS infra, growth engineering, and full-stack development.
 						<br />
 						<br />
-						When software costs nothing, the bottleneck moves to atoms.
+						When software becomes cheap, the bottleneck shifts to atoms
 					</p>
 					<div className="flex justify-between items-center">
 						<div className="flex gap-2">
@@ -116,6 +114,13 @@ function App() {
 							title="WORK"
 						>
 							GitHub
+            </a>
+            <a
+							href="https://delphi.co/tika"
+							className="hover:underline"
+							title="TWIN"
+						>
+							Delphi
 						</a>
 					</div>
 				</div>
