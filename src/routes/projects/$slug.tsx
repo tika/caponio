@@ -95,7 +95,7 @@ function ProjectDetailPage() {
 								<ArrowLeft className="w-3.5 h-3.5 shrink-0" />
 								<span>Back</span>
 							</Link>
-							<span className="tabular-nums">{project.year}</span>
+							<span className="tabular-nums">{project.date}</span>
 						</div>
 
 						<div className="flex flex-col gap-3.5 sm:gap-4">

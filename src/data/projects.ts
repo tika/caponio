@@ -21,6 +21,7 @@ export interface Project {
 	slug: string;
 	title: string;
 	year: string;
+	date: string;
 	category: ProjectCategory;
 	featured?: boolean;
 	summary: string;
@@ -42,6 +43,7 @@ export const PROJECTS: Project[] = [
 		slug: "opendose",
 		title: "OpenDose",
 		year: "2026",
+		date: "March 2026",
 		category: "hardware",
 		featured: true,
 		coverImage: "/projects/opendose-y2k.png",
@@ -80,6 +82,7 @@ export const PROJECTS: Project[] = [
 		slug: "jumping-robot",
 		title: "Jumping Robot",
 		year: "2026",
+		date: "February 2026",
 		category: "hardware",
 		featured: true,
 		coverImage: "/projects/jumping-robot-y2k.png",
@@ -118,6 +121,7 @@ export const PROJECTS: Project[] = [
 		slug: "ear-cuff",
 		title: "Ear Cuff",
 		year: "2026",
+		date: "January 2026",
 		category: "hardware",
 		featured: true,
 		coverImage: "/projects/ear-cuff-y2k.png",
@@ -156,6 +160,7 @@ export const PROJECTS: Project[] = [
 		slug: "agent-harness",
 		title: "Agent Harness",
 		year: "2025",
+		date: "November 2025",
 		category: "software",
 		featured: true,
 		coverImage: "/projects/agent-harness-y2k.png",
@@ -189,6 +194,7 @@ export const PROJECTS: Project[] = [
 		slug: "haptic-rotary-dial",
 		title: "Haptic Rotary Dial",
 		year: "2025",
+		date: "September 2025",
 		category: "hardware",
 		coverImage: "/projects/tactile-dial-y2k.png",
 		mark: { seed: "haptic-dial-bldc", archetype: "rotary" },
@@ -226,6 +232,7 @@ export const PROJECTS: Project[] = [
 		slug: "tendon-gripper",
 		title: "Tendon Gripper",
 		year: "2025",
+		date: "June 2025",
 		category: "hardware",
 		coverImage: "/projects/tendon-gripper-y2k.png",
 		mark: { seed: "tendon-gripper-flex", archetype: "triskelion" },
@@ -263,6 +270,7 @@ export const PROJECTS: Project[] = [
 		slug: "imu-telemetry-pod",
 		title: "IMU Telemetry Pod",
 		year: "2024",
+		date: "October 2024",
 		category: "hardware",
 		coverImage: "/projects/imu-mocap-y2k.png",
 		mark: { seed: "imu-pod-9dof", archetype: "orbital" },
@@ -295,6 +303,7 @@ export const PROJECTS: Project[] = [
 		slug: "planar-linkage-solver",
 		title: "Planar Linkage Solver",
 		year: "2024",
+		date: "May 2024",
 		category: "software",
 		coverImage: "/projects/kinematics-sim-y2k.png",
 		mark: { seed: "planar-linkage-ik", archetype: "kinetic" },
