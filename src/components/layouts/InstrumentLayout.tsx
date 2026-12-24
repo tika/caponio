@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CellMatrix } from "@/components/CellMatrix";
@@ -35,14 +35,22 @@ export function InstrumentLayout({
 	allProjects,
 	defaultExpanded = false,
 }: InstrumentLayoutProps) {
+	const navigate = useNavigate();
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [rdHovered, setRdHovered] = useState(false);
 	const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
-	const [expanded, setExpanded] = useState(defaultExpanded);
 	const [tab, setTab] = useState<FilterTab>("all");
 	const [query, setQuery] = useState("");
 	const wheelLockRef = useRef(0);
 	const filterInputRef = useRef<HTMLInputElement | null>(null);
+	const expanded = defaultExpanded;
+
+	const setExpanded = useCallback(
+		(next: boolean) => {
+			void navigate({ to: next ? "/projects" : "/" });
+		},
+		[navigate],
+	);
 	const current = projects[activeIndex];
 
 	const step = useCallback(
@@ -72,7 +80,7 @@ export function InstrumentLayout({
 		};
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [expanded, step]);
+	}, [expanded, step, setExpanded]);
 
 	useEffect(() => {
 		if (expanded) {
@@ -220,7 +228,7 @@ export function InstrumentLayout({
 
 					<button
 						type="button"
-						onClick={() => setExpanded((prev) => !prev)}
+						onClick={() => setExpanded(!expanded)}
 						aria-expanded={expanded}
 						className={[
 							"text-xs active:scale-[0.96] transition-[transform,color] duration-150 self-center lg:self-start pt-1 cursor-pointer",
