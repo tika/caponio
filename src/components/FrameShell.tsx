@@ -1,0 +1,84 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+
+interface FrameShellProps {
+	children: ReactNode;
+	topBar?: ReactNode;
+	lockedViewport?: boolean;
+}
+
+/**
+ * Clean, borderless #002FFF electric blueprint shell for interior pages.
+ */
+export function FrameShell({ children, topBar }: FrameShellProps) {
+	const pathname = useRouterState({
+		select: (state) => state.location.pathname,
+	});
+	const isAbout = pathname === "/about";
+
+	return (
+		<div className="relative min-h-dvh blue-ground text-white">
+			<div
+				aria-hidden="true"
+				className="film-grain pointer-events-none fixed inset-0 z-50 opacity-[0.06] mix-blend-overlay"
+			/>
+
+			<div className="max-w-5xl mx-auto px-5 sm:px-10 py-6 sm:py-12 flex flex-col min-h-dvh">
+				<header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 pb-8 sm:pb-12">
+					<Link
+						to="/"
+						className="inline-flex items-center group"
+						aria-label="Tika Capon home"
+					>
+						<span className="font-display text-xl sm:text-3xl font-bold tracking-[-0.03em] text-white leading-none">
+							Tika Capon
+						</span>
+					</Link>
+
+					<div className="flex items-center gap-6">
+						{topBar}
+						<nav
+							aria-label="Primary"
+							className="flex items-center gap-5 text-xs sm:text-sm"
+						>
+							<Link
+								to="/about"
+								className={
+									isAbout
+										? "text-white underline underline-offset-4"
+										: "text-white/75 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+								}
+							>
+								About
+							</Link>
+							<a
+								href="https://x.com/iocapon"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="text-white/75 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+							>
+								X
+							</a>
+							<a
+								href="https://github.com/tika"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="text-white/75 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+							>
+								GitHub
+							</a>
+							<a
+								href="mailto:tika@capon.io"
+								className="text-white/75 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+							>
+								Email
+							</a>
+						</nav>
+					</div>
+				</header>
+
+				<main className="flex-1 min-w-0">{children}</main>
+			</div>
+		</div>
+	);
+}

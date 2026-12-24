@@ -1,6 +1,20 @@
-import { type Types, useLanyard } from "use-lanyard";
+import { useEffect, useState } from "react";
 
-function isDiscordSnowflake(value: string): value is Types.Snowflake {
+interface SpotifyTrack {
+	song: string;
+	artist: string;
+	album_art_url?: string;
+}
+
+interface LanyardResponse {
+	success: boolean;
+	data?: {
+		listening_to_spotify?: boolean;
+		spotify?: SpotifyTrack | null;
+	};
+}
+
+function isDiscordSnowflake(value: string): boolean {
 	return /^\d+$/.test(value);
 }
 
@@ -14,47 +28,64 @@ export function NowPlaying() {
 	return <NowPlayingDetails discordId={discordId} />;
 }
 
-function NowPlayingDetails({ discordId }: { discordId: Types.Snowflake }) {
-	const { data } = useLanyard(discordId);
+function NowPlayingDetails({ discordId }: { discordId: string }) {
+	const [track, setTrack] = useState<SpotifyTrack | null>(null);
 
-	// Only show when listening to Spotify and spotify data exists
-	if (!data?.listening_to_spotify || !data?.spotify) {
+	useEffect(() => {
+		const controller = new AbortController();
+		let active = true;
+
+		const poll = async () => {
+			try {
+				const res = await fetch(
+					`https://api.lanyard.rest/v1/users/${discordId}`,
+					{ signal: controller.signal },
+				);
+				if (!res.ok) return;
+				const json = (await res.json()) as LanyardResponse;
+				if (!active) return;
+				if (
+					json.success &&
+					json.data?.listening_to_spotify &&
+					json.data.spotify
+				) {
+					setTrack(json.data.spotify);
+				} else {
+					setTrack(null);
+				}
+			} catch {
+				// Ignore abort / transient network errors so navigation never throws
+			}
+		};
+
+		poll();
+		const id = window.setInterval(poll, 30_000);
+
+		return () => {
+			active = false;
+			controller.abort();
+			window.clearInterval(id);
+		};
+	}, [discordId]);
+
+	if (!track?.song || !track?.artist) {
 		return null;
 	}
-
-	const spotify = data.spotify;
-	const song = spotify.song;
-	const artist = spotify.artist;
-	const albumArt = spotify.album_art_url;
-
-	if (!song || !artist) {
-		return null;
-	}
-
-	// Truncate text if too long
-	const truncateText = (text: string, maxLength: number) => {
-		if (text.length <= maxLength) return text;
-		return `${text.slice(0, maxLength)}...`;
-	};
-
-	const displayTitle = truncateText(song, 40);
-	const displayArtists = truncateText(artist, 50);
 
 	return (
-		<div className="flex items-center h-full text-right gap-4 w-[40vw] md:w-[22vw] lg:w-[30vw]">
-			<div className="flex-1 flex flex-col gap-1 min-w-0 max-w-full">
-				<p className="text-white text-sm md:text-base leading-tight truncate">
-					{displayTitle}
+		<div className="border border-white/20 p-3 flex items-center justify-between gap-4">
+			<div className="min-w-0 flex-1">
+				<p className="text-[11px] text-white/55">Now playing</p>
+				<p className="text-xs sm:text-sm text-white font-semibold truncate mt-1">
+					{track.song}
 				</p>
-				<p className="text-white font-bold leading-tight truncate">
-					{displayArtists}
-				</p>
+				<p className="text-xs text-white/70 truncate">{track.artist}</p>
 			</div>
-			{albumArt && (
+			{track.album_art_url && (
 				<img
-					src={albumArt}
-					alt={`${song} by ${artist}`}
-					className="w-16 h-16 object-cover shrink-0 rounded"
+					src={track.album_art_url}
+					alt={`${track.song} by ${track.artist}`}
+					className="w-12 h-12 object-cover shrink-0 grayscale contrast-125 border border-white/20"
 					draggable={false}
 				/>
 			)}
