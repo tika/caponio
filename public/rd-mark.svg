@@ -1,0 +1,17 @@
+<svg width="160" height="80" viewBox="0 0 160 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Abstract foreshortened twin interlocking kinematic arcs + offset pivot core (Robotics & Design) -->
+  <g transform="translate(80 40) scale(1 0.54) rotate(-18)">
+    <!-- Upper sweeping tapered crescent -->
+    <path
+      fill="white"
+      d="M -62 4 C -62 -38, -24 -64, 24 -58 C 56 -54, 72 -32, 64 -10 C 56 -28, 34 -34, 8 -32 C -24 -29, -42 -10, -40 12 Z"
+    />
+    <!-- Lower counter-sweeping tapered crescent -->
+    <path
+      fill="white"
+      d="M 62 -4 C 62 38, 24 64, -24 58 C -56 54, -72 32, -64 10 C -56 28, -34 34, -8 32 C 24 29, 42 10, 40 -12 Z"
+    />
+    <!-- Solid floating central actuator core -->
+    <ellipse cx="0" cy="0" rx="18" ry="18" fill="white" />
+  </g>
+</svg>

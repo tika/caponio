@@ -10,7 +10,7 @@ function Noise({
 	intensity = 1,
 	onReady = () => {},
 }) {
-	const grainRef = useRef(null);
+	const grainRef = useRef<HTMLCanvasElement>(null);
 	// Ref to store the CSS dimensions of the canvas to avoid repeated getBoundingClientRect in loop
 	const canvasCssSizeRef = useRef({ width: 0, height: 0 });
 	// DPR the current bitmap was allocated for; a monitor change invalidates it
@@ -209,6 +209,35 @@ function StaticGrain({ alpha = 50, patternSize = 100 }) {
 	);
 }
 
+type GradientOrigin =
+	| "bottom-middle"
+	| "bottom-left"
+	| "bottom-right"
+	| "top-middle"
+	| "top-left"
+	| "top-right"
+	| "left-middle"
+	| "right-middle"
+	| "center";
+
+interface GradientBackgroundProps {
+	gradientType?: string;
+	gradientSize?: string;
+	gradientOrigin?: GradientOrigin;
+	colors?: Array<{ color: string; stop: string }>;
+	enableNoise?: boolean;
+	noisePatternSize?: number;
+	noisePatternScaleX?: number;
+	noisePatternScaleY?: number;
+	noisePatternRefreshInterval?: number;
+	noisePatternAlpha?: number;
+	noiseIntensity?: number;
+	className?: string;
+	style?: React.CSSProperties;
+	children?: React.ReactNode;
+	customGradient?: string | null;
+}
+
 // Main gradient background component
 function GradientBackground({
 	// Gradient customization
@@ -241,13 +270,13 @@ function GradientBackground({
 
 	// Custom gradient string (overrides other gradient props if provided)
 	customGradient = null,
-}) {
+}: GradientBackgroundProps) {
 	// Generate gradient string from colors array
 	const generateGradient = () => {
 		if (customGradient) return customGradient;
 
-		const getGradientPosition = (origin) => {
-			const positions = {
+		const getGradientPosition = (origin: GradientOrigin) => {
+			const positions: Record<GradientOrigin, string> = {
 				"bottom-middle": "50% 101%",
 				"bottom-left": "0% 101%",
 				"bottom-right": "100% 101%",
@@ -269,7 +298,7 @@ function GradientBackground({
 		if (gradientType === "radial-gradient") {
 			return `radial-gradient(${gradientSize} at ${position},${colorStops})`;
 		} else if (gradientType === "linear-gradient") {
-			const angleMap = {
+			const angleMap: Record<GradientOrigin, string> = {
 				"bottom-middle": "0deg", // to top
 				"bottom-left": "45deg", // to top-right
 				"bottom-right": "315deg", // to top-left

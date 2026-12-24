@@ -3,13 +3,184 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@font-face {
+  font-family: "Ioskeley Mono";
+  src: url("/fonts/IoskeleyMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Ioskeley Mono";
+  src: url("/fonts/IoskeleyMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Ioskeley Mono";
+  src: url("/fonts/IoskeleyMono-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Ioskeley Mono";
+  src: url("/fonts/IoskeleyMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Redaction 35";
+  src: url("/fonts/Redaction35-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Redaction 35";
+  src: url("/fonts/Redaction35-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Redaction 35";
+  src: url("/fonts/Redaction35-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+html {
+  scrollbar-gutter: stable;
+  overscroll-behavior: none;
+}
+
 body {
-  font-family: "Azeret Mono", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-    sans-serif;
+  font-family: "Ioskeley Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  @apply min-h-screen bg-[#00265B];
+  background-color: var(--ground);
+  overscroll-behavior: none;
+  @apply min-h-screen text-white;
+}
+
+:root {
+  --ground: #002fff;
+  --ground-glow: #113cff;
+  --mx: 74%;
+  --my: 26%;
+  --sheen-x: 50%;
+  --sheen-angle: 125deg;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+}
+
+html[data-theme="black"] {
+  --ground: #000000;
+  --ground-glow: #121212;
+}
+
+html[data-theme="black"] .portrait-photo {
+  filter: grayscale(1) contrast(1.45) brightness(0.88);
+}
+
+.blue-ground {
+  background-color: var(--ground);
+  background-image: radial-gradient(
+    75% 70% at var(--mx) var(--my),
+    var(--ground-glow) 0%,
+    var(--ground) 70%
+  );
+}
+
+/* Specimen grid — sharp #002FFF blueprint style (zero rounded SaaS cards) */
+@keyframes sheetChunkIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sheet-chunk {
+  animation: sheetChunkIn 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.project-specimen {
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.project-specimen-plate {
+  position: relative;
+}
+
+.project-specimen-plate img {
+  opacity: 0.88;
+  transition: opacity 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-specimen:hover .project-specimen-plate img {
+    opacity: 1;
+  }
+}
+
+.project-specimen:focus-visible .project-specimen-plate img {
+  opacity: 1;
+}
+
+.project-specimen:active {
+  transform: scale(0.96);
+}
+
+.bay-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.bay-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* 45-degree CAD section-cut diagonal drafting hatch */
+.cad-hatch {
+  height: 10px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.24) 0 1px,
+    transparent 1px 8px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-chunk {
+    animation: none;
+  }
+
+  .project-specimen,
+  .project-specimen-plate img {
+    transition: none;
+  }
+}
+
+/* Subtle Y2K / analog print film grain overlay */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
 }
 
 /* Graphics are decorative: never selectable, never draggable. */
@@ -24,8 +195,25 @@ video {
 }
 
 ::selection {
-  background-color: #00b7e4;
-  color: #001E53;
+  background-color: #ffffff;
+  color: var(--ground);
+}
+
+.accordion-panel {
+  transition: flex-grow 320ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 180ms ease;
+}
+
+.accordion-fade {
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion-panel,
+  .accordion-fade {
+    transition: none;
+  }
 }
 
 code {
@@ -67,8 +255,105 @@ body:has(.til) {
   }
 }
 
-.font-headline {
-  font-family: "Syne", sans-serif;
+.font-headline,
+.font-display {
+  font-family: "Redaction 35", Georgia, serif;
+  display: inline-block;
+  transform: scaleX(1.28);
+  transform-origin: left center;
+  max-width: 78%;
+}
+
+.font-display-mobile-center {
+  transform-origin: center center;
+}
+
+@media (min-width: 640px) {
+  .font-headline,
+  .font-display {
+    transform: scaleX(1.42);
+    max-width: 70%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .font-display-mobile-center {
+    transform-origin: left center;
+  }
+}
+
+.company-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.06em 0.44em 0.08em 0.38em;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-weight: 500;
+  line-height: 1.25;
+  vertical-align: baseline;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.company-badge:hover,
+.company-badge:focus-visible {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: var(--ground);
+}
+
+.company-badge-icon {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  flex-shrink: 0;
+  transform: translateY(0.13em);
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .company-badge {
+    transition: none;
+  }
+}
+
+/* Machined brushed-silver aluminum plate for active controls — specular glint tracks cursor */
+.silver-plate {
+  background-image: linear-gradient(
+    var(--sheen-angle),
+    #cfd9ea 0%,
+    #f9fbff 28%,
+    #b8c7e0 52%,
+    #ffffff 70%,
+    #d2dced 100%
+  );
+  background-size: 180% 100%;
+  background-position: var(--sheen-x) 50%;
+  color: var(--ground);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(0, 20, 95, 0.25),
+    0 2px 10px -4px rgba(0, 10, 60, 0.45);
+}
+
+/* Subtle 3D perspective response for the Blender liquid-chrome mark */
+.chrome-tilt {
+  transform: perspective(360px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome-tilt {
+    transform: none;
+    will-change: auto;
+  }
 }
 
 @theme inline {
