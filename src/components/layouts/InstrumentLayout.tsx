@@ -62,14 +62,44 @@ export function InstrumentLayout({
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
+			const target = e.target as HTMLElement | null;
+			const typing =
+				target &&
+				(target.tagName === "INPUT" ||
+					target.tagName === "TEXTAREA" ||
+					target.isContentEditable);
+
 			if (expanded) {
 				if (e.key === "Escape") {
 					e.preventDefault();
 					setExpanded(false);
 					setQuery("");
+					return;
+				}
+				if (
+					!typing &&
+					!e.metaKey &&
+					!e.ctrlKey &&
+					!e.altKey &&
+					(e.key === "p" || e.key === "P")
+				) {
+					e.preventDefault();
+					playTick();
+					setExpanded(false);
+					setQuery("");
 				}
 				return;
 			}
+
+			if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+
+			if (e.key === "p" || e.key === "P" || e.key === "/") {
+				e.preventDefault();
+				playTick();
+				setExpanded(true);
+				return;
+			}
+
 			if (e.key === "ArrowDown" || e.key === "ArrowRight") {
 				e.preventDefault();
 				step(1);
@@ -231,13 +261,16 @@ export function InstrumentLayout({
 						onClick={() => setExpanded(!expanded)}
 						aria-expanded={expanded}
 						className={[
-							"text-xs active:scale-[0.96] transition-[transform,color] duration-150 self-center lg:self-start pt-1 cursor-pointer",
+							"inline-flex items-center gap-2 text-xs active:scale-[0.96] transition-[transform,color] duration-150 self-center lg:self-start pt-1 cursor-pointer",
 							expanded
 								? "text-white underline underline-offset-4"
 								: "text-white/60 hover:text-white hover:underline underline-offset-4",
 						].join(" ")}
 					>
-						{expanded ? "Show less" : "Show more"}
+						<span>{expanded ? "Show less" : "Show more"}</span>
+						<kbd className="hidden lg:inline-block border border-white/25 px-1 text-[10px] leading-[1.35] text-white/50 no-underline">
+							{expanded ? "Esc" : "P"}
+						</kbd>
 					</button>
 
 					<div className="hidden lg:contents">
