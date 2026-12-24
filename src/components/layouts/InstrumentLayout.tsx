@@ -378,9 +378,21 @@ export function InstrumentLayout({
 										params={{ slug: project.slug }}
 										onMouseEnter={() => playTick()}
 										style={{ animationDelay: `${45 + index * 35}ms` }}
-										className="sheet-chunk project-specimen flex flex-col gap-3 outline-none group"
+										className="sheet-chunk project-specimen flex flex-col outline-none group"
 									>
-										<div className="project-specimen-plate aspect-[16/10] w-full flex items-center justify-center p-2 overflow-hidden">
+										<div className="project-specimen-plate aspect-[16/10] w-full flex items-center justify-center p-3 overflow-hidden">
+											<svg
+												viewBox="0 0 160 100"
+												preserveAspectRatio="none"
+												aria-hidden="true"
+												className="project-specimen-trace"
+											>
+												<path
+													d="M 0.5,100 L 0.5,0.5 L 159.5,0.5 L 159.5,100"
+													vectorEffect="non-scaling-stroke"
+													pathLength={1}
+												/>
+											</svg>
 											<img
 												src={project.coverImage}
 												alt={project.title}
