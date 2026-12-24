@@ -5,23 +5,11 @@ import {
 	useCanGoBack,
 	useRouter,
 } from "@tanstack/react-router";
-import {
-	ArrowLeft,
-	ArrowRight,
-	ArrowUpRight,
-	Box,
-	Code2,
-	FileText,
-	Play,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { FrameShell } from "@/components/FrameShell";
 import { InteractivePlate } from "@/components/InteractivePlate";
 import { Y2kMark } from "@/components/Y2kMark";
-import {
-	getProjectBySlug,
-	PROJECTS,
-	type ProjectLinkKind,
-} from "@/data/projects";
+import { getProjectBySlug, PROJECTS } from "@/data/projects";
 
 export const Route = createFileRoute("/projects/$slug")({
 	loader: ({ params }) => {
@@ -42,21 +30,6 @@ export const Route = createFileRoute("/projects/$slug")({
 	}),
 	component: ProjectDetailPage,
 });
-
-function ResourceIcon({ kind }: { kind: ProjectLinkKind }) {
-	switch (kind) {
-		case "pdf":
-			return <FileText className="w-3.5 h-3.5 shrink-0 text-white/70" />;
-		case "video":
-			return <Play className="w-3.5 h-3.5 shrink-0 text-white/70" />;
-		case "cad":
-			return <Box className="w-3.5 h-3.5 shrink-0 text-white/70" />;
-		case "repo":
-			return <Code2 className="w-3.5 h-3.5 shrink-0 text-white/70" />;
-		default:
-			return <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-white/70" />;
-	}
-}
 
 function ProjectDetailPage() {
 	const project = Route.useLoaderData();
@@ -118,9 +91,8 @@ function ProjectDetailPage() {
 											href={link.href}
 											target="_blank"
 											rel="noopener noreferrer"
-											className="inline-flex items-center gap-2 text-white/80 hover:text-white underline-offset-4 hover:underline transition-colors duration-150"
+											className="inline-flex items-center gap-1.5 text-white/80 hover:text-white underline-offset-4 hover:underline transition-colors duration-150"
 										>
-											<ResourceIcon kind={link.kind} />
 											<span>{link.label}</span>
 											<ArrowUpRight className="w-3 h-3 text-white/50 shrink-0" />
 										</a>
