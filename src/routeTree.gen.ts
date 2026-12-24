@@ -10,13 +10,36 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as RoboticsAndDesignRouteImport } from './routes/robotics-and-design'
+import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
+import { Route as ProjectsSlugRouteImport } from './routes/projects/$slug'
 import { Route as TilIndexRouteImport } from './routes/til/index'
 import { Route as TilRssDotxmlRouteImport } from './routes/til/rss[.]xml'
-import { Route as ApiInterfereSplatRouteImport } from './routes/api/interfere/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoboticsAndDesignRoute = RoboticsAndDesignRouteImport.update({
+  id: '/robotics-and-design',
+  path: '/robotics-and-design',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
+  id: '/projects/$slug',
+  path: '/projects/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TilIndexRoute = TilIndexRouteImport.update({
@@ -29,44 +52,73 @@ const TilRssDotxmlRoute = TilRssDotxmlRouteImport.update({
   path: '/til/rss.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiInterfereSplatRoute = ApiInterfereSplatRouteImport.update({
-  id: '/api/interfere/$',
-  path: '/api/interfere/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/robotics-and-design': typeof RoboticsAndDesignRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
   '/til/rss.xml': typeof TilRssDotxmlRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/til/': typeof TilIndexRoute
-  '/api/interfere/$': typeof ApiInterfereSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/robotics-and-design': typeof RoboticsAndDesignRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
   '/til/rss.xml': typeof TilRssDotxmlRoute
+  '/projects': typeof ProjectsIndexRoute
   '/til': typeof TilIndexRoute
-  '/api/interfere/$': typeof ApiInterfereSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/robotics-and-design': typeof RoboticsAndDesignRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
   '/til/rss.xml': typeof TilRssDotxmlRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/til/': typeof TilIndexRoute
-  '/api/interfere/$': typeof ApiInterfereSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/til/rss.xml' | '/til/' | '/api/interfere/$'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/robotics-and-design'
+    | '/projects/$slug'
+    | '/til/rss.xml'
+    | '/projects/'
+    | '/til/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/til/rss.xml' | '/til' | '/api/interfere/$'
-  id: '__root__' | '/' | '/til/rss.xml' | '/til/' | '/api/interfere/$'
+  to:
+    | '/'
+    | '/about'
+    | '/robotics-and-design'
+    | '/projects/$slug'
+    | '/til/rss.xml'
+    | '/projects'
+    | '/til'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/robotics-and-design'
+    | '/projects/$slug'
+    | '/til/rss.xml'
+    | '/projects/'
+    | '/til/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  RoboticsAndDesignRoute: typeof RoboticsAndDesignRoute
+  ProjectsSlugRoute: typeof ProjectsSlugRoute
   TilRssDotxmlRoute: typeof TilRssDotxmlRoute
+  ProjectsIndexRoute: typeof ProjectsIndexRoute
   TilIndexRoute: typeof TilIndexRoute
-  ApiInterfereSplatRoute: typeof ApiInterfereSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -76,6 +128,34 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robotics-and-design': {
+      id: '/robotics-and-design'
+      path: '/robotics-and-design'
+      fullPath: '/robotics-and-design'
+      preLoaderRoute: typeof RoboticsAndDesignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/': {
+      id: '/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof ProjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$slug': {
+      id: '/projects/$slug'
+      path: '/projects/$slug'
+      fullPath: '/projects/$slug'
+      preLoaderRoute: typeof ProjectsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/til/': {
@@ -92,21 +172,17 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TilRssDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/interfere/$': {
-      id: '/api/interfere/$'
-      path: '/api/interfere/$'
-      fullPath: '/api/interfere/$'
-      preLoaderRoute: typeof ApiInterfereSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  RoboticsAndDesignRoute: RoboticsAndDesignRoute,
+  ProjectsSlugRoute: ProjectsSlugRoute,
   TilRssDotxmlRoute: TilRssDotxmlRoute,
+  ProjectsIndexRoute: ProjectsIndexRoute,
   TilIndexRoute: TilIndexRoute,
-  ApiInterfereSplatRoute: ApiInterfereSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
