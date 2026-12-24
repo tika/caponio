@@ -5,7 +5,7 @@ import {
 	useCanGoBack,
 	useRouter,
 } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { FrameShell } from "@/components/FrameShell";
 import { InteractivePlate } from "@/components/InteractivePlate";
 import { Y2kMark } from "@/components/Y2kMark";
@@ -91,10 +91,9 @@ function ProjectDetailPage() {
 											href={link.href}
 											target="_blank"
 											rel="noopener noreferrer"
-											className="inline-flex items-center gap-1.5 text-white/80 hover:text-white underline-offset-4 hover:underline transition-colors duration-150"
+											className="text-white/80 hover:text-white underline decoration-white/30 hover:decoration-white underline-offset-4 transition-colors duration-150"
 										>
-											<span>{link.label}</span>
-											<ArrowUpRight className="w-3 h-3 text-white/50 shrink-0" />
+											{link.label}
 										</a>
 									</li>
 								))}
