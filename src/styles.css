@@ -135,16 +135,36 @@ html[data-theme="black"] .portrait-photo {
   pointer-events: none;
 }
 
-.project-specimen-trace path {
+.project-specimen-trace .cad-line {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.75);
+  stroke: rgba(255, 255, 255, 0.55);
   stroke-width: 1px;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   opacity: 0;
   transition:
-    stroke-dashoffset 280ms cubic-bezier(0.23, 1, 0.32, 1),
-    opacity 140ms ease;
+    stroke-dashoffset 260ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 150ms ease;
+}
+
+.project-specimen-trace .cad-axis {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 300ms cubic-bezier(0.23, 1, 0.32, 1) 40ms,
+    opacity 160ms ease 40ms;
+}
+
+.project-specimen-trace .cad-tick {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 1px;
+  opacity: 0;
+  transition: opacity 160ms ease 60ms;
 }
 
 .project-specimen-plate img {
@@ -153,8 +173,13 @@ html[data-theme="black"] .portrait-photo {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .project-specimen:hover .project-specimen-trace path {
+  .project-specimen:hover .project-specimen-trace .cad-line,
+  .project-specimen:hover .project-specimen-trace .cad-axis {
     stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  .project-specimen:hover .project-specimen-trace .cad-tick {
     opacity: 1;
   }
 
@@ -163,8 +188,13 @@ html[data-theme="black"] .portrait-photo {
   }
 }
 
-.project-specimen:focus-visible .project-specimen-trace path {
+.project-specimen:focus-visible .project-specimen-trace .cad-line,
+.project-specimen:focus-visible .project-specimen-trace .cad-axis {
   stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.project-specimen:focus-visible .project-specimen-trace .cad-tick {
   opacity: 1;
 }
 
@@ -202,7 +232,9 @@ html[data-theme="black"] .portrait-photo {
   }
 
   .project-specimen,
-  .project-specimen-trace path,
+  .project-specimen-trace .cad-line,
+  .project-specimen-trace .cad-axis,
+  .project-specimen-trace .cad-tick,
   .project-specimen-plate img {
     transition: none;
   }

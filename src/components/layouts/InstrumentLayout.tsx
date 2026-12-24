@@ -378,19 +378,51 @@ export function InstrumentLayout({
 										params={{ slug: project.slug }}
 										onMouseEnter={() => playTick()}
 										style={{ animationDelay: `${45 + index * 35}ms` }}
-										className="sheet-chunk project-specimen flex flex-col outline-none group"
+										className="sheet-chunk project-specimen flex flex-col gap-2 outline-none group"
 									>
-										<div className="project-specimen-plate aspect-[16/10] w-full flex items-center justify-center p-3 overflow-hidden">
+										<div className="project-specimen-plate aspect-[16/10] w-full flex items-center justify-center p-4 overflow-hidden">
 											<svg
 												viewBox="0 0 160 100"
 												preserveAspectRatio="none"
 												aria-hidden="true"
 												className="project-specimen-trace"
 											>
+												{/* Top horizontal dimension line + witness ticks */}
 												<path
-													d="M 0.5,100 L 0.5,0.5 L 159.5,0.5 L 159.5,100"
+													d="M 18,6 L 142,6"
+													className="cad-line"
 													vectorEffect="non-scaling-stroke"
 													pathLength={1}
+												/>
+												<path
+													d="M 18,3 L 18,12 M 142,3 L 142,12"
+													className="cad-tick"
+													vectorEffect="non-scaling-stroke"
+												/>
+												{/* Right vertical dimension line + witness ticks */}
+												<path
+													d="M 154,16 L 154,84"
+													className="cad-line"
+													vectorEffect="non-scaling-stroke"
+													pathLength={1}
+												/>
+												<path
+													d="M 148,16 L 157,16 M 148,84 L 157,84"
+													className="cad-tick"
+													vectorEffect="non-scaling-stroke"
+												/>
+												{/* Orthographic centerline datum ticks */}
+												<path
+													d="M 80,0 L 80,10 M 80,90 L 80,100 M 0,50 L 10,50 M 150,50 L 160,50"
+													className="cad-axis"
+													vectorEffect="non-scaling-stroke"
+													pathLength={1}
+												/>
+												{/* Subtle corner registration crosshairs */}
+												<path
+													d="M 6,16 L 12,16 M 9,13 L 9,19 M 6,84 L 12,84 M 9,81 L 9,87"
+													className="cad-tick"
+													vectorEffect="non-scaling-stroke"
 												/>
 											</svg>
 											<img
