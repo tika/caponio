@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { playTick } from "@/lib/audio";
 
 interface CadPart {
 	id: string;
@@ -240,10 +239,7 @@ export function InteractivePlate({
 								tabIndex={0}
 								aria-label={part.label}
 								className="cursor-crosshair outline-none"
-								onMouseEnter={() => {
-									if (activeId !== part.id) playTick();
-									setActiveId(part.id);
-								}}
+								onMouseEnter={() => setActiveId(part.id)}
 								onFocus={() => setActiveId(part.id)}
 								onBlur={() =>
 									setActiveId((prev) => (prev === part.id ? null : prev))

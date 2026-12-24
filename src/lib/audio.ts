@@ -10,13 +10,13 @@ const buttonClick = defineSound({
 		{
 			source: { type: "noise", color: "white" },
 			filter: { type: "highpass", frequency: 2400, resonance: 1.8 },
-			envelope: { attack: 0.001, decay: 0.014 },
-			gain: 0.11,
+			envelope: { attack: 0.001, decay: 0.012 },
+			gain: 0.055,
 		},
 		{
 			source: { type: "sine", frequency: { start: 540, end: 185 } },
-			envelope: { attack: 0.001, decay: 0.028 },
-			gain: 0.14,
+			envelope: { attack: 0.001, decay: 0.024 },
+			gain: 0.075,
 		},
 	],
 });
@@ -26,13 +26,13 @@ const rotaryTick = defineSound({
 		{
 			source: { type: "noise", color: "white" },
 			filter: { type: "bandpass", frequency: 3400, resonance: 5 },
-			envelope: { attack: 0.001, decay: 0.012 },
-			gain: 0.07,
+			envelope: { attack: 0.001, decay: 0.01 },
+			gain: 0.032,
 		},
 		{
 			source: { type: "triangle", frequency: { start: 980, end: 420 } },
-			envelope: { attack: 0.001, decay: 0.018 },
-			gain: 0.06,
+			envelope: { attack: 0.001, decay: 0.014 },
+			gain: 0.028,
 		},
 	],
 });
@@ -46,20 +46,21 @@ const metalEngage = defineSound({
 				fm: { ratio: 2.76, depth: 220 },
 			},
 			filter: { type: "bandpass", frequency: 1800, resonance: 2.4 },
-			envelope: { attack: 0.006, decay: 0.14 },
-			gain: 0.065,
+			envelope: { attack: 0.006, decay: 0.12 },
+			gain: 0.045,
 		},
 		{
 			source: { type: "noise", color: "pink" },
 			filter: { type: "bandpass", frequency: 3200, resonance: 3.5 },
-			envelope: { attack: 0.004, decay: 0.09 },
-			gain: 0.035,
+			envelope: { attack: 0.004, decay: 0.08 },
+			gain: 0.022,
 		},
 	],
 });
 
 let audioUnlocked = false;
 let audioMuted = false;
+let lastTickAt = 0;
 
 export function setAudioMuted(muted: boolean) {
 	audioMuted = muted;
@@ -101,6 +102,9 @@ export function playClick() {
 
 export function playTick() {
 	if (typeof window === "undefined" || audioMuted) return;
+	const now = performance.now();
+	if (now - lastTickAt < 75) return;
+	lastTickAt = now;
 	try {
 		unlockAudio();
 		rotaryTick();
@@ -254,7 +258,7 @@ export function createGyroSynth(): GyroSynth {
 			modGain.gain.setTargetAtTime(12 + rpm * 95, now, 0.045);
 			noiseFilter.frequency.setTargetAtTime(1100 + rpm * 2900, now, 0.05);
 
-			const targetGain = clamped < 0.01 ? 0 : clamped * 0.055;
+			const targetGain = clamped < 0.01 ? 0 : clamped * 0.038;
 			masterGain.gain.setTargetAtTime(targetGain, now, 0.05);
 		},
 		dispose() {

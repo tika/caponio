@@ -127,17 +127,40 @@ html[data-theme="black"] .portrait-photo {
   position: relative;
 }
 
+.project-specimen-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.26) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  background-position: center;
+  mask-image: radial-gradient(
+    ellipse 78% 78% at 50% 50%,
+    #000 35%,
+    transparent 100%
+  );
+  transition: opacity 150ms ease;
+}
+
 .project-specimen-plate img {
   opacity: 0.88;
   transition: opacity 150ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .project-specimen:hover .project-specimen-plate::before,
   .project-specimen:hover .project-specimen-plate img {
     opacity: 1;
   }
 }
 
+.project-specimen:focus-visible .project-specimen-plate::before,
 .project-specimen:focus-visible .project-specimen-plate img {
   opacity: 1;
 }
@@ -172,6 +195,7 @@ html[data-theme="black"] .portrait-photo {
   }
 
   .project-specimen,
+  .project-specimen-plate::before,
   .project-specimen-plate img {
     transition: none;
   }

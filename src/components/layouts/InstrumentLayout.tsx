@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CellMatrix } from "@/components/CellMatrix";
 import { ChromeAutonomy } from "@/components/ChromeAutonomy";
 import { InteractivePlate } from "@/components/InteractivePlate";
 import { NowPlaying } from "@/components/NowPlaying";
@@ -38,7 +37,6 @@ export function InstrumentLayout({
 	const navigate = useNavigate();
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [rdHovered, setRdHovered] = useState(false);
-	const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 	const [tab, setTab] = useState<FilterTab>("all");
 	const [query, setQuery] = useState("");
 	const wheelLockRef = useRef(0);
@@ -373,59 +371,41 @@ export function InstrumentLayout({
 							</p>
 						) : (
 							<div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-10 pb-8 pt-2">
-								{filtered.map((project, index) => {
-									const isHovered = hoveredSlug === project.slug;
-									return (
-										<Link
-											key={project.slug}
-											to="/projects/$slug"
-											params={{ slug: project.slug }}
-											onMouseEnter={() => {
-												setHoveredSlug(project.slug);
-												playTick();
-											}}
-											onMouseLeave={() => {
-												setHoveredSlug((prev) =>
-													prev === project.slug ? null : prev,
-												);
-											}}
-											onFocus={() => setHoveredSlug(project.slug)}
-											onBlur={() => {
-												setHoveredSlug((prev) =>
-													prev === project.slug ? null : prev,
-												);
-											}}
-											style={{ animationDelay: `${45 + index * 35}ms` }}
-											className="sheet-chunk project-specimen flex flex-col gap-3 outline-none group"
-										>
-											<div className="project-specimen-plate aspect-[16/10] w-full flex items-center justify-center p-2 overflow-hidden">
-												<CellMatrix active={isHovered} seed={project.slug} />
-												<img
-													src={project.coverImage}
-													alt={project.title}
-													width={1200}
-													height={750}
-													className="relative z-10 w-full h-full object-contain block"
-													draggable={false}
-												/>
-											</div>
+								{filtered.map((project, index) => (
+									<Link
+										key={project.slug}
+										to="/projects/$slug"
+										params={{ slug: project.slug }}
+										onMouseEnter={() => playTick()}
+										style={{ animationDelay: `${45 + index * 35}ms` }}
+										className="sheet-chunk project-specimen flex flex-col gap-3 outline-none group"
+									>
+										<div className="project-specimen-plate aspect-[16/10] w-full flex items-center justify-center p-2 overflow-hidden">
+											<img
+												src={project.coverImage}
+												alt={project.title}
+												width={1200}
+												height={750}
+												className="relative z-10 w-full h-full object-contain block"
+												draggable={false}
+											/>
+										</div>
 
-											<div className="flex items-center gap-2.5 border-t border-white/15 px-2 py-1.5 text-xs text-white/85 group-hover:bg-white group-hover:text-[var(--ground)] group-hover:border-white group-focus-visible:bg-white group-focus-visible:text-[var(--ground)] transition-colors duration-150">
-												<Y2kMark
-													seed={project.mark.seed}
-													archetype={project.mark.archetype}
-													className="w-3.5 h-3.5 shrink-0"
-												/>
-												<span className="font-medium truncate">
-													{project.title}
-												</span>
-												<span className="ml-auto text-[11px] opacity-65 tabular-nums shrink-0">
-													{project.year}
-												</span>
-											</div>
-										</Link>
-									);
-								})}
+										<div className="flex items-center gap-2.5 border-t border-white/15 px-2 py-1.5 text-xs text-white/85 group-hover:bg-white group-hover:text-[var(--ground)] group-hover:border-white group-focus-visible:bg-white group-focus-visible:text-[var(--ground)] transition-colors duration-150">
+											<Y2kMark
+												seed={project.mark.seed}
+												archetype={project.mark.archetype}
+												className="w-3.5 h-3.5 shrink-0"
+											/>
+											<span className="font-medium truncate">
+												{project.title}
+											</span>
+											<span className="ml-auto text-[11px] opacity-65 tabular-nums shrink-0">
+												{project.year}
+											</span>
+										</div>
+									</Link>
+								))}
 							</div>
 						)}
 					</div>
