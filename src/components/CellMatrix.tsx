@@ -101,7 +101,7 @@ export function CellMatrix({ active, seed }: CellMatrixProps) {
 					const v = age[rowOffset + x] * innerMask;
 					if (v < 0.04) continue;
 					ctx.fillStyle = isBlack
-						? `rgba(88, 128, 255, ${(v * 0.52).toFixed(3)})`
+						? `rgba(255, 255, 255, ${(v * 0.34).toFixed(3)})`
 						: `rgba(255, 255, 255, ${(v * 0.28).toFixed(3)})`;
 					ctx.fillRect(
 						x * cellSize + 1,
