@@ -262,13 +262,11 @@ export function InstrumentLayout({
 						aria-expanded={expanded}
 						className={[
 							"inline-flex items-center gap-2 text-xs active:scale-[0.96] transition-[transform,color] duration-150 self-center lg:self-start pt-1 cursor-pointer",
-							expanded
-								? "text-white underline underline-offset-4"
-								: "text-white/60 hover:text-white hover:underline underline-offset-4",
+							expanded ? "text-white" : "text-white/60 hover:text-white",
 						].join(" ")}
 					>
 						<span>{expanded ? "Show less" : "Show more"}</span>
-						<kbd className="hidden lg:inline-block border border-white/25 px-1 text-[10px] leading-[1.35] text-white/50 no-underline">
+						<kbd className="hidden lg:inline-block border border-white/25 px-1 text-[10px] leading-[1.35] text-white/50">
 							{expanded ? "Esc" : "P"}
 						</kbd>
 					</button>
