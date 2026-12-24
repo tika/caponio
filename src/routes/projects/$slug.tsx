@@ -74,37 +74,31 @@ function ProjectDetailPage() {
 				<div className="grid grid-cols-1 lg:grid-cols-[minmax(0,38%)_minmax(0,1fr)] gap-12 lg:gap-16 items-start">
 					{/* Leading column: sticky identity, Redaction 35 title, hatch band, files & links */}
 					<header className="lg:sticky lg:top-12 flex flex-col gap-6 min-w-0">
-						<Link
-							to="/"
-							onClick={(e) => {
-								if (
-									canGoBack &&
-									!e.metaKey &&
-									!e.ctrlKey &&
-									!e.shiftKey &&
-									!e.altKey &&
-									e.button === 0
-								) {
-									e.preventDefault();
-									router.history.back();
-								}
-							}}
-							className="inline-flex items-center gap-2 text-xs text-white/75 hover:text-white underline-offset-4 hover:underline transition-colors duration-150 w-fit"
-						>
-							<ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-							<span>Back</span>
-						</Link>
+						<div className="flex items-center justify-between gap-4 text-xs text-white/75">
+							<Link
+								to="/"
+								onClick={(e) => {
+									if (
+										canGoBack &&
+										!e.metaKey &&
+										!e.ctrlKey &&
+										!e.shiftKey &&
+										!e.altKey &&
+										e.button === 0
+									) {
+										e.preventDefault();
+										router.history.back();
+									}
+								}}
+								className="inline-flex items-center gap-1.5 hover:text-white underline-offset-4 hover:underline transition-colors duration-150"
+							>
+								<ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+								<span>Back</span>
+							</Link>
+							<span className="tabular-nums">{project.year}</span>
+						</div>
 
 						<div className="flex flex-col gap-3.5 sm:gap-4">
-							<div className="flex items-center gap-3 text-xs text-white/75">
-								<Y2kMark
-									seed={project.mark.seed}
-									archetype={project.mark.archetype}
-									className="w-4 h-4 text-white shrink-0"
-								/>
-								<span className="tabular-nums">{project.year}</span>
-							</div>
-
 							<h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] leading-[1.02] text-white [text-wrap:balance]">
 								{project.title}
 							</h1>
