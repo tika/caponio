@@ -1,4 +1,10 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Link,
+	notFound,
+	useCanGoBack,
+	useRouter,
+} from "@tanstack/react-router";
 import {
 	ArrowLeft,
 	ArrowRight,
@@ -54,6 +60,8 @@ function ResourceIcon({ kind }: { kind: ProjectLinkKind }) {
 
 function ProjectDetailPage() {
 	const project = Route.useLoaderData();
+	const router = useRouter();
+	const canGoBack = useCanGoBack();
 	const currentIndex = PROJECTS.findIndex((p) => p.slug === project.slug);
 	const prevProject =
 		PROJECTS[(currentIndex - 1 + PROJECTS.length) % PROJECTS.length];
@@ -64,14 +72,27 @@ function ProjectDetailPage() {
 			<article className="pb-16 flex flex-col gap-16">
 				{/* Asymmetric 2-column specification layout aligned with Instrument */}
 				<div className="grid grid-cols-1 lg:grid-cols-[minmax(0,38%)_minmax(0,1fr)] gap-12 lg:gap-16 items-start">
-					{/* Leading column: sticky identity, Redaction 35 title, metadata, hatch band, files & links */}
+					{/* Leading column: sticky identity, Redaction 35 title, hatch band, files & links */}
 					<header className="lg:sticky lg:top-12 flex flex-col gap-6 min-w-0">
 						<Link
-							to="/projects"
+							to="/"
+							onClick={(e) => {
+								if (
+									canGoBack &&
+									!e.metaKey &&
+									!e.ctrlKey &&
+									!e.shiftKey &&
+									!e.altKey &&
+									e.button === 0
+								) {
+									e.preventDefault();
+									router.history.back();
+								}
+							}}
 							className="inline-flex items-center gap-2 text-xs text-white/75 hover:text-white underline-offset-4 hover:underline transition-colors duration-150 w-fit"
 						>
 							<ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-							<span>Projects</span>
+							<span>Back</span>
 						</Link>
 
 						<div className="flex flex-col gap-3.5 sm:gap-4">
