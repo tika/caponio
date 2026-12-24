@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CadTurntable } from "@/components/CadTurntable";
 import { ChromeAutonomy } from "@/components/ChromeAutonomy";
 import { InteractivePlate } from "@/components/InteractivePlate";
 import { NowPlaying } from "@/components/NowPlaying";
@@ -37,6 +38,7 @@ export function InstrumentLayout({
 	const navigate = useNavigate();
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [rdHovered, setRdHovered] = useState(false);
+	const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 	const [tab, setTab] = useState<FilterTab>("all");
 	const [query, setQuery] = useState("");
 	const wheelLockRef = useRef(0);
@@ -371,85 +373,59 @@ export function InstrumentLayout({
 							</p>
 						) : (
 							<div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-10 pb-8 pt-2">
-								{filtered.map((project, index) => (
-									<Link
-										key={project.slug}
-										to="/projects/$slug"
-										params={{ slug: project.slug }}
-										onMouseEnter={() => playTick()}
-										style={{ animationDelay: `${45 + index * 35}ms` }}
-										className="sheet-chunk project-specimen flex flex-col gap-2 outline-none group"
-									>
-										<div className="project-specimen-plate aspect-[16/10] w-full flex items-center justify-center p-4 overflow-hidden">
-											<svg
-												viewBox="0 0 160 100"
-												preserveAspectRatio="none"
-												aria-hidden="true"
-												className="project-specimen-trace"
-											>
-												{/* Top horizontal dimension line + witness ticks */}
-												<path
-													d="M 18,6 L 142,6"
-													className="cad-line"
-													vectorEffect="non-scaling-stroke"
-													pathLength={1}
+								{filtered.map((project, index) => {
+									const isHovered = hoveredSlug === project.slug;
+									const isDimmed = hoveredSlug !== null && !isHovered;
+									return (
+										<Link
+											key={project.slug}
+											to="/projects/$slug"
+											params={{ slug: project.slug }}
+											onMouseEnter={() => {
+												setHoveredSlug(project.slug);
+												playTick();
+											}}
+											onMouseLeave={() => {
+												setHoveredSlug((prev) =>
+													prev === project.slug ? null : prev,
+												);
+											}}
+											onFocus={() => setHoveredSlug(project.slug)}
+											onBlur={() => {
+												setHoveredSlug((prev) =>
+													prev === project.slug ? null : prev,
+												);
+											}}
+											style={{ animationDelay: `${45 + index * 35}ms` }}
+											className={[
+												"sheet-chunk project-specimen flex flex-col gap-2 outline-none group transition-opacity duration-150",
+												isDimmed ? "opacity-40" : "opacity-100",
+											].join(" ")}
+										>
+											<div className="aspect-[16/10] w-full flex items-center justify-center overflow-hidden">
+												<CadTurntable
+													slug={project.slug}
+													alt={project.title}
+													active={isHovered}
 												/>
-												<path
-													d="M 18,3 L 18,12 M 142,3 L 142,12"
-													className="cad-tick"
-													vectorEffect="non-scaling-stroke"
-												/>
-												{/* Right vertical dimension line + witness ticks */}
-												<path
-													d="M 154,16 L 154,84"
-													className="cad-line"
-													vectorEffect="non-scaling-stroke"
-													pathLength={1}
-												/>
-												<path
-													d="M 148,16 L 157,16 M 148,84 L 157,84"
-													className="cad-tick"
-													vectorEffect="non-scaling-stroke"
-												/>
-												{/* Orthographic centerline datum ticks */}
-												<path
-													d="M 80,0 L 80,10 M 80,90 L 80,100 M 0,50 L 10,50 M 150,50 L 160,50"
-													className="cad-axis"
-													vectorEffect="non-scaling-stroke"
-													pathLength={1}
-												/>
-												{/* Subtle corner registration crosshairs */}
-												<path
-													d="M 6,16 L 12,16 M 9,13 L 9,19 M 6,84 L 12,84 M 9,81 L 9,87"
-													className="cad-tick"
-													vectorEffect="non-scaling-stroke"
-												/>
-											</svg>
-											<img
-												src={project.coverImage}
-												alt={project.title}
-												width={1200}
-												height={750}
-												className="relative z-10 w-full h-full object-contain block"
-												draggable={false}
-											/>
-										</div>
+											</div>
 
-										<div className="flex items-center gap-2.5 border-t border-white/15 px-2 py-1.5 text-xs text-white/85 group-hover:bg-white group-hover:text-[var(--ground)] group-hover:border-white group-focus-visible:bg-white group-focus-visible:text-[var(--ground)] transition-colors duration-150">
-											<Y2kMark
-												seed={project.mark.seed}
-												archetype={project.mark.archetype}
-												className="w-3.5 h-3.5 shrink-0"
-											/>
-											<span className="font-medium truncate">
-												{project.title}
-											</span>
-											<span className="ml-auto text-[11px] opacity-65 tabular-nums shrink-0">
-												{project.year}
-											</span>
-										</div>
-									</Link>
-								))}
+											<div className="flex items-center gap-2.5 border-t border-white/15 px-2 py-1.5 text-xs text-white/85 group-hover:bg-white group-hover:text-[var(--ground)] group-hover:border-white group-focus-visible:bg-white group-focus-visible:text-[var(--ground)] transition-colors duration-150">
+												<Y2kMark
+													seed={project.mark.seed}
+													archetype={project.mark.archetype}
+													className="w-3.5 h-3.5 shrink-0"
+												/>
+												<span className="font-medium truncate">
+													{project.title}
+												</span>
+												<span className="ml-auto text-[11px] opacity-65 tabular-nums shrink-0">
+													{project.year}
+												</span>
+											</div>
+										</Link>
+									);
+								})}
 							</div>
 						)}
 					</div>
