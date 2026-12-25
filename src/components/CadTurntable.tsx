@@ -32,6 +32,7 @@ interface SharedRenderer {
 		uTex: WebGLUniformLocation | null;
 		uTexel: WebGLUniformLocation | null;
 		uActive: WebGLUniformLocation | null;
+		uDotScale: WebGLUniformLocation | null;
 	};
 	meshes: Map<string, UploadedMesh>;
 }
@@ -64,24 +65,25 @@ void main() {
   vec3 N = normalize(vNorm);
   vec3 V = normalize(vec3(0.0, 0.0, 3.65) - vViewPos);
 
-  // Balanced symmetrical studio softbox rig: clean overhead key + left/right side fill
-  vec3 topKey = normalize(vec3(-0.18, 0.86, 0.48));
-  vec3 sideL = normalize(vec3(-0.78, 0.24, 0.58));
-  vec3 sideR = normalize(vec3(0.78, 0.24, 0.58));
+  // Balanced studio rig: overhead key + strong front-side fill so vertical cylinder walls
+  // carry readable halftone dots instead of dropping to empty blue, while flat top planes stay textured
+  vec3 topKey = normalize(vec3(-0.15, 0.72, 0.68));
+  vec3 sideL = normalize(vec3(-0.76, 0.22, 0.62));
+  vec3 sideR = normalize(vec3(0.76, 0.22, 0.62));
   vec3 H = normalize(topKey + V);
 
   float topDiff = max(0.0, dot(N, topKey));
-  float sideFill = (max(0.0, dot(N, sideL)) + max(0.0, dot(N, sideR))) * 0.34;
-  float spec = pow(max(0.0, dot(N, H)), 28.0) * 0.22;
-  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.4) * 0.26;
+  float sideFill = (max(0.0, dot(N, sideL)) + max(0.0, dot(N, sideR))) * 0.44;
+  float spec = pow(max(0.0, dot(N, H)), 24.0) * 0.16;
+  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.2) * 0.24;
 
-  // Gentle elevation AO: recessed inner floors stay darker, raised top features read bright & clean
+  // Gentle elevation AO: recessed cavities darker, raised features brighter
   float elev = smoothstep(-0.68, 0.62, vObjPos.y);
-  float ao = mix(0.66, 1.02, elev);
+  float ao = mix(0.72, 1.0, elev);
 
-  // Keep every face inside the rich visible halftone range (0.14..0.76) so top planes
-  // show tactile xerox grain instead of blowing out to solid white
-  float lum = clamp((0.10 + topDiff * 0.40 + sideFill * 0.85 + spec * 0.75 + fresnel * 0.85) * ao + uBoost * 0.6, 0.08, 0.78);
+  // Keep flat top planes inside 0.56..0.72 (visible halftone, never solid white)
+  // and front walls inside 0.34..0.54 (never empty void)
+  float lum = clamp((0.18 + topDiff * 0.28 + sideFill * 0.55 + spec + fresnel) * ao + uBoost * 0.4, 0.14, 0.74);
   fragColor = vec4(lum, lum, lum, 1.0);
 }`;
 
@@ -117,6 +119,7 @@ in vec2 vUv;
 uniform sampler2D uTex;
 uniform vec2 uTexel;
 uniform float uActive;
+uniform float uDotScale;
 out vec4 fragColor;
 
 float hash12(vec2 p) {
@@ -131,13 +134,13 @@ float ign(vec2 p) {
 
 void main() {
   vec4 center = texture(uTex, vUv);
+  vec2 printDot = floor(gl_FragCoord.xy * uDotScale);
 
   if (center.a > 0.5) {
-    // Inside object: tactile xerox halftone screen (~1.6px dot pitch + organic print grain)
-    // Pure white (1.0) is reserved for crisp Pass 1B bevel/crease edges
-    vec2 printDot = floor(gl_FragCoord.xy * 0.62);
-    float screen = mix(ign(printDot), hash12(printDot), 0.24);
-    float lum = smoothstep(0.08, 0.86, center.r);
+    // Inside object: resolution-independent tactile xerox halftone screen
+    // Pure white (1.0) is reserved strictly for crisp Pass 1B bevel/crease edges
+    float screen = mix(ign(printDot), hash12(printDot), 0.22);
+    float lum = smoothstep(0.06, 0.88, center.r);
     float ink = step(screen, lum);
     if (center.r > 0.96) ink = 1.0;
 
@@ -147,13 +150,13 @@ void main() {
   }
 
   // Outside silhouette: sample 3 concentric rings for delicate xerox toner splatter
-  vec2 dotCell = floor(gl_FragCoord.xy * 0.5);
   float near1 = 0.0;
   float near2 = 0.0;
   float near3 = 0.0;
-  const float r1 = 2.0;
-  const float r2 = 5.5;
-  const float r3 = 10.5;
+  float rScale = 1.0 / max(uDotScale, 0.2);
+  float r1 = 1.4 * rScale;
+  float r2 = 3.6 * rScale;
+  float r3 = 6.8 * rScale;
 
   for (int i = 0; i < 8; i++) {
     float ang = float(i) * 0.78539816;
@@ -170,8 +173,8 @@ void main() {
   }
 
   // Delicate stochastic toner dust drifting off the outer silhouette
-  float spray = hash12(dotCell + vec2(17.3, 41.7));
-  float stray = hash12(dotCell * 0.5 + vec2(93.1, 11.4));
+  float spray = hash12(printDot + vec2(17.3, 41.7));
+  float stray = hash12(printDot * 0.5 + vec2(93.1, 11.4));
   float speck = step(1.0 - halo * 0.22, spray);
   if (near2 > 0.5 && stray > 0.992) speck = 1.0;
 
@@ -293,6 +296,7 @@ function getSharedRenderer(): SharedRenderer | null {
 			uTex: gl.getUniformLocation(postProg, "uTex"),
 			uTexel: gl.getUniformLocation(postProg, "uTexel"),
 			uActive: gl.getUniformLocation(postProg, "uActive"),
+			uDotScale: gl.getUniformLocation(postProg, "uDotScale"),
 		},
 		meshes: new Map(),
 	};
@@ -502,6 +506,9 @@ function renderCadFrame(
 	gl.uniform1i(r.postLocs.uTex, 0);
 	gl.uniform2f(r.postLocs.uTexel, 1 / w, 1 / h);
 	gl.uniform1f(r.postLocs.uActive, active ? 1 : 0);
+	// Keep halftone dot pitch visually consistent (~260 dots across canvas width)
+	// whether rendered on the 780px home stage or a 320px grid card
+	gl.uniform1f(r.postLocs.uDotScale, Math.min(0.62, 260 / w));
 
 	gl.bindBuffer(gl.ARRAY_BUFFER, r.quadBuf);
 	gl.enableVertexAttribArray(0);
