@@ -58,16 +58,16 @@ function RoboticsAndDesignPage() {
 			<article className="pb-16 max-w-3xl">
 				<Link
 					to="/"
-					className="inline-flex items-center gap-2 text-xs text-white/60 hover:text-white transition-colors duration-150"
+					className="inline-flex items-center gap-2 min-h-10 sm:min-h-7 text-xs text-white/80 hover:text-white transition-colors duration-150"
 				>
-					<ArrowLeft className="w-3.5 h-3.5" />
+					<ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
 					<span>Back</span>
 				</Link>
 
 				<header className="mt-8 sm:mt-10 flex flex-col gap-5">
-					<div className="flex flex-wrap items-center gap-3 sm:gap-4">
+					<div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 min-w-0">
 						<ChromeAutonomy width={88} height={60} />
-						<h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] leading-[1.04]">
+						<h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] leading-[1.04] max-w-[72%] sm:max-w-none [text-wrap:balance]">
 							Robotics &amp; Design
 						</h1>
 					</div>
@@ -76,8 +76,8 @@ function RoboticsAndDesignPage() {
 					<dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4 py-5 border-y border-white/20">
 						{COURSE_FACTS.map((fact) => (
 							<div key={fact.label} className="flex flex-col gap-1 min-w-0">
-								<dt className="text-xs text-white/60">{fact.label}</dt>
-								<dd className="text-xs sm:text-sm font-medium text-white">
+								<dt className="text-xs text-white/75">{fact.label}</dt>
+								<dd className="text-xs sm:text-sm font-medium text-white [overflow-wrap:anywhere]">
 									{fact.value}
 								</dd>
 							</div>
