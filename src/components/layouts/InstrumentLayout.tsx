@@ -403,11 +403,22 @@ export function InstrumentLayout({
 											].join(" ")}
 										>
 											<div className="aspect-[16/10] w-full flex items-center justify-center overflow-hidden">
-												<CadTurntable
-													slug={project.slug}
-													alt={project.title}
-													active={isHovered}
-												/>
+												{project.category === "hardware" ? (
+													<CadTurntable
+														slug={project.slug}
+														alt={project.title}
+														active={isHovered}
+													/>
+												) : (
+													<img
+														src={project.coverImage}
+														alt={project.title}
+														width={1200}
+														height={750}
+														className="w-full h-full object-contain block p-2 opacity-85 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150"
+														draggable={false}
+													/>
+												)}
 											</div>
 
 											<div className="flex items-center gap-2.5 border-t border-white/15 px-2 py-1.5 text-xs text-white/85 group-hover:bg-white group-hover:text-[var(--ground)] group-hover:border-white group-focus-visible:bg-white group-focus-visible:text-[var(--ground)] transition-colors duration-150">
