@@ -17,6 +17,40 @@ export interface ProjectMedia {
 	caption?: string;
 }
 
+export type CalloutShape =
+	| { rect: [number, number, number, number] }
+	| { ellipse: [number, number, number, number] }
+	| { path: string; anchor: [number, number] };
+
+export interface ProjectCallout {
+	id: string;
+	label: string;
+	/** Geometry in 1200×750 plate space (calibrate with scripts/calibrate-plate.py) */
+	shape: CalloutShape;
+	/** Preferred side for the auto-routed 45° leader line */
+	side?: "left" | "right" | "top" | "bottom";
+	/** Optional explicit elbow override in 1200×750 space */
+	elbow?: [number, number];
+	/** Optional note section id to scroll to when clicked */
+	noteId?: string;
+}
+
+export interface ProjectNote {
+	id?: string;
+	heading: string;
+	body: string;
+}
+
+export function getNoteId(note: ProjectNote): string {
+	return (
+		note.id ??
+		note.heading
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, "-")
+			.replace(/^-|-$/g, "")
+	);
+}
+
 export interface Project {
 	slug: string;
 	title: string;
@@ -30,11 +64,9 @@ export interface Project {
 		seed: string;
 		archetype?: Y2kArchetype;
 	};
+	callouts?: ProjectCallout[];
 	media?: ProjectMedia[];
-	notes: Array<{
-		heading: string;
-		body: string;
-	}>;
+	notes: ProjectNote[];
 	links: ProjectLink[];
 }
 
@@ -50,6 +82,55 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "opendose", archetype: "rotary" },
 		summary:
 			"Rotary indexing pill dispenser with radial dosing wells, captive central fastener, and tool-free refill geometry.",
+		callouts: [
+			{
+				id: "flange",
+				label: "Captive flange",
+				shape: { ellipse: [598, 332, 196, 112] },
+				side: "left",
+				noteId: "serviceable-enclosure",
+			},
+			{
+				id: "housing",
+				label: "Knurled chassis",
+				shape: {
+					path: "M 402,342 A 196,112 0 0 0 794,342 L 794,458 A 196,112 0 0 1 402,458 Z",
+					anchor: [502, 502],
+				},
+				side: "left",
+				elbow: [298, 560],
+				noteId: "serviceable-enclosure",
+			},
+			{
+				id: "track",
+				label: "Dosing channel",
+				shape: { ellipse: [600, 332, 136, 78] },
+				side: "left",
+				elbow: [300, 182],
+				noteId: "tactile-indexing",
+			},
+			{
+				id: "rotor",
+				label: "Central rotor",
+				shape: {
+					path: "M 548,295 C 548,274 590,264 620,264 C 668,264 686,282 686,304 C 686,326 668,342 652,344 L 652,374 C 652,390 600,394 600,374 L 600,350 C 570,352 544,344 544,332 L 544,348 C 544,362 490,362 490,342 L 490,310 C 490,290 526,288 548,295 Z",
+					anchor: [614, 298],
+				},
+				side: "right",
+				elbow: [768, 172],
+				noteId: "tactile-indexing",
+			},
+			{
+				id: "barbs",
+				label: "Port manifold",
+				shape: {
+					path: "M 758,334 L 898,412 L 888,430 L 748,352 Z",
+					anchor: [824, 382],
+				},
+				side: "right",
+				elbow: [942, 304],
+			},
+		],
 		notes: [
 			{
 				heading: "Tactile Indexing",
@@ -89,6 +170,58 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "jumping-robot-v1", archetype: "kinetic" },
 		summary:
 			"Spring-loaded articulated leg linkage combining rolling locomotion with high-impulse vertical jumping and compliant landing.",
+		callouts: [
+			{
+				id: "actuator",
+				label: "Actuator head",
+				shape: {
+					path: "M 524,186 A 76,44 0 1 1 676,186 L 676,244 A 76,44 0 0 1 524,244 Z",
+					anchor: [638, 184],
+				},
+				side: "right",
+				elbow: [786, 144],
+			},
+			{
+				id: "spring",
+				label: "Helical spring",
+				shape: {
+					path: "M 564,268 C 564,254 636,254 636,268 L 636,512 C 636,526 564,526 564,512 Z",
+					anchor: [626, 392],
+				},
+				side: "right",
+				elbow: [806, 344],
+				noteId: "elastic-energy-storage",
+			},
+			{
+				id: "linkage",
+				label: "Four-bar linkage",
+				shape: {
+					path: "M 548,220 L 456,296 C 434,310 436,338 460,342 L 560,536 L 578,526 L 478,326 L 562,238 Z",
+					anchor: [462, 316],
+				},
+				side: "left",
+				elbow: [288, 250],
+				noteId: "elastic-energy-storage",
+			},
+			{
+				id: "knee",
+				label: "Trailing knee",
+				shape: {
+					path: "M 642,272 L 758,464 C 774,484 756,512 732,504 L 642,566 L 630,548 L 724,482 L 626,284 Z",
+					anchor: [738, 480],
+				},
+				side: "right",
+				elbow: [876, 466],
+				noteId: "field-repairable-pivots",
+			},
+			{
+				id: "foot",
+				label: "Compliant foot",
+				shape: { ellipse: [600, 588, 96, 54] },
+				side: "left",
+				elbow: [338, 606],
+			},
+		],
 		notes: [
 			{
 				heading: "Elastic Energy Storage",
@@ -128,6 +261,45 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "ear-cuff-orbital", archetype: "orbital" },
 		summary:
 			"Sculptural metallic wearable exploring continuous variable-radius surfacing, anatomical retention, and mirror-finished cast geometry.",
+		callouts: [
+			{
+				id: "crest",
+				label: "Dorsal crest",
+				shape: {
+					path: "M 522,422 C 600,446 700,446 730,414 C 748,392 736,368 712,356 L 766,326 C 824,358 844,418 814,468 C 778,522 652,534 510,492 Z",
+					anchor: [744, 434],
+				},
+				side: "right",
+				elbow: [894, 386],
+				noteId: "curvature-specular-flow",
+			},
+			{
+				id: "bridge",
+				label: "Helix return",
+				shape: {
+					path: "M 596,314 C 604,284 636,282 678,292 C 724,304 760,322 778,348 L 726,374 C 708,354 676,342 630,338 C 602,336 592,328 596,314 Z",
+					anchor: [648, 314],
+				},
+				side: "right",
+				elbow: [824, 214],
+				noteId: "curvature-specular-flow",
+			},
+			{
+				id: "mesh",
+				label: "Acoustic mesh",
+				shape: { ellipse: [458, 420, 34, 34] },
+				side: "left",
+				elbow: [274, 488],
+			},
+			{
+				id: "tip",
+				label: "Retention tip",
+				shape: { ellipse: [426, 368, 36, 28] },
+				side: "left",
+				elbow: [260, 258],
+				noteId: "non-piercing-ergonomics",
+			},
+		],
 		notes: [
 			{
 				heading: "Curvature & Specular Flow",
@@ -167,6 +339,36 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "agent-harness-trace", archetype: "starburst" },
 		summary:
 			"Durable agent execution runtime built for Interfere’s self-healing software: deterministic resume semantics, bounded fan-out, and investigation timelines.",
+		callouts: [
+			{
+				id: "ingress",
+				label: "Orchestrator",
+				shape: { rect: [128, 258, 170, 198] },
+				side: "top",
+				noteId: "deterministic-recovery",
+			},
+			{
+				id: "workers",
+				label: "Worker lanes",
+				shape: { rect: [400, 152, 514, 412] },
+				side: "top",
+				noteId: "bounded-fan-out",
+			},
+			{
+				id: "timeline",
+				label: "Checkpoint log",
+				shape: { rect: [126, 580, 944, 34] },
+				side: "bottom",
+				noteId: "deterministic-recovery",
+			},
+			{
+				id: "verifier",
+				label: "Merge verifier",
+				shape: { rect: [996, 286, 86, 146] },
+				side: "top",
+				noteId: "bounded-fan-out",
+			},
+		],
 		notes: [
 			{
 				heading: "Deterministic Recovery",

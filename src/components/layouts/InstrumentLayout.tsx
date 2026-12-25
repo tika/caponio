@@ -549,9 +549,9 @@ export function InstrumentLayout({
 										</div>
 									) : (
 										<InteractivePlate
-											slug={current.slug}
 											src={current.coverImage}
 											alt={current.title}
+											callouts={current.callouts}
 										/>
 									)}
 								</div>

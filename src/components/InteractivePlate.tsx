@@ -1,248 +1,226 @@
 import { useState } from "react";
+import type { CalloutShape, ProjectCallout } from "@/data/projects";
 
-interface CadPart {
-	id: string;
-	label: string;
-	/** Exact SVG path silhouette in 1200×750 coordinate space */
+const PLATE_W = 1200;
+const PLATE_H = 750;
+const MARGIN_X = 16;
+const MARGIN_Y = 20;
+
+interface ResolvedCallout {
+	callout: ProjectCallout;
 	d: string;
-	/** Anchor point on the part where the CAD datum dot sits */
 	anchor: [number, number];
-	/** Elbow point for the 45° CAD leader line */
 	elbow: [number, number];
-	/** Which side the callout shelf extends toward */
 	align: "left" | "right";
 }
 
-const CAD_ASSEMBLIES: Record<string, CadPart[]> = {
-	opendose: [
-		{
-			id: "flange",
-			label: "Captive flange",
-			d: "M 402,332 A 196,112 0 1 0 794,332 A 196,112 0 1 0 402,332 Z",
-			anchor: [432, 332],
-			elbow: [256, 332],
-			align: "left",
-		},
-		{
-			id: "housing",
-			label: "Knurled chassis",
-			d: "M 402,342 A 196,112 0 0 0 794,342 L 794,458 A 196,112 0 0 1 402,458 Z",
-			anchor: [502, 502],
-			elbow: [298, 560],
-			align: "left",
-		},
-		{
-			id: "track",
-			label: "Dosing channel",
-			d: "M 464,332 A 136,78 0 1 0 736,332 A 136,78 0 1 0 464,332 Z",
-			anchor: [478, 302],
-			elbow: [300, 182],
-			align: "left",
-		},
-		{
-			id: "rotor",
-			label: "Central rotor",
-			d: "M 548,295 C 548,274 590,264 620,264 C 668,264 686,282 686,304 C 686,326 668,342 652,344 L 652,374 C 652,390 600,394 600,374 L 600,350 C 570,352 544,344 544,332 L 544,348 C 544,362 490,362 490,342 L 490,310 C 490,290 526,288 548,295 Z",
-			anchor: [614, 298],
-			elbow: [768, 172],
-			align: "right",
-		},
-		{
-			id: "barbs",
-			label: "Port manifold",
-			d: "M 758,334 L 898,412 L 888,430 L 748,352 Z",
-			anchor: [824, 382],
-			elbow: [942, 304],
-			align: "right",
-		},
-	],
-	"jumping-robot": [
-		{
-			id: "actuator",
-			label: "Actuator head",
-			d: "M 524,186 A 76,44 0 1 1 676,186 L 676,244 A 76,44 0 0 1 524,244 Z",
-			anchor: [638, 184],
-			elbow: [786, 144],
-			align: "right",
-		},
-		{
-			id: "spring",
-			label: "Helical spring",
-			d: "M 564,268 C 564,254 636,254 636,268 L 636,512 C 636,526 564,526 564,512 Z",
-			anchor: [626, 392],
-			elbow: [806, 344],
-			align: "right",
-		},
-		{
-			id: "linkage",
-			label: "Four-bar linkage",
-			d: "M 548,220 L 456,296 C 434,310 436,338 460,342 L 560,536 L 578,526 L 478,326 L 562,238 Z",
-			anchor: [462, 316],
-			elbow: [288, 250],
-			align: "left",
-		},
-		{
-			id: "knee",
-			label: "Trailing knee",
-			d: "M 642,272 L 758,464 C 774,484 756,512 732,504 L 642,566 L 630,548 L 724,482 L 626,284 Z",
-			anchor: [738, 480],
-			elbow: [876, 466],
-			align: "right",
-		},
-		{
-			id: "foot",
-			label: "Compliant foot",
-			d: "M 504,588 A 96,54 0 1 0 696,588 A 96,54 0 1 0 504,588 Z",
-			anchor: [552, 594],
-			elbow: [338, 606],
-			align: "left",
-		},
-	],
-	"ear-cuff": [
-		{
-			id: "crest",
-			label: "Dorsal crest",
-			d: "M 522,422 C 600,446 700,446 730,414 C 748,392 736,368 712,356 L 766,326 C 824,358 844,418 814,468 C 778,522 652,534 510,492 Z",
-			anchor: [744, 434],
-			elbow: [894, 386],
-			align: "right",
-		},
-		{
-			id: "bridge",
-			label: "Helix return",
-			d: "M 596,314 C 604,284 636,282 678,292 C 724,304 760,322 778,348 L 726,374 C 708,354 676,342 630,338 C 602,336 592,328 596,314 Z",
-			anchor: [648, 314],
-			elbow: [824, 214],
-			align: "right",
-		},
-		{
-			id: "mesh",
-			label: "Acoustic mesh",
-			d: "M 424,420 A 34,34 0 1 0 492,420 A 34,34 0 1 0 424,420 Z",
-			anchor: [458, 420],
-			elbow: [274, 488],
-			align: "left",
-		},
-		{
-			id: "tip",
-			label: "Retention tip",
-			d: "M 390,368 A 36,28 0 1 0 462,368 A 36,28 0 1 0 390,368 Z",
-			anchor: [424, 360],
-			elbow: [260, 258],
-			align: "left",
-		},
-	],
-	"agent-harness": [
-		{
-			id: "ingress",
-			label: "Orchestrator",
-			d: "M 134,218 H 324 V 444 H 134 Z",
-			anchor: [229, 218],
-			elbow: [180, 148],
-			align: "left",
-		},
-		{
-			id: "workers",
-			label: "Worker lanes",
-			d: "M 378,124 H 918 V 518 H 378 Z",
-			anchor: [648, 124],
-			elbow: [742, 74],
-			align: "right",
-		},
-		{
-			id: "timeline",
-			label: "Checkpoint log",
-			d: "M 152,566 H 968 V 612 H 152 Z",
-			anchor: [410, 589],
-			elbow: [286, 654],
-			align: "left",
-		},
-		{
-			id: "verifier",
-			label: "Merge verifier",
-			d: "M 968,268 H 1066 V 408 H 968 Z",
-			anchor: [1017, 268],
-			elbow: [1068, 198],
-			align: "right",
-		},
-	],
-};
+function clamp(v: number, min: number, max: number): number {
+	return Math.max(min, Math.min(max, v));
+}
+
+function shapeToPathAndAnchor(
+	shape: CalloutShape,
+	side: "left" | "right" | "top" | "bottom",
+): { d: string; anchor: [number, number] } {
+	if ("rect" in shape) {
+		const [x, y, w, h] = shape.rect;
+		const d = `M ${x},${y} H ${x + w} V ${y + h} H ${x} Z`;
+		switch (side) {
+			case "top":
+				return { d, anchor: [x + w / 2, y] };
+			case "bottom":
+				return { d, anchor: [x + w / 2, y + h] };
+			case "left":
+				return { d, anchor: [x, y + h / 2] };
+			case "right":
+				return { d, anchor: [x + w, y + h / 2] };
+		}
+	}
+	if ("ellipse" in shape) {
+		const [cx, cy, rx, ry] = shape.ellipse;
+		const d = `M ${cx - rx},${cy} A ${rx},${ry} 0 1 0 ${cx + rx},${cy} A ${rx},${ry} 0 1 0 ${cx - rx},${cy} Z`;
+		switch (side) {
+			case "top":
+				return { d, anchor: [cx, cy - ry] };
+			case "bottom":
+				return { d, anchor: [cx, cy + ry] };
+			case "left":
+				return { d, anchor: [cx - rx, cy] };
+			case "right":
+				return { d, anchor: [cx + rx, cy] };
+		}
+	}
+	return { d: shape.path, anchor: shape.anchor };
+}
+
+function resolveCallout(callout: ProjectCallout): ResolvedCallout {
+	const side =
+		callout.side ??
+		("rect" in callout.shape
+			? callout.shape.rect[0] + callout.shape.rect[2] / 2 < PLATE_W / 2
+				? "left"
+				: "right"
+			: "right");
+	const { d, anchor } = shapeToPathAndAnchor(callout.shape, side);
+	const [ax, ay] = anchor;
+
+	const boxW = Math.round(callout.label.length * 8.2 + 24);
+	const shelfLen = 22;
+
+	let align: "left" | "right";
+	if (side === "left") {
+		align = "left";
+	} else if (side === "right") {
+		align = "right";
+	} else {
+		// For top/bottom callouts, extend toward the side with more horizontal room
+		align = ax > PLATE_W * 0.65 ? "left" : "right";
+	}
+
+	let elbow: [number, number];
+	if (callout.elbow) {
+		elbow = callout.elbow;
+	} else if (side === "top") {
+		const dir = align === "right" ? 1 : -1;
+		elbow = [
+			clamp(
+				ax + dir * 42,
+				MARGIN_X + boxW + shelfLen,
+				PLATE_W - MARGIN_X - boxW - shelfLen,
+			),
+			clamp(ay - 54, MARGIN_Y + 14, PLATE_H - MARGIN_Y - 14),
+		];
+	} else if (side === "bottom") {
+		const dir = align === "right" ? 1 : -1;
+		elbow = [
+			clamp(
+				ax + dir * 42,
+				MARGIN_X + boxW + shelfLen,
+				PLATE_W - MARGIN_X - boxW - shelfLen,
+			),
+			clamp(ay + 54, MARGIN_Y + 14, PLATE_H - MARGIN_Y - 14),
+		];
+	} else {
+		const dir = align === "right" ? 1 : -1;
+		elbow = [
+			clamp(
+				ax + dir * 96,
+				align === "left" ? MARGIN_X + boxW + shelfLen : MARGIN_X,
+				align === "right"
+					? PLATE_W - MARGIN_X - boxW - shelfLen
+					: PLATE_W - MARGIN_X,
+			),
+			clamp(ay - 36, MARGIN_Y + 14, PLATE_H - MARGIN_Y - 14),
+		];
+	}
+
+	return { callout, d, anchor, elbow, align };
+}
 
 interface InteractivePlateProps {
-	slug: string;
 	src: string;
 	alt: string;
+	callouts?: ProjectCallout[];
+	onSelectPart?: (callout: ProjectCallout) => void;
 	className?: string;
 }
 
 /**
- * Halftoned Y2K hardware/schematic plate with exact-contour SVG <g>
- * CAD sub-assembly highlights and minimal leader-line labels on hover or focus.
+ * Halftoned Y2K hardware/schematic plate with data-driven SVG callout regions,
+ * auto-routed 45° drafting leader lines, and optional click-to-scroll to notes.
  */
 export function InteractivePlate({
-	slug,
 	src,
 	alt,
+	callouts = [],
+	onSelectPart,
 	className = "",
 }: InteractivePlateProps) {
-	const parts = CAD_ASSEMBLIES[slug] ?? [];
+	const parts = callouts.map(resolveCallout);
 	const [activeId, setActiveId] = useState<string | null>(null);
-	const activePart = parts.find((p) => p.id === activeId) ?? null;
+	const activePart = parts.find((p) => p.callout.id === activeId) ?? null;
+
+	const activatePart = (callout: ProjectCallout) => {
+		if (callout.noteId && onSelectPart) {
+			onSelectPart(callout);
+		}
+	};
 
 	return (
 		<div className={`relative w-full aspect-[16/10] select-none ${className}`}>
 			<img
 				src={src}
 				alt={alt}
-				width={1200}
-				height={750}
+				width={PLATE_W}
+				height={PLATE_H}
 				className="w-full h-full object-contain mix-blend-screen block pointer-events-none"
 				draggable={false}
 			/>
 
 			{parts.length > 0 && (
 				<svg
-					viewBox="0 0 1200 750"
+					viewBox={`0 0 ${PLATE_W} ${PLATE_H}`}
 					preserveAspectRatio="xMidYMid meet"
 					className="absolute inset-0 w-full h-full overflow-visible"
 					aria-label={`${alt} interactive CAD assembly`}
 					onMouseLeave={() => setActiveId(null)}
 				>
-					{/* Exact-part-contour SVG <g> hit groups */}
-					{parts.map((part) => {
-						const isActive = part.id === activeId;
-						const [ax, ay] = part.anchor;
+					{parts.map(({ callout, d, anchor }) => {
+						const isActive = callout.id === activeId;
+						const hasLink = Boolean(callout.noteId && onSelectPart);
+						const [ax, ay] = anchor;
 						const dotSize = isActive ? 6 : 4;
 						return (
 							// biome-ignore lint/a11y/useSemanticElements: SVG <g> hit region inside <svg> cannot be an HTML <button>
 							<g
-								key={part.id}
+								key={callout.id}
 								role="button"
 								tabIndex={0}
-								aria-label={part.label}
-								className="cursor-crosshair outline-none"
-								onMouseEnter={() => setActiveId(part.id)}
-								onFocus={() => setActiveId(part.id)}
+								aria-label={
+									hasLink ? `${callout.label} — jump to note` : callout.label
+								}
+								className={
+									hasLink
+										? "cursor-pointer outline-none"
+										: "cursor-crosshair outline-none"
+								}
+								onMouseEnter={() => setActiveId(callout.id)}
+								onFocus={() => setActiveId(callout.id)}
 								onBlur={() =>
-									setActiveId((prev) => (prev === part.id ? null : prev))
+									setActiveId((prev) => (prev === callout.id ? null : prev))
 								}
 								onClick={(e) => {
+									if (hasLink) {
+										e.preventDefault();
+										setActiveId(callout.id);
+										activatePart(callout);
+										return;
+									}
 									if (window.matchMedia("(hover: none)").matches) {
 										e.preventDefault();
-										setActiveId((prev) => (prev === part.id ? null : part.id));
+										setActiveId((prev) =>
+											prev === callout.id ? null : callout.id,
+										);
 									}
 								}}
 								onKeyDown={(e) => {
 									if (e.key === "Enter" || e.key === " ") {
 										e.preventDefault();
-										setActiveId((prev) => (prev === part.id ? null : part.id));
+										if (hasLink) {
+											setActiveId(callout.id);
+											activatePart(callout);
+										} else {
+											setActiveId((prev) =>
+												prev === callout.id ? null : callout.id,
+											);
+										}
 									} else if (e.key === "Escape") {
 										setActiveId(null);
 									}
 								}}
 							>
 								<path
-									d={part.d}
+									d={d}
 									fill={isActive ? "rgba(255,255,255,0.08)" : "transparent"}
 									stroke={isActive ? "rgba(255,255,255,0.9)" : "transparent"}
 									strokeWidth={isActive ? 1.4 : 0}
@@ -266,19 +244,32 @@ export function InteractivePlate({
 					{/* Active CAD leader line + minimal inverted label tag */}
 					{activePart &&
 						(() => {
-							const [ax, ay] = activePart.anchor;
-							const [ex, ey] = activePart.elbow;
-							const isRight = activePart.align === "right";
+							const { callout, anchor, elbow, align } = activePart;
+							const [ax, ay] = anchor;
+							const [ex, ey] = elbow;
+							const isRight = align === "right";
+							const labelText =
+								callout.noteId && onSelectPart
+									? `${callout.label} ↓`
+									: callout.label;
 							const shelfEnd = isRight ? ex + 22 : ex - 22;
-							const boxW = Math.round(activePart.label.length * 8.2 + 24);
+							const boxW = Math.round(labelText.length * 8.2 + 24);
 							const boxH = 28;
-							const boxX = isRight ? shelfEnd : shelfEnd - boxW;
-							const boxY = ey - boxH / 2;
+							const boxX = clamp(
+								isRight ? shelfEnd : shelfEnd - boxW,
+								MARGIN_X,
+								PLATE_W - MARGIN_X - boxW,
+							);
+							const boxY = clamp(
+								ey - boxH / 2,
+								MARGIN_Y,
+								PLATE_H - MARGIN_Y - boxH,
+							);
 
 							return (
 								<g className="pointer-events-none">
 									<polyline
-										points={`${ax},${ay} ${ex},${ey} ${shelfEnd},${ey}`}
+										points={`${ax},${ay} ${ex},${ey} ${isRight ? boxX : boxX + boxW},${ey}`}
 										fill="none"
 										stroke="#FFFFFF"
 										strokeWidth={1.4}
@@ -299,7 +290,7 @@ export function InteractivePlate({
 										fontWeight="500"
 										fontFamily="Ioskeley Mono, ui-monospace, monospace"
 									>
-										{activePart.label}
+										{labelText}
 									</text>
 								</g>
 							);

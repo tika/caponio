@@ -6,10 +6,16 @@ import {
 	useRouter,
 } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { FrameShell } from "@/components/FrameShell";
 import { InteractivePlate } from "@/components/InteractivePlate";
 import { Y2kMark } from "@/components/Y2kMark";
-import { getProjectBySlug, PROJECTS } from "@/data/projects";
+import {
+	getNoteId,
+	getProjectBySlug,
+	PROJECTS,
+	type ProjectCallout,
+} from "@/data/projects";
 
 export const Route = createFileRoute("/projects/$slug")({
 	loader: ({ params }) => {
@@ -46,6 +52,38 @@ function ProjectDetailPage() {
 	const prevProject =
 		PROJECTS[(currentIndex - 1 + PROJECTS.length) % PROJECTS.length];
 	const nextProject = PROJECTS[(currentIndex + 1) % PROJECTS.length];
+	const [highlightedNoteId, setHighlightedNoteId] = useState<string | null>(
+		null,
+	);
+	const highlightTimerRef = useRef<number | null>(null);
+
+	useEffect(() => {
+		return () => {
+			if (highlightTimerRef.current !== null) {
+				window.clearTimeout(highlightTimerRef.current);
+			}
+		};
+	}, []);
+
+	const handleSelectPart = (callout: ProjectCallout) => {
+		if (!callout.noteId) return;
+		const target = document.getElementById(`note-${callout.noteId}`);
+		if (!target) return;
+		const reducedMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
+		target.scrollIntoView({
+			behavior: reducedMotion ? "auto" : "smooth",
+			block: "start",
+		});
+		setHighlightedNoteId(callout.noteId);
+		if (highlightTimerRef.current !== null) {
+			window.clearTimeout(highlightTimerRef.current);
+		}
+		highlightTimerRef.current = window.setTimeout(() => {
+			setHighlightedNoteId(null);
+		}, 1400);
+	};
 
 	return (
 		<FrameShell wide>
@@ -115,24 +153,39 @@ function ProjectDetailPage() {
 					<div className="flex flex-col gap-14 min-w-0">
 						<div className="w-full flex flex-col items-center">
 							<InteractivePlate
-								slug={project.slug}
 								src={project.coverImage}
 								alt={project.title}
+								callouts={project.callouts}
+								onSelectPart={handleSelectPart}
 								className="max-h-[58vh]"
 							/>
 						</div>
 
 						<div className="flex flex-col gap-10 max-w-[60ch]">
-							{project.notes.map((note) => (
-								<section key={note.heading} className="flex flex-col gap-2.5">
-									<h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white leading-[1.15]">
-										{note.heading}
-									</h2>
-									<p className="text-sm leading-[1.7] text-white/80 [text-wrap:pretty]">
-										{note.body}
-									</p>
-								</section>
-							))}
+							{project.notes.map((note) => {
+								const noteId = getNoteId(note);
+								const isHighlighted = highlightedNoteId === noteId;
+								return (
+									<section
+										key={note.heading}
+										id={`note-${noteId}`}
+										className="scroll-mt-12 flex flex-col gap-2.5"
+									>
+										<h2
+											className={`font-display text-2xl font-bold tracking-[-0.02em] leading-[1.15] w-fit transition-colors duration-200 ease-out motion-reduce:transition-none ${
+												isHighlighted
+													? "bg-white text-[var(--ground)] px-2 -mx-2"
+													: "text-white"
+											}`}
+										>
+											{note.heading}
+										</h2>
+										<p className="text-sm leading-[1.7] text-white/80 [text-wrap:pretty]">
+											{note.body}
+										</p>
+									</section>
+								);
+							})}
 						</div>
 
 						{project.media && project.media.length > 0 && (
