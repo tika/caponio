@@ -125,21 +125,23 @@ float ign(vec2 p) {
 
 void main() {
   vec4 center = texture(uTex, vUv);
-  vec2 dotCell = floor(gl_FragCoord.xy * 0.5);
-  float grain = mix(ign(dotCell), hash12(dotCell), 0.52);
 
   if (center.a > 0.5) {
-    // Inside object: gritty 1-bit xerox stipple across the entire surface (no blown-out flat slabs)
-    float lum = center.r;
-    float ink = step(grain, lum);
-    if (lum > 0.91) ink = 1.0;
+    // Inside object: fine 1px blue-noise-like stipple + clean tonal separation
+    // so geometry reads crisp instead of noisy static
+    vec2 px = floor(gl_FragCoord.xy);
+    float fineGrain = mix(ign(px), hash12(px), 0.12);
+    float lum = smoothstep(0.22, 0.82, center.r);
+    float ink = step(fineGrain, lum);
+    if (center.r > 0.88) ink = 1.0;
 
-    float alpha = ink * mix(0.88, 1.0, uActive);
+    float alpha = ink * mix(0.9, 1.0, uActive);
     fragColor = vec4(alpha, alpha, alpha, alpha);
     return;
   }
 
   // Outside silhouette: sample 3 concentric rings for delicate xerox toner splatter
+  vec2 dotCell = floor(gl_FragCoord.xy * 0.5);
   float near1 = 0.0;
   float near2 = 0.0;
   float near3 = 0.0;
@@ -164,7 +166,7 @@ void main() {
   // Stochastic toner dust specks drifting delicately off the edges
   float spray = hash12(dotCell + vec2(17.3, 41.7));
   float stray = hash12(dotCell * 0.5 + vec2(93.1, 11.4));
-  float speck = step(1.0 - halo * 0.25, spray);
+  float speck = step(1.0 - halo * 0.24, spray);
   if (near2 > 0.5 && stray > 0.99) speck = 1.0;
 
   float alpha = speck * mix(0.72, 0.9, uActive);
