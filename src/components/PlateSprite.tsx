@@ -1,10 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import type { ComponentType } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /**
- * Single 15.2 KB 1-bit PNG sprite sheet containing all 8 project plates
- * in a 4x2 grid (McMaster-Carr style single-request first paint).
+ * Single crisp WebP sprite sheet containing all 8 project plates in a 4x2 grid
+ * (1 HTTP request for instant first-ever paint before 3D hydrates).
  */
-export const PLATES_SPRITE_URL = "/projects/plates-sprite.png";
+export const PLATES_SPRITE_URL = "/projects/plates-sprite.webp";
 
 const SPRITE_INDEX: Record<string, [number, number]> = {
 	opendose: [0, 0],
@@ -17,11 +18,30 @@ const SPRITE_INDEX: Record<string, [number, number]> = {
 	"planar-linkage-solver": [3, 1],
 };
 
-const LazyCadTurntable = lazy(() =>
-	import("@/components/CadTurntable").then((m) => ({
-		default: m.CadTurntable,
-	})),
-);
+interface CadTurntableProps {
+	slug: string;
+	alt: string;
+	active: boolean;
+	className?: string;
+	onReady?: () => void;
+}
+
+// Module-level cache: once the async 3D chunk loads once on first-ever visit,
+// every subsequent project switch or route navigation mounts CadTurntable
+// synchronously with zero sprite flash.
+let cachedCadTurntable: ComponentType<CadTurntableProps> | null = null;
+let loadPromise: Promise<ComponentType<CadTurntableProps>> | null = null;
+
+function loadCadTurntable(): Promise<ComponentType<CadTurntableProps>> {
+	if (cachedCadTurntable) return Promise.resolve(cachedCadTurntable);
+	if (!loadPromise) {
+		loadPromise = import("@/components/CadTurntable").then((m) => {
+			cachedCadTurntable = m.CadTurntable;
+			return m.CadTurntable;
+		});
+	}
+	return loadPromise;
+}
 
 interface PlateSpriteProps {
 	slug: string;
@@ -31,7 +51,7 @@ interface PlateSpriteProps {
 
 /**
  * Zero-JS frame-0 project plate rendered directly from the preloaded
- * 15.2 KB single sprite sheet (1 HTTP request for all 8 projects).
+ * single WebP sprite sheet (1 HTTP request for all 8 projects).
  */
 export function PlateSprite({ slug, alt, className = "" }: PlateSpriteProps) {
 	const [col, row] = SPRITE_INDEX[slug] ?? [0, 0];
@@ -61,9 +81,9 @@ interface ProgressiveCadPlateProps {
 }
 
 /**
- * Frame 0: paints instantly from the preloaded 15.2 KB sprite sheet.
- * Progressive hydration: downloads the code-split WebGL2 3D CadTurntable chunk
- * on browser idle (or immediately on hover) and swaps in seamlessly with zero flash.
+ * First-ever cold load: paints instantly from the preloaded WebP sprite sheet,
+ * downloads the code-split 3D CadTurntable chunk on idle/hover, and swaps in once.
+ * Every subsequent switch/navigation: mounts CadTurntable synchronously (zero flash).
  */
 export function ProgressiveCadPlate({
 	slug,
@@ -71,15 +91,26 @@ export function ProgressiveCadPlate({
 	active,
 	className = "",
 }: ProgressiveCadPlateProps) {
-	const [hydrate3d, setHydrate3d] = useState(false);
-	const [ready, setReady] = useState(false);
+	const [Turntable, setTurntable] =
+		useState<ComponentType<CadTurntableProps> | null>(() => cachedCadTurntable);
+	const [ready, setReady] = useState(() => cachedCadTurntable !== null);
 
 	useEffect(() => {
+		if (Turntable) return;
+
+		let cancelled = false;
+		const startLoad = () => {
+			void loadCadTurntable().then((Comp) => {
+				if (!cancelled) setTurntable(() => Comp);
+			});
+		};
+
 		if (active) {
-			setHydrate3d(true);
-			return;
+			startLoad();
+			return () => {
+				cancelled = true;
+			};
 		}
-		if (hydrate3d) return;
 
 		const ric = (
 			window as Window & {
@@ -92,43 +123,46 @@ export function ProgressiveCadPlate({
 		).requestIdleCallback;
 
 		if (typeof ric === "function") {
-			const id = ric(() => setHydrate3d(true), { timeout: 1400 });
+			const id = ric(startLoad, { timeout: 600 });
 			return () => {
+				cancelled = true;
 				(
 					window as Window & { cancelIdleCallback?: (id: number) => void }
 				).cancelIdleCallback?.(id);
 			};
 		}
 
-		const timer = window.setTimeout(() => setHydrate3d(true), 250);
-		return () => window.clearTimeout(timer);
-	}, [active, hydrate3d]);
+		const timer = window.setTimeout(startLoad, 120);
+		return () => {
+			cancelled = true;
+			window.clearTimeout(timer);
+		};
+	}, [active, Turntable]);
 
 	const handleReady = useCallback(() => {
 		setReady(true);
 	}, []);
 
+	// Once 3D is cached in memory, render it directly with zero sprite flash
+	if (Turntable && ready) {
+		return (
+			<div className={`relative w-full h-full ${className}`}>
+				<Turntable slug={slug} alt={alt} active={active} />
+			</div>
+		);
+	}
+
 	return (
 		<div className={`relative w-full h-full ${className}`}>
-			<PlateSprite
-				slug={slug}
-				alt={alt}
-				className={`absolute inset-0 transition-opacity duration-150 motion-reduce:transition-none ${
-					ready ? "opacity-0" : "opacity-100"
-				}`}
-			/>
-			{hydrate3d && (
-				<Suspense fallback={null}>
-					<LazyCadTurntable
-						slug={slug}
-						alt={alt}
-						active={active}
-						onReady={handleReady}
-						className={`relative transition-opacity duration-150 motion-reduce:transition-none ${
-							ready ? "opacity-100" : "opacity-0"
-						}`}
-					/>
-				</Suspense>
+			<PlateSprite slug={slug} alt={alt} className="absolute inset-0" />
+			{Turntable && (
+				<Turntable
+					slug={slug}
+					alt={alt}
+					active={active}
+					onReady={handleReady}
+					className="relative opacity-0"
+				/>
 			)}
 		</div>
 	);

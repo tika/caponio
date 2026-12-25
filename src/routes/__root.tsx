@@ -75,7 +75,7 @@ export const Route = createRootRoute({
 			},
 			{
 				rel: "preload",
-				href: "/projects/plates-sprite.png",
+				href: "/projects/plates-sprite.webp",
 				as: "image",
 			},
 			{
