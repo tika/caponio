@@ -5,12 +5,17 @@ interface FrameShellProps {
 	children: ReactNode;
 	topBar?: ReactNode;
 	lockedViewport?: boolean;
+	wide?: boolean;
 }
 
 /**
  * Clean, borderless #002FFF electric blueprint shell for interior pages.
  */
-export function FrameShell({ children, topBar }: FrameShellProps) {
+export function FrameShell({
+	children,
+	topBar,
+	wide = false,
+}: FrameShellProps) {
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
 	});
@@ -23,7 +28,14 @@ export function FrameShell({ children, topBar }: FrameShellProps) {
 				className="film-grain pointer-events-none fixed inset-0 z-50 opacity-[0.06] mix-blend-overlay"
 			/>
 
-			<div className="max-w-5xl mx-auto px-5 sm:px-10 py-6 sm:py-12 flex flex-col min-h-dvh">
+			<div
+				className={[
+					"mx-auto flex flex-col min-h-dvh",
+					wide
+						? "w-full px-5 py-8 sm:p-10 lg:p-12"
+						: "max-w-5xl px-5 sm:px-10 py-6 sm:py-12",
+				].join(" ")}
+			>
 				<header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 pb-8 sm:pb-12">
 					<Link
 						to="/"

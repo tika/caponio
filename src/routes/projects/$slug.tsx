@@ -41,10 +41,10 @@ function ProjectDetailPage() {
 	const nextProject = PROJECTS[(currentIndex + 1) % PROJECTS.length];
 
 	return (
-		<FrameShell>
+		<FrameShell wide>
 			<article className="pb-16 flex flex-col gap-16">
-				{/* Asymmetric 2-column specification layout aligned with Instrument */}
-				<div className="grid grid-cols-1 lg:grid-cols-[minmax(0,38%)_minmax(0,1fr)] gap-12 lg:gap-16 items-start">
+				{/* Asymmetric 2-column layout matching Instrument full width with a compact sticky sidebar and generous write-up bay */}
+				<div className="grid grid-cols-1 lg:grid-cols-[minmax(240px,24%)_minmax(0,1fr)] gap-10 lg:gap-16 items-start">
 					{/* Leading column: sticky identity, Redaction 35 title, hatch band, files & links */}
 					<header className="lg:sticky lg:top-12 flex flex-col gap-6 min-w-0">
 						<div className="flex items-center justify-between gap-4 text-xs text-white/75">
@@ -112,7 +112,7 @@ function ProjectDetailPage() {
 							/>
 						</div>
 
-						<div className="flex flex-col gap-10 max-w-xl">
+						<div className="flex flex-col gap-10 max-w-2xl">
 							{project.notes.map((note) => (
 								<section key={note.heading} className="flex flex-col gap-2.5">
 									<h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white leading-[1.15]">
