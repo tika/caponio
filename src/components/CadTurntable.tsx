@@ -465,7 +465,7 @@ function renderCadFrame(
 	// biome-ignore lint/correctness/useHookAtTopLevel: WebGL2 gl.useProgram is not a React hook
 	gl.useProgram(r.solidProg);
 	gl.enable(gl.POLYGON_OFFSET_FILL);
-	gl.polygonOffset(1.4, 1.4);
+	gl.polygonOffset(0.8, 0.8);
 	gl.uniformMatrix4fv(r.solidLocs.uMvp, false, mvp);
 	gl.uniformMatrix3fv(r.solidLocs.uNormalMat, false, normalMat);
 	gl.uniform1f(r.solidLocs.uBoost, active ? 0.08 : 0.02);

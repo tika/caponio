@@ -448,11 +448,21 @@ export function InstrumentLayout({
 							key={current.slug}
 							className="w-full max-w-[440px] lg:max-w-[780px] plate-enter"
 						>
-							<InteractivePlate
-								slug={current.slug}
-								src={current.coverImage}
-								alt={current.title}
-							/>
+							{current.category === "hardware" ? (
+								<div className="aspect-[16/10] w-full flex items-center justify-center">
+									<CadTurntable
+										slug={current.slug}
+										alt={current.title}
+										active={false}
+									/>
+								</div>
+							) : (
+								<InteractivePlate
+									slug={current.slug}
+									src={current.coverImage}
+									alt={current.title}
+								/>
+							)}
 						</div>
 					</div>
 
