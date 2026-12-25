@@ -51,7 +51,13 @@ uniform vec3 uGround;
 uniform float uShadeBoost;
 out vec4 fragColor;
 
-// High-frequency interleaved gradient noise (fine analog xerox grain, zero checkerboard)
+// Organic hash grain (fine risograph / xerox toner stipple, zero regular grid)
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
 float ign(vec2 p) {
   return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
 }
@@ -60,21 +66,28 @@ void main() {
   vec3 N = normalize(vNorm);
   vec3 V = normalize(vec3(0.0, 0.0, 3.45) - vViewPos);
 
-  // Key + fill lighting for crisp blueprint relief
-  vec3 keyLight = normalize(vec3(0.42, 0.78, 0.52));
-  vec3 fillLight = normalize(vec3(-0.65, -0.25, 0.55));
-  float key = max(0.0, dot(N, keyLight));
-  float fill = max(0.0, dot(N, fillLight)) * 0.35;
-  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.1);
+  // High-contrast studio key + crisp specular + strong Fresnel rim (matches Y2K xerox plates)
+  vec3 keyDir = normalize(vec3(0.38, 0.82, 0.45));
+  vec3 rimDir = normalize(vec3(-0.65, 0.35, -0.45));
+  vec3 H = normalize(keyDir + V);
 
-  float lum = clamp(0.12 + key * 0.62 + fill + fresnel * 0.52, 0.0, 1.0);
+  float diff = max(0.0, dot(N, keyDir));
+  float spec = pow(max(0.0, dot(N, H)), 18.0) * 0.72;
+  float rim = max(0.0, dot(N, rimDir)) * 0.25;
+  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.4) * 0.65;
 
-  // Fine organic xerox stipple threshold (locks to 2px print grain so it stays crisp at 2x DPR)
-  float grain = ign(floor(gl_FragCoord.xy * 0.5));
-  float stipple = smoothstep(grain - 0.14, grain + 0.14, lum * 0.78);
+  // S-curve contrast: deep shadows stay pure ground, lit crests blow out to bright white ink
+  float raw = clamp(0.06 + diff * 0.74 + spec + rim + fresnel + uShadeBoost * 0.6, 0.0, 1.0);
+  float lum = smoothstep(0.08, 0.92, raw);
 
-  // Blend crisp white ink stipple + bright Fresnel rim onto theme ground
-  float ink = clamp(stipple * (0.28 + uShadeBoost * 1.45) + fresnel * 0.42, 0.0, 0.92);
+  // True 1-bit binary xerox ink (pure white or pure ground, zero muddy grey)
+  vec2 cell = floor(gl_FragCoord.xy * 0.5);
+  float grain = mix(ign(cell), hash12(cell), 0.45);
+  float ink = step(grain, lum);
+
+  // Pure white specular highlights & razor rim
+  if (lum > 0.86) ink = 1.0;
+
   vec3 col = mix(uGround, vec3(1.0), ink);
   fragColor = vec4(col, 1.0);
 }`;
