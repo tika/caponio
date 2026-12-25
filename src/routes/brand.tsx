@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { ChromeAutonomy } from "@/components/ChromeAutonomy";
 import { FrameShell } from "@/components/FrameShell";
 import { type Y2kArchetype, Y2kMark } from "@/components/Y2kMark";
-import { playTick } from "@/lib/audio";
 
 export const Route = createFileRoute("/brand")({
 	head: () => ({
@@ -173,14 +172,13 @@ function BrandPage() {
 		a.href = canvas.toDataURL("image/png");
 		a.download = "tc-chrome-autonomy.png";
 		a.click();
-		playTick();
 	};
 
 	const copyText = async (key: string, text: string) => {
 		try {
 			await navigator.clipboard.writeText(text);
 			setCopiedKey(key);
-			playTick();
+
 			window.setTimeout(() => {
 				setCopiedKey((prev) => (prev === key ? null : prev));
 			}, 1400);
@@ -204,7 +202,6 @@ function BrandPage() {
 				.replace(/[^a-z0-9]+/g, "-")
 				.replace(/^-|-$/g, "") || "mark";
 		downloadSvg(`tc-mark-${slug}.svg`, clone.outerHTML);
-		playTick();
 	};
 
 	const theme = SURFACE_STYLES[surface];
@@ -350,7 +347,6 @@ function BrandPage() {
 									type="button"
 									onClick={() => {
 										setSurface(mode);
-										playTick();
 									}}
 									className={`min-h-9 px-3 cursor-pointer transition-colors duration-150 ${
 										surface === mode
@@ -402,7 +398,6 @@ function BrandPage() {
 											`tc-hatch-${hatchPitch}px.svg`,
 											buildHatchSvg(theme.fg, hatchPitch),
 										);
-										playTick();
 									}}
 									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
 								>
@@ -477,7 +472,6 @@ function BrandPage() {
 											"tc-datum-grid.svg",
 											buildDatumGridSvg(theme.fg),
 										);
-										playTick();
 									}}
 									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
 								>
@@ -670,7 +664,6 @@ function BrandPage() {
 												const n = Math.floor(100 + Math.random() * 900);
 												setMarkSeed(`TC-${n}`);
 												setMarkArchetype("procedural");
-												playTick();
 											}}
 											className="inline-flex items-center justify-center min-h-9 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
 										>
@@ -685,7 +678,6 @@ function BrandPage() {
 												type="button"
 												onClick={() => {
 													setMarkArchetype(arch.id);
-													playTick();
 												}}
 												className={`min-h-8 px-2 text-[11px] border cursor-pointer transition-colors ${
 													markArchetype === arch.id
