@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CadTurntable } from "@/components/CadTurntable";
 import { ChromeAutonomy } from "@/components/ChromeAutonomy";
 import { InteractivePlate } from "@/components/InteractivePlate";
 import { NowPlaying } from "@/components/NowPlaying";
+import { PlateSprite, ProgressiveCadPlate } from "@/components/PlateSprite";
 import { Y2kMark } from "@/components/Y2kMark";
 import type { Project, ProjectCategory } from "@/data/projects";
 import { playTick } from "@/lib/audio";
@@ -404,19 +404,16 @@ export function InstrumentLayout({
 										>
 											<div className="aspect-[16/10] w-full flex items-center justify-center overflow-hidden">
 												{project.category === "hardware" ? (
-													<CadTurntable
+													<ProgressiveCadPlate
 														slug={project.slug}
 														alt={project.title}
 														active={isHovered}
 													/>
 												) : (
-													<img
-														src={project.coverImage}
+													<PlateSprite
+														slug={project.slug}
 														alt={project.title}
-														width={1200}
-														height={750}
-														className="w-full h-full object-contain block p-2 opacity-85 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150"
-														draggable={false}
+														className="opacity-85 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150"
 													/>
 												)}
 											</div>
@@ -450,7 +447,7 @@ export function InstrumentLayout({
 						>
 							{current.category === "hardware" ? (
 								<div className="aspect-[16/10] w-full flex items-center justify-center">
-									<CadTurntable
+									<ProgressiveCadPlate
 										slug={current.slug}
 										alt={current.title}
 										active={false}

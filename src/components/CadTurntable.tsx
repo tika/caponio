@@ -519,6 +519,7 @@ interface CadTurntableProps {
 	alt: string;
 	active: boolean;
 	className?: string;
+	onReady?: () => void;
 }
 
 /**
@@ -530,9 +531,12 @@ export function CadTurntable({
 	alt,
 	active,
 	className = "",
+	onReady,
 }: CadTurntableProps) {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
 	const activeRef = useRef(active);
+	const onReadyRef = useRef(onReady);
+	const readyCalledRef = useRef(false);
 	const yawRef = useRef(0.62);
 	const pitchRef = useRef(0.44);
 	const velRef = useRef(0);
@@ -540,10 +544,12 @@ export function CadTurntable({
 	const lastTimeRef = useRef<number>(0);
 
 	activeRef.current = active;
+	onReadyRef.current = onReady;
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
 		if (!canvas) return;
+		readyCalledRef.current = false;
 
 		const syncSizeAndDraw = () => {
 			const rect = canvas.getBoundingClientRect();
@@ -561,6 +567,10 @@ export function CadTurntable({
 				pitchRef.current,
 				activeRef.current,
 			);
+			if (!readyCalledRef.current) {
+				readyCalledRef.current = true;
+				onReadyRef.current?.();
+			}
 		};
 
 		syncSizeAndDraw();

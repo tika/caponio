@@ -74,6 +74,11 @@ export const Route = createRootRoute({
 				as: "image",
 			},
 			{
+				rel: "preload",
+				href: "/projects/plates-sprite.png",
+				as: "image",
+			},
+			{
 				rel: "stylesheet",
 				href: appCss,
 			},
