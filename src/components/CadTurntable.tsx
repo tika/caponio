@@ -134,12 +134,15 @@ float ign(vec2 p) {
 
 void main() {
   vec4 center = texture(uTex, vUv);
+  vec2 px = floor(gl_FragCoord.xy);
   vec2 printDot = floor(gl_FragCoord.xy * uDotScale);
 
   if (center.a > 0.5) {
-    // Inside object: resolution-independent tactile xerox halftone screen
-    // Pure white (1.0) is reserved strictly for crisp Pass 1B bevel/crease edges
-    float screen = mix(ign(printDot), hash12(printDot), 0.22);
+    // Inside object: crisp multi-density xerox halftone (fine 1px micro-grain + medium print screen)
+    // Pure white (1.0) is reserved strictly for Pass 1B bevel/crease edges
+    float coarse = ign(printDot);
+    float fine = hash12(px);
+    float screen = mix(coarse, fine, 0.28);
     float lum = smoothstep(0.06, 0.88, center.r);
     float ink = step(screen, lum);
     if (center.r > 0.96) ink = 1.0;
@@ -149,14 +152,14 @@ void main() {
     return;
   }
 
-  // Outside silhouette: sample 3 concentric rings for delicate xerox toner splatter
+  // Outside silhouette: 3 concentric proximity rings for multi-scale xerox toner dispersion
   float near1 = 0.0;
   float near2 = 0.0;
   float near3 = 0.0;
-  float rScale = 1.0 / max(uDotScale, 0.2);
-  float r1 = 1.4 * rScale;
-  float r2 = 3.6 * rScale;
-  float r3 = 6.8 * rScale;
+  float rScale = 1.0 / max(uDotScale, 0.35);
+  float r1 = 2.0 * rScale;
+  float r2 = 5.2 * rScale;
+  float r3 = 10.0 * rScale;
 
   for (int i = 0; i < 8; i++) {
     float ang = float(i) * 0.78539816;
@@ -166,19 +169,29 @@ void main() {
     near3 = max(near3, texture(uTex, vUv + dir * r3).a);
   }
 
-  float halo = near1 * 0.5 + near2 * 0.24 + near3 * 0.1;
+  float halo = near1 * 0.55 + near2 * 0.28 + near3 * 0.14;
   if (halo <= 0.01) {
     fragColor = vec4(0.0);
     return;
   }
 
-  // Delicate stochastic toner dust drifting off the outer silhouette
-  float spray = hash12(printDot + vec2(17.3, 41.7));
-  float stray = hash12(printDot * 0.5 + vec2(93.1, 11.4));
-  float speck = step(1.0 - halo * 0.22, spray);
-  if (near2 > 0.5 && stray > 0.992) speck = 1.0;
+  // Mixed particle densities:
+  // 1) Fine 1px micro-dust hugging the silhouette
+  float fineDust = step(1.0 - halo * 0.28, hash12(px + vec2(11.7, 29.3)));
+  // 2) Medium ~1.8px toner grains scattering mid-range
+  vec2 medCell = floor(gl_FragCoord.xy * 0.55);
+  float medGrain = step(1.0 - (near1 * 0.14 + near2 * 0.1), hash12(medCell + vec2(43.1, 17.9)));
+  // 3) Rare stray ~2.5px ink flecks drifting further out
+  vec2 strayCell = floor(gl_FragCoord.xy * 0.4);
+  float strayFleck = step(0.992, hash12(strayCell + vec2(87.3, 53.1))) * max(near2, near3);
 
-  float alpha = speck * mix(0.68, 0.86, uActive);
+  float speck = clamp(fineDust * 0.85 + medGrain + strayFleck, 0.0, 1.0);
+  if (speck <= 0.01) {
+    fragColor = vec4(0.0);
+    return;
+  }
+
+  float alpha = speck * mix(0.7, 0.9, uActive);
   fragColor = vec4(alpha, alpha, alpha, alpha);
 }`;
 
@@ -506,9 +519,8 @@ function renderCadFrame(
 	gl.uniform1i(r.postLocs.uTex, 0);
 	gl.uniform2f(r.postLocs.uTexel, 1 / w, 1 / h);
 	gl.uniform1f(r.postLocs.uActive, active ? 1 : 0);
-	// Keep halftone dot pitch visually consistent (~260 dots across canvas width)
-	// whether rendered on the 780px home stage or a 320px grid card
-	gl.uniform1f(r.postLocs.uDotScale, Math.min(0.62, 260 / w));
+	// Keep halftone dots crisp and fine (~1.3px on cards, ~2px on home stage) — never chunky bricks
+	gl.uniform1f(r.postLocs.uDotScale, Math.min(0.82, Math.max(0.48, 540 / w)));
 
 	gl.bindBuffer(gl.ARRAY_BUFFER, r.quadBuf);
 	gl.enableVertexAttribArray(0);
