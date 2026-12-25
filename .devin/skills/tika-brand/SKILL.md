@@ -36,7 +36,6 @@ Keep tokens unopinionated and variables opinionated. Components consume semantic
 - **45° CAD section hatch**: repeating `1px` diagonal rules at `8–12px` pitch (`.cad-hatch`) for section bands and dividers.
 - **Square datum ticks + 45° leader callouts**: sharp `4px–6px` square nodes + `1px` mitered 45° leader lines (`InteractivePlate`). Never use concentric circles or soft glows.
 - **5×5 Perforated `Y2kMark`**: circular perforations on a rigid 5×5 grid for part-ID / project stamps (`14px–24px`). Procedural generation MUST use strictly 4-way bilateral symmetry (`D2`) and reject alphanumeric silhouettes (`H, I, 1, O, 0, X, 8`). Never use chiral 90° rotational symmetry (`C4`).
-- **Y2K Technical Symbols (`Y2K_SYMBOLS` in `src/brand/spec.ts`)**: separate family of bold 1-bit orbital, gyroscopic, and print-registration vector stamps derived from the Robotics & Design gimbal emblem (`Orbital Gimbal`, `Meridian Globe`, `Hyperbolic Spark`, `Datum Reticle`, `Eccentric Orbit`, `Litho Register`, `Gyroscopic Loop`, `Telemetry Strip`). Use for packaging seals, spec headers, silkscreens, and registration corners — never mix with generic rounded icon packs.
 - **Primary Emblem**: live 3D `<ChromeAutonomy />` WebGL2 gimbal. Always pass `muted` on utility/reference pages where sound is unwanted.
 
 ## 4. Xerox / Toner-Print CAD Treatment (Hardware Signature)
