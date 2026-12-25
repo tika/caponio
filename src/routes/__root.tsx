@@ -60,7 +60,7 @@ export const Route = createRootRoute({
 			// Open Graph
 			{ property: "og:title", content: "Tika Capon" },
 			{ property: "og:description", content: "Robotics & Design" },
-			{ property: "og:image", content: "/opengraph-image.png" },
+			{ property: "og:image", content: "https://capon.io/opengraph-image.png" },
 			{ property: "og:image:width", content: "2400" },
 			{ property: "og:image:height", content: "1260" },
 			{ property: "og:type", content: "website" },
@@ -68,7 +68,10 @@ export const Route = createRootRoute({
 			{ name: "twitter:card", content: "summary_large_image" },
 			{ name: "twitter:title", content: "Tika Capon" },
 			{ name: "twitter:description", content: "Robotics & Design" },
-			{ name: "twitter:image", content: "/opengraph-image.png" },
+			{
+				name: "twitter:image",
+				content: "https://capon.io/opengraph-image.png",
+			},
 		],
 		links: [
 			{
