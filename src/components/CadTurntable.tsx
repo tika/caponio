@@ -59,17 +59,23 @@ uniform float uBoost;
 out vec4 fragColor;
 void main() {
   vec3 N = normalize(vNorm);
-  vec3 V = normalize(vec3(0.0, 0.0, 3.45) - vViewPos);
-  vec3 keyDir = normalize(vec3(0.36, 0.84, 0.44));
-  vec3 fillDir = normalize(vec3(-0.62, 0.18, 0.52));
+  vec3 V = normalize(vec3(0.0, 0.0, 3.65) - vViewPos);
+
+  // Predictable 3/4 studio key (front-top-left) + gentle wrap fill so every face
+  // sits cleanly inside the textured halftone range (never flat white or dead void)
+  vec3 keyDir = normalize(vec3(-0.52, 0.54, 0.66));
+  vec3 rimDir = normalize(vec3(0.68, 0.32, -0.42));
   vec3 H = normalize(keyDir + V);
 
-  float diff = max(0.0, dot(N, keyDir));
-  float fill = max(0.0, dot(N, fillDir)) * 0.28;
-  float spec = pow(max(0.0, dot(N, H)), 16.0) * 0.65;
-  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.2) * 0.62;
+  // Half-Lambert wrap gives smooth, readable tonal roll-off across curved walls
+  float wrap = dot(N, keyDir) * 0.5 + 0.5;
+  float diff = pow(wrap, 1.35);
+  float rim = max(0.0, dot(N, rimDir)) * 0.22;
+  float spec = pow(max(0.0, dot(N, H)), 24.0) * 0.28;
+  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.6) * 0.32;
 
-  float lum = clamp(0.06 + diff * 0.68 + fill + spec + fresnel + uBoost, 0.0, 1.0);
+  // Keep flat faces textured (0.16..0.78); only tight specular/rim pushes higher
+  float lum = clamp(0.16 + diff * 0.52 + rim + spec + fresnel + uBoost, 0.0, 0.94);
   fragColor = vec4(lum, lum, lum, 1.0);
 }`;
 
@@ -123,24 +129,23 @@ void main() {
   float grain = mix(ign(dotCell), hash12(dotCell), 0.52);
 
   if (center.a > 0.5) {
-    // Inside object: gritty high-contrast 1-bit xerox ink
-    float lum = smoothstep(0.08, 0.9, center.r);
+    // Inside object: gritty 1-bit xerox stipple across the entire surface (no blown-out flat slabs)
+    float lum = center.r;
     float ink = step(grain, lum);
-    if (lum > 0.85) ink = 1.0;
+    if (lum > 0.91) ink = 1.0;
 
-    // Slight toner dropout on dark faces for authentic photocopier grit
     float alpha = ink * mix(0.88, 1.0, uActive);
     fragColor = vec4(alpha, alpha, alpha, alpha);
     return;
   }
 
-  // Outside silhouette: sample 3 concentric rings for organic xerox toner splatter
+  // Outside silhouette: sample 3 concentric rings for delicate xerox toner splatter
   float near1 = 0.0;
   float near2 = 0.0;
   float near3 = 0.0;
-  const float r1 = 3.0;
-  const float r2 = 7.5;
-  const float r3 = 14.5;
+  const float r1 = 2.5;
+  const float r2 = 6.0;
+  const float r3 = 11.5;
 
   for (int i = 0; i < 8; i++) {
     float ang = float(i) * 0.78539816;
@@ -150,19 +155,19 @@ void main() {
     near3 = max(near3, texture(uTex, vUv + dir * r3).a);
   }
 
-  float halo = near1 * 0.55 + near2 * 0.28 + near3 * 0.14;
+  float halo = near1 * 0.52 + near2 * 0.25 + near3 * 0.11;
   if (halo <= 0.01) {
     fragColor = vec4(0.0);
     return;
   }
 
-  // Stochastic toner dust specks drifting off the edges (denser near silhouette, sparse further out)
+  // Stochastic toner dust specks drifting delicately off the edges
   float spray = hash12(dotCell + vec2(17.3, 41.7));
   float stray = hash12(dotCell * 0.5 + vec2(93.1, 11.4));
-  float speck = step(1.0 - halo * 0.34, spray);
-  if (near2 > 0.5 && stray > 0.986) speck = 1.0;
+  float speck = step(1.0 - halo * 0.25, spray);
+  if (near2 > 0.5 && stray > 0.99) speck = 1.0;
 
-  float alpha = speck * mix(0.76, 0.94, uActive);
+  float alpha = speck * mix(0.72, 0.9, uActive);
   fragColor = vec4(alpha, alpha, alpha, alpha);
 }`;
 
