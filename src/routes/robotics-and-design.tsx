@@ -5,7 +5,10 @@ import { FrameShell } from "@/components/FrameShell";
 
 export const Route = createFileRoute("/robotics-and-design")({
 	head: () => ({
-		meta: [{ title: "Robotics & Design — Tika Capon" }],
+		meta: [
+			{ title: "Robotics & Design / Tika Capon" },
+			{ property: "og:title", content: "Robotics & Design / Tika Capon" },
+		],
 	}),
 	component: RoboticsAndDesignPage,
 });

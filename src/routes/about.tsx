@@ -5,7 +5,10 @@ import { NowPlaying } from "@/components/NowPlaying";
 
 export const Route = createFileRoute("/about")({
 	head: () => ({
-		meta: [{ title: "About — Tika Capon" }],
+		meta: [
+			{ title: "About / Tika Capon" },
+			{ property: "og:title", content: "About / Tika Capon" },
+		],
 	}),
 	component: AboutPage,
 });

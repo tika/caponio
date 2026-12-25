@@ -19,15 +19,22 @@ export const Route = createFileRoute("/projects/$slug")({
 		}
 		return project;
 	},
-	head: ({ loaderData }) => ({
-		meta: [
-			{
-				title: loaderData
-					? `${loaderData.title} — Tika Capon`
-					: "Project — Tika Capon",
-			},
-		],
-	}),
+	head: ({ loaderData }) => {
+		const title = loaderData
+			? `${loaderData.title} / Tika Capon`
+			: "Project / Tika Capon";
+		const description = loaderData?.summary ?? "Robotics & Design";
+		return {
+			meta: [
+				{ title },
+				{ name: "description", content: description },
+				{ property: "og:title", content: title },
+				{ property: "og:description", content: description },
+				{ name: "twitter:title", content: title },
+				{ name: "twitter:description", content: description },
+			],
+		};
+	},
 	component: ProjectDetailPage,
 });
 

@@ -464,27 +464,6 @@ function buildEarCuff(): CadMesh {
 	return m.build();
 }
 
-function buildAgentHarness(): CadMesh {
-	const m = new MeshBuilder();
-	// Hexagonal orchestrator ingress node
-	m.addCylinder([-0.85, 0.28, 0], 0.28, 0.28, 0.24, 6, [0, 0, 0], 1);
-	// 4 parallel bounded worker lanes
-	for (let i = 0; i < 4; i++) {
-		const z = (i - 1.5) * 0.34;
-		m.addBox([0, 0.22, z], [0.76, 0.1, 0.18]);
-		m.addEdge([-0.58, 0.28, 0], [-0.38, 0.22, z]);
-		m.addEdge([0.38, 0.22, z], [0.62, 0.16, 0]);
-	}
-	// Append-only checkpoint timeline spine underneath
-	m.addBox([0, -0.34, 0], [1.65, 0.09, 0.28]);
-	for (let i = -3; i <= 3; i++) {
-		m.addBox([i * 0.22, -0.25, 0], [0.06, 0.09, 0.22]);
-	}
-	// Merge verifier sink node
-	m.addCylinder([0.88, 0.16, 0], 0.28, 0.28, 0.24, 6, [0, 0, 0], 1);
-	return m.build();
-}
-
 function buildHapticDial(): CadMesh {
 	const m = new MeshBuilder();
 	// Beveled machined base flange
@@ -555,33 +534,6 @@ function buildImuPod(): CadMesh {
 	return m.build();
 }
 
-function buildPlanarLinkage(): CadMesh {
-	const m = new MeshBuilder();
-	// Ground base bar with two fixed pivot pins
-	m.addBox([0, -0.42, 0], [1.46, 0.1, 0.18]);
-	m.addCylinder([-0.58, -0.34, 0], 0.11, 0.11, 0.28, 16, [Math.PI / 2, 0, 0]);
-	m.addCylinder([0.58, -0.34, 0], 0.11, 0.11, 0.28, 16, [Math.PI / 2, 0, 0]);
-	// Input crank link
-	m.addBox([-0.46, -0.04, 0.12], [0.1, 0.68, 0.08], [0, 0, -0.35]);
-	m.addCylinder([-0.34, 0.26, 0.12], 0.08, 0.08, 0.22, 14, [Math.PI / 2, 0, 0]);
-	// Coupler bar
-	m.addBox([0.08, 0.34, 0.2], [0.92, 0.1, 0.08], [0, 0, 0.18]);
-	// Output rocker link
-	m.addBox([0.54, 0.04, 0.12], [0.1, 0.82, 0.08], [0, 0, 0.08]);
-	m.addCylinder([0.5, 0.42, 0.14], 0.08, 0.08, 0.22, 14, [Math.PI / 2, 0, 0]);
-	// Coupler-curve trajectory loop traced above mechanism
-	const loopSegs = 28;
-	for (let i = 0; i < loopSegs; i++) {
-		const a0 = (i / loopSegs) * Math.PI * 2;
-		const a1 = ((i + 1) / loopSegs) * Math.PI * 2;
-		m.addEdge(
-			[Math.cos(a0) * 0.48 + 0.04, Math.sin(a0) * 0.22 + 0.66, 0.2],
-			[Math.cos(a1) * 0.48 + 0.04, Math.sin(a1) * 0.22 + 0.66, 0.2],
-		);
-	}
-	return m.build();
-}
-
 const MESH_CACHE = new Map<string, CadMesh>();
 
 export function getCadMesh(slug: string): CadMesh {
@@ -599,9 +551,6 @@ export function getCadMesh(slug: string): CadMesh {
 		case "ear-cuff":
 			mesh = buildEarCuff();
 			break;
-		case "agent-harness":
-			mesh = buildAgentHarness();
-			break;
 		case "haptic-rotary-dial":
 			mesh = buildHapticDial();
 			break;
@@ -610,9 +559,6 @@ export function getCadMesh(slug: string): CadMesh {
 			break;
 		case "imu-telemetry-pod":
 			mesh = buildImuPod();
-			break;
-		case "planar-linkage-solver":
-			mesh = buildPlanarLinkage();
 			break;
 		default:
 			mesh = buildOpenDose();

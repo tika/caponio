@@ -32,13 +32,19 @@ export const Route = createRootRoute({
 				content: "width=device-width, initial-scale=1",
 			},
 			{
-				title: "Tika Capon — Robotics & Design",
+				name: "theme-color",
+				content: "#002FFF",
+			},
+			{
+				title: "Tika Capon",
 				description: "Robotics & Design",
 			},
 			// Open Graph
 			{ property: "og:title", content: "Tika Capon" },
 			{ property: "og:description", content: "Robotics & Design" },
 			{ property: "og:image", content: "/opengraph-image.png" },
+			{ property: "og:image:width", content: "1200" },
+			{ property: "og:image:height", content: "630" },
 			{ property: "og:type", content: "website" },
 			// Twitter Card
 			{ name: "twitter:card", content: "summary_large_image" },

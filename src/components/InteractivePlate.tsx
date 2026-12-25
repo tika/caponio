@@ -136,33 +136,33 @@ const CAD_ASSEMBLIES: Record<string, CadPart[]> = {
 		{
 			id: "ingress",
 			label: "Orchestrator",
-			d: "M 332,248 L 398,214 L 464,248 L 464,292 L 398,326 L 332,292 Z",
-			anchor: [398, 258],
-			elbow: [236, 188],
+			d: "M 134,218 H 324 V 444 H 134 Z",
+			anchor: [229, 218],
+			elbow: [180, 148],
 			align: "left",
 		},
 		{
 			id: "workers",
 			label: "Worker lanes",
-			d: "M 484,296 L 606,232 L 872,380 L 748,444 Z",
-			anchor: [652, 312],
-			elbow: [830, 194],
+			d: "M 378,124 H 918 V 518 H 378 Z",
+			anchor: [648, 124],
+			elbow: [742, 74],
 			align: "right",
 		},
 		{
 			id: "timeline",
 			label: "Checkpoint log",
-			d: "M 342,386 L 396,358 L 664,504 L 610,536 Z",
-			anchor: [484, 466],
-			elbow: [272, 558],
+			d: "M 152,566 H 968 V 612 H 152 Z",
+			anchor: [410, 589],
+			elbow: [286, 654],
 			align: "left",
 		},
 		{
 			id: "verifier",
 			label: "Merge verifier",
-			d: "M 758,452 L 826,416 L 892,452 L 892,508 L 826,544 L 758,508 Z",
-			anchor: [834, 468],
-			elbow: [962, 408],
+			d: "M 968,268 H 1066 V 408 H 968 Z",
+			anchor: [1017, 268],
+			elbow: [1068, 198],
 			align: "right",
 		},
 	],
@@ -209,28 +209,11 @@ export function InteractivePlate({
 					aria-label={`${alt} interactive CAD assembly`}
 					onMouseLeave={() => setActiveId(null)}
 				>
-					<defs>
-						<filter
-							id={`cad-glow-${slug}`}
-							x="-15%"
-							y="-15%"
-							width="130%"
-							height="130%"
-						>
-							<feDropShadow
-								dx="0"
-								dy="0"
-								stdDeviation="3"
-								floodColor="#FFFFFF"
-								floodOpacity="0.85"
-							/>
-						</filter>
-					</defs>
-
 					{/* Exact-part-contour SVG <g> hit groups */}
 					{parts.map((part) => {
 						const isActive = part.id === activeId;
 						const [ax, ay] = part.anchor;
+						const dotSize = isActive ? 6 : 4;
 						return (
 							// biome-ignore lint/a11y/useSemanticElements: SVG <g> hit region inside <svg> cannot be an HTML <button>
 							<g
@@ -261,35 +244,22 @@ export function InteractivePlate({
 							>
 								<path
 									d={part.d}
-									fill={isActive ? "rgba(255,255,255,0.12)" : "transparent"}
-									stroke={isActive ? "#FFFFFF" : "transparent"}
-									strokeWidth={isActive ? 2.2 : 0}
-									strokeLinejoin="round"
-									strokeLinecap="round"
-									filter={isActive ? `url(#cad-glow-${slug})` : undefined}
+									fill={isActive ? "rgba(255,255,255,0.08)" : "transparent"}
+									stroke={isActive ? "rgba(255,255,255,0.9)" : "transparent"}
+									strokeWidth={isActive ? 1.4 : 0}
+									strokeLinejoin="miter"
 									className="transition-[fill,stroke] duration-150 ease-out motion-reduce:transition-none"
 								/>
 
-								{/* Subtle resting CAD datum node */}
-								<circle
-									cx={ax}
-									cy={ay}
-									r={isActive ? 5 : 3.2}
-									fill={isActive ? "#FFFFFF" : "rgba(255,255,255,0.55)"}
-									stroke={isActive ? "var(--ground)" : "none"}
-									strokeWidth={isActive ? 1.5 : 0}
-									className="transition-all duration-150 ease-out motion-reduce:transition-none"
+								{/* Crisp square drafting datum tick */}
+								<rect
+									x={ax - dotSize / 2}
+									y={ay - dotSize / 2}
+									width={dotSize}
+									height={dotSize}
+									fill={isActive ? "#FFFFFF" : "rgba(255,255,255,0.5)"}
+									className="transition-opacity duration-150 ease-out motion-reduce:transition-none"
 								/>
-								{isActive && (
-									<circle
-										cx={ax}
-										cy={ay}
-										r={11}
-										fill="none"
-										stroke="rgba(255,255,255,0.65)"
-										strokeWidth={1.2}
-									/>
-								)}
 							</g>
 						);
 					})}

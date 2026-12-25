@@ -4,7 +4,10 @@ import { FEATURED_PROJECTS, PROJECTS } from "@/data/projects";
 
 export const Route = createFileRoute("/projects/")({
 	head: () => ({
-		meta: [{ title: "Projects — Tika Capon" }],
+		meta: [
+			{ title: "Projects / Tika Capon" },
+			{ property: "og:title", content: "Projects / Tika Capon" },
+		],
 	}),
 	component: ProjectsIndexRoute,
 });
