@@ -1,73 +1,43 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Copy, Download, Shuffle } from "lucide-react";
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
+import {
+	BRAND_AGENTS_INDEX_MD,
+	BRAND_CSS_TOKENS,
+	BRAND_SKILL_MD,
+	RAW_COLOR_TOKENS,
+	SEMANTIC_VARIABLES,
+	SURFACE_THEMES,
+	type SurfaceMode,
+	XEROX_CAD_SPEC,
+} from "@/brand/spec";
 import { ChromeAutonomy } from "@/components/ChromeAutonomy";
 import { FrameShell } from "@/components/FrameShell";
+import { PlateSprite } from "@/components/PlateSprite";
 import { type Y2kArchetype, Y2kMark } from "@/components/Y2kMark";
+
+const CadTurntable = lazy(() =>
+	import("@/components/CadTurntable").then((m) => ({
+		default: m.CadTurntable,
+	})),
+);
 
 export const Route = createFileRoute("/brand")({
 	head: () => ({
 		meta: [
-			{ title: "Brand / Tika Capon" },
+			{ title: "Brand System / Tika Capon" },
 			{
 				name: "description",
 				content:
-					"Personal brand system: colors, typography, CAD patterns, marks, and 1-bit print rules.",
+					"Agent-first personal brand system for Tika Capon — raw tokens, semantic variables, Xerox CAD treatment, typography, 5×5 marks, and SKILL.md.",
 			},
-			{ property: "og:title", content: "Brand / Tika Capon" },
+			{ property: "og:title", content: "Brand System / Tika Capon" },
 		],
 	}),
 	component: BrandPage,
 });
 
-type SurfaceMode = "blue" | "black" | "thermal";
-
-interface Swatch {
-	name: string;
-	role: string;
-	hex: string;
-	oklch: string;
-	print: string;
-	contrast: string;
-	darkText?: boolean;
-}
-
-const SWATCHES: Swatch[] = [
-	{
-		name: "Klein Blue",
-		role: "Primary ground",
-		hex: "#002FFF",
-		oklch: "oklch(0.457 0.296 264.1)",
-		print: "Pantone 2728 C / RAL 5002 / CMYK 100 82 0 0",
-		contrast: "7.6:1 with White",
-	},
-	{
-		name: "Signal Black",
-		role: "Black mode & 1-bit ink",
-		hex: "#000000",
-		oklch: "oklch(0 0 0)",
-		print: "RAL 9005 / CMYK 0 0 0 100",
-		contrast: "21:1 with White",
-	},
-	{
-		name: "Pure White",
-		role: "Primary ink & label stock",
-		hex: "#FFFFFF",
-		oklch: "oklch(1 0 0)",
-		print: "RAL 9003 / Uncoated white / Thermal stock",
-		contrast: "7.6:1 on Klein Blue",
-		darkText: true,
-	},
-	{
-		name: "Raw Aluminum",
-		role: "Hardware & bead-blasted metal",
-		hex: "#D4D6DC",
-		oklch: "oklch(0.872 0.008 264)",
-		print: "6061-T6 clear anodized / RAL 7035",
-		contrast: "14.4:1 with Black",
-		darkText: true,
-	},
-];
+type AgentDocTab = "skill" | "agents" | "css";
 
 const ARCHETYPES: Array<{ id: Y2kArchetype; label: string }> = [
 	{ id: "procedural", label: "Procedural" },
@@ -79,74 +49,8 @@ const ARCHETYPES: Array<{ id: Y2kArchetype; label: string }> = [
 	{ id: "triskelion", label: "Triskelion" },
 ];
 
-const BRAND_CSS_TOKENS = `:root {
-  --tc-blue: #002FFF;
-  --tc-black: #000000;
-  --tc-white: #FFFFFF;
-  --tc-aluminum: #D4D6DC;
-  --tc-radius: 0px;
-  --tc-font-display: "Redaction 35", Georgia, serif;
-  --tc-font-mono: "Ioskeley Mono", ui-monospace, monospace;
-}`;
-
-const BRAND_AGENT_PROMPT = `Design in Tika Capon's neo-industrial robotics & design system:
-- Colors (strictly 3 + 1 physical neutral): International Klein Blue (#002FFF), Pure White (#FFFFFF), Signal Black (#000000), Raw Aluminum (#D4D6DC). Must also survive 1-bit black ink on white thermal stock.
-- Typography: Display headings in Redaction 35 Bold (horizontally stretched ~1.38x, tight -0.03em tracking). All body, specs, and metadata in Ioskeley Mono with tabular-nums. Never add a third font.
-- Geometry: Strictly 0px border-radius everywhere. Crisp 1px hairline rules. Inverted solid-block active/hover bars.
-- Signature patterns: 45° CAD section hatch (1px line, 10px pitch), 1-bit xerox halftone with fine edge toner splatter, square 4–6px drafting datum ticks with 45° mitered leader lines, and 5x5 geometric Y2kMark glyphs.
-- Copy & metadata grammar: Slash separators ("Title / Tika Capon"), zero em dashes, zero fluff, zero decorative gradients or drop shadows.`;
-
-const SURFACE_STYLES: Record<
-	SurfaceMode,
-	{ bg: string; fg: string; muted: string; border: string; label: string }
-> = {
-	blue: {
-		bg: "#002FFF",
-		fg: "#FFFFFF",
-		muted: "rgba(255,255,255,0.5)",
-		border: "rgba(255,255,255,0.28)",
-		label: "Klein Blue",
-	},
-	black: {
-		bg: "#000000",
-		fg: "#FFFFFF",
-		muted: "rgba(255,255,255,0.5)",
-		border: "rgba(255,255,255,0.28)",
-		label: "Signal Black",
-	},
-	thermal: {
-		bg: "#FFFFFF",
-		fg: "#000000",
-		muted: "rgba(0,0,0,0.45)",
-		border: "rgba(0,0,0,0.22)",
-		label: "1-Bit Thermal",
-	},
-};
-
-function buildHatchSvg(fg: string, pitch = 10): string {
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="${pitch * 4}" height="${pitch * 4}" viewBox="0 0 ${pitch * 4} ${pitch * 4}">
-  <defs>
-    <pattern id="tc-hatch" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="${pitch}" stroke="${fg}" stroke-width="1" />
-    </pattern>
-  </defs>
-  <rect width="100%" height="100%" fill="url(#tc-hatch)" />
-</svg>`;
-}
-
-function buildDatumGridSvg(fg: string): string {
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
-  <defs>
-    <pattern id="tc-datum" width="40" height="40" patternUnits="userSpaceOnUse">
-      <rect x="18" y="18" width="4" height="4" fill="${fg}" />
-    </pattern>
-  </defs>
-  <rect width="100%" height="100%" fill="url(#tc-datum)" />
-</svg>`;
-}
-
-function downloadSvg(filename: string, svgText: string) {
-	const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+function downloadSvg(filename: string, svgString: string) {
+	const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
 	const url = URL.createObjectURL(blob);
 	const a = document.createElement("a");
 	a.href = url;
@@ -162,6 +66,7 @@ function BrandPage() {
 	const [markArchetype, setMarkArchetype] =
 		useState<Y2kArchetype>("procedural");
 	const [hatchPitch, setHatchPitch] = useState(10);
+	const [agentTab, setAgentTab] = useState<AgentDocTab>("skill");
 	const markPreviewRef = useRef<HTMLDivElement | null>(null);
 	const emblemPreviewRef = useRef<HTMLDivElement | null>(null);
 
@@ -178,209 +83,443 @@ function BrandPage() {
 		try {
 			await navigator.clipboard.writeText(text);
 			setCopiedKey(key);
-
 			window.setTimeout(() => {
-				setCopiedKey((prev) => (prev === key ? null : prev));
-			}, 1400);
+				setCopiedKey((curr) => (curr === key ? null : curr));
+			}, 1600);
 		} catch {
 			// Ignore clipboard failures
 		}
 	};
 
-	const exportCurrentMark = () => {
-		const svg = markPreviewRef.current?.querySelector("svg");
-		if (!svg) return;
-		const clone = svg.cloneNode(true) as SVGSVGElement;
+	const theme = SURFACE_THEMES[surface];
+
+	const exportY2kMarkSvg = () => {
+		const svgEl = markPreviewRef.current?.querySelector("svg");
+		if (!svgEl) return;
+		const clone = svgEl.cloneNode(true) as SVGSVGElement;
 		clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
 		clone.setAttribute("width", "128");
 		clone.setAttribute("height", "128");
+		clone.setAttribute("fill", theme.fg);
 		clone.removeAttribute("class");
-		clone.style.color = SURFACE_STYLES[surface].fg;
-		const slug =
-			markSeed
-				.toLowerCase()
-				.replace(/[^a-z0-9]+/g, "-")
-				.replace(/^-|-$/g, "") || "mark";
-		downloadSvg(`tc-mark-${slug}.svg`, clone.outerHTML);
+		const safeSeed = (markSeed.trim() || "tc-mark")
+			.toLowerCase()
+			.replace(/[^a-z0-9-]+/g, "-");
+		downloadSvg(`tc-mark-${safeSeed}.svg`, clone.outerHTML);
 	};
 
-	const theme = SURFACE_STYLES[surface];
+	const exportHatchSvg = () => {
+		const p = hatchPitch;
+		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${p * 16}" height="${p * 16}" viewBox="0 0 ${p * 16} ${p * 16}">
+  <defs>
+    <pattern id="tc-hatch" width="${p}" height="${p}" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="${p}" stroke="${theme.fg}" stroke-width="1" stroke-opacity="0.35" />
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="${theme.bg}" />
+  <rect width="100%" height="100%" fill="url(#tc-hatch)" />
+</svg>`;
+		downloadSvg(`tc-hatch-45deg-${p}px-${surface}.svg`, svg);
+	};
+
+	const exportDatumGridSvg = () => {
+		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+  <rect width="320" height="200" fill="${theme.bg}" />
+  <g stroke="${theme.fg}" stroke-opacity="0.22" stroke-width="1">
+    <line x1="0" y1="50" x2="320" y2="50" />
+    <line x1="0" y1="100" x2="320" y2="100" />
+    <line x1="0" y1="150" x2="320" y2="150" />
+    <line x1="80" y1="0" x2="80" y2="200" />
+    <line x1="160" y1="0" x2="160" y2="200" />
+    <line x1="240" y1="0" x2="240" y2="200" />
+  </g>
+  <g fill="${theme.fg}">
+    <rect x="78" y="48" width="4" height="4" />
+    <rect x="158" y="98" width="4" height="4" />
+    <rect x="238" y="148" width="4" height="4" />
+  </g>
+  <polyline points="160,100 186,74 268,74" fill="none" stroke="${theme.fg}" stroke-width="1.2" />
+  <rect x="157" y="97" width="6" height="6" fill="${theme.fg}" />
+</svg>`;
+		downloadSvg(`tc-datum-grid-${surface}.svg`, svg);
+	};
+
+	const activeAgentDoc =
+		agentTab === "skill"
+			? {
+					key: "doc-skill",
+					filename: ".devin/skills/tika-brand/SKILL.md",
+					content: BRAND_SKILL_MD,
+				}
+			: agentTab === "agents"
+				? {
+						key: "doc-agents",
+						filename: "AGENTS.md",
+						content: BRAND_AGENTS_INDEX_MD,
+					}
+				: {
+						key: "doc-css",
+						filename: "tokens.css",
+						content: BRAND_CSS_TOKENS,
+					};
 
 	return (
 		<FrameShell wide>
-			<article className="pb-16 flex flex-col gap-16">
+			<div className="space-y-14">
 				{/* Header */}
-				<header className="flex flex-col gap-6">
+				<header className="space-y-5">
 					<Link
 						to="/"
-						className="inline-flex items-center gap-1.5 min-h-10 sm:min-h-7 text-xs text-white/80 hover:text-white transition-colors duration-150 w-fit"
+						className="inline-flex items-center gap-1.5 min-h-10 sm:min-h-7 py-1 text-xs text-white/80 hover:text-white transition-colors"
 					>
 						<ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-						<span>Back</span>
+						<span>Index</span>
 					</Link>
 
 					<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-						<div className="flex flex-col gap-3 min-w-0">
-							<h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] leading-[1.02] max-w-[72%] sm:max-w-none">
-								Brand System
+						<div className="space-y-3">
+							<p className="text-xs text-white/75 tracking-wider uppercase">
+								Agent-First Brand System / REV 02
+							</p>
+							<h1 className="font-display text-[36px] sm:text-[48px] lg:text-[56px] leading-[1.02] text-white max-w-[72%] sm:max-w-none [text-wrap:balance]">
+								Brand Palette
 							</h1>
-							<p className="text-sm leading-[1.7] text-white/85 max-w-[60ch] [text-wrap:pretty]">
-								Four constraints repeated everywhere — web, thermal shipping
-								labels, PCB silkscreens, hardware enclosures, and print.
+							<p className="text-sm text-white/85 leading-relaxed max-w-[60ch]">
+								Code is the source of truth (
+								<code className="text-white">src/brand/spec.ts</code>).
+								Unopinionated raw tokens, opinionated semantic variables, Xerox
+								CAD hardware treatment, and a portable{" "}
+								<code className="text-white">SKILL.md</code> so any agent can
+								build on-brand UI, labels, or plates without drifting.
 							</p>
 						</div>
 
-						<div className="flex flex-wrap items-center gap-2.5">
+						<div className="flex flex-wrap items-center gap-3 shrink-0">
 							<button
 								type="button"
-								onClick={() => copyText("prompt", BRAND_AGENT_PROMPT)}
-								className="inline-flex items-center gap-2 min-h-10 px-4 bg-white text-[var(--ground)] text-xs font-medium cursor-pointer hover:bg-white/90 transition-colors duration-150"
+								onClick={() => copyText("skill-top", BRAND_SKILL_MD)}
+								className="inline-flex items-center gap-2 min-h-10 px-4 text-xs bg-white text-[var(--ground)] font-medium hover:bg-white/90 transition-colors cursor-pointer"
 							>
-								{copiedKey === "prompt" ? (
-									<Check className="w-3.5 h-3.5" aria-hidden="true" />
+								{copiedKey === "skill-top" ? (
+									<>
+										<Check className="w-3.5 h-3.5" aria-hidden="true" />
+										<span>Copied SKILL.md</span>
+									</>
 								) : (
-									<Copy className="w-3.5 h-3.5" aria-hidden="true" />
+									<>
+										<Copy className="w-3.5 h-3.5" aria-hidden="true" />
+										<span>Copy SKILL.md</span>
+									</>
 								)}
-								<span>
-									{copiedKey === "prompt"
-										? "Prompt copied"
-										: "Copy brand prompt"}
-								</span>
 							</button>
+
 							<button
 								type="button"
-								onClick={() => copyText("css", BRAND_CSS_TOKENS)}
-								className="inline-flex items-center gap-2 min-h-10 px-4 border border-white/40 text-white text-xs cursor-pointer hover:bg-white hover:text-[var(--ground)] hover:border-white transition-colors duration-150"
+								onClick={() => copyText("css-top", BRAND_CSS_TOKENS)}
+								className="inline-flex items-center gap-2 min-h-10 px-4 text-xs border border-white/40 text-white hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
 							>
-								{copiedKey === "css" ? (
-									<Check className="w-3.5 h-3.5" aria-hidden="true" />
+								{copiedKey === "css-top" ? (
+									<>
+										<Check className="w-3.5 h-3.5" aria-hidden="true" />
+										<span>Copied tokens.css</span>
+									</>
 								) : (
-									<Copy className="w-3.5 h-3.5" aria-hidden="true" />
+									<>
+										<Copy className="w-3.5 h-3.5" aria-hidden="true" />
+										<span>Copy tokens.css</span>
+									</>
 								)}
-								<span>
-									{copiedKey === "css" ? "CSS copied" : "Copy CSS tokens"}
-								</span>
 							</button>
 						</div>
 					</div>
-
-					<div className="cad-hatch" aria-hidden="true" />
 				</header>
 
-				{/* 01 / Colors */}
-				<section className="flex flex-col gap-6">
-					<div className="flex items-baseline justify-between gap-4">
-						<h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em]">
-							01 / Colors
+				<div className="cad-hatch h-3 w-full" aria-hidden="true" />
+
+				{/* 01 / Colors & Semantic Variables */}
+				<section aria-labelledby="section-colors" className="space-y-6">
+					<div className="flex flex-wrap items-baseline justify-between gap-2">
+						<h2 id="section-colors" className="text-sm text-white">
+							01 / Raw Tokens &amp; Semantic Variables
 						</h2>
-						<span className="text-xs text-white/75 tabular-nums">
-							3 core + 1 metal neutral
+						<span className="text-xs text-white/75">
+							Unopinionated tokens → opinionated semantic variables
 						</span>
 					</div>
 
-					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-						{SWATCHES.map((swatch) => {
-							const isCopied = copiedKey === swatch.hex;
-							return (
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+						{RAW_COLOR_TOKENS.map((swatch) => (
+							<div
+								key={swatch.token}
+								className="border border-white/25 flex flex-col justify-between"
+							>
 								<button
-									key={swatch.hex}
 									type="button"
-									onClick={() => copyText(swatch.hex, swatch.hex)}
-									className="text-left border border-white/25 flex flex-col cursor-pointer group hover:border-white transition-colors duration-150"
+									onClick={() => copyText(swatch.token, swatch.hex)}
+									className="h-32 w-full p-4 flex flex-col justify-between text-left cursor-pointer group border-b border-white/20"
+									style={{
+										backgroundColor: swatch.hex,
+										color: swatch.darkText ? "#000000" : "#FFFFFF",
+									}}
+									aria-label={`Copy ${swatch.name} hex ${swatch.hex}`}
 								>
-									<div
-										className="h-28 w-full flex items-end justify-between p-3.5 border-b border-white/20"
-										style={{
-											backgroundColor: swatch.hex,
-											color: swatch.darkText ? "#000000" : "#FFFFFF",
-										}}
-									>
-										<span className="text-xs font-medium tabular-nums">
-											{swatch.hex}
-										</span>
-										<span className="text-[11px] opacity-80">
-											{isCopied ? "Copied" : "Copy"}
+									<div className="flex items-center justify-between w-full text-xs">
+										<span className="font-medium">{swatch.name}</span>
+										<span className="opacity-75 group-hover:opacity-100 inline-flex items-center gap-1">
+											{copiedKey === swatch.token ? (
+												<>
+													<Check className="w-3 h-3" aria-hidden="true" />
+													<span>Copied</span>
+												</>
+											) : (
+												<span>{swatch.hex}</span>
+											)}
 										</span>
 									</div>
-									<div className="p-3.5 flex flex-col gap-1.5 text-xs">
-										<div className="flex items-baseline justify-between gap-2">
-											<span className="font-medium text-white">
-												{swatch.name}
-											</span>
-											<span className="text-[11px] text-white/75">
-												{swatch.role}
-											</span>
-										</div>
-										<p className="text-[11px] text-white/75 tabular-nums">
-											{swatch.oklch}
-										</p>
-										<p className="text-[11px] text-white/75">{swatch.print}</p>
-										<p className="text-[11px] text-white/75 tabular-nums">
-											{swatch.contrast}
-										</p>
-									</div>
+									<span className="text-[11px] opacity-80">{swatch.role}</span>
 								</button>
-							);
-						})}
+
+								<dl className="p-3.5 space-y-1.5 text-[11px]">
+									<div className="flex justify-between gap-2">
+										<dt className="text-white/70">Token</dt>
+										<dd className="text-white">{swatch.token}</dd>
+									</div>
+									<div className="flex justify-between gap-2">
+										<dt className="text-white/70">OKLCH</dt>
+										<dd className="text-white/90 text-right">{swatch.oklch}</dd>
+									</div>
+									<div className="flex justify-between gap-2">
+										<dt className="text-white/70">Contrast</dt>
+										<dd className="text-white/90">{swatch.contrast}</dd>
+									</div>
+									<div className="pt-1.5 border-t border-white/15 text-white/75 leading-snug">
+										{swatch.print}
+									</div>
+								</dl>
+							</div>
+						))}
+					</div>
+
+					{/* Semantic Variables Table */}
+					<div className="border border-white/25 overflow-x-auto">
+						<table className="w-full text-left text-xs border-collapse min-w-[640px]">
+							<thead>
+								<tr className="border-b border-white/25 text-white/75">
+									<th className="py-3 px-4 font-normal">Semantic variable</th>
+									<th className="py-3 px-4 font-normal">When to use</th>
+									<th className="py-3 px-4 font-normal">Klein Blue</th>
+									<th className="py-3 px-4 font-normal">Signal Black</th>
+									<th className="py-3 px-4 font-normal">1-Bit Thermal</th>
+								</tr>
+							</thead>
+							<tbody className="divide-y divide-white/15">
+								{SEMANTIC_VARIABLES.map((v) => (
+									<tr key={v.name}>
+										<td className="py-2.5 px-4 text-white whitespace-nowrap">
+											{v.name}
+										</td>
+										<td className="py-2.5 px-4 text-white/80">{v.purpose}</td>
+										<td className="py-2.5 px-4 whitespace-nowrap">
+											<span className="inline-flex items-center gap-2 text-white/90">
+												<span
+													className="w-3 h-3 border border-white/40 inline-block shrink-0"
+													style={{ backgroundColor: v.blue.value }}
+													aria-hidden="true"
+												/>
+												<span>{v.blue.token}</span>
+											</span>
+										</td>
+										<td className="py-2.5 px-4 whitespace-nowrap">
+											<span className="inline-flex items-center gap-2 text-white/90">
+												<span
+													className="w-3 h-3 border border-white/40 inline-block shrink-0"
+													style={{ backgroundColor: v.black.value }}
+													aria-hidden="true"
+												/>
+												<span>{v.black.token}</span>
+											</span>
+										</td>
+										<td className="py-2.5 px-4 whitespace-nowrap">
+											<span className="inline-flex items-center gap-2 text-white/90">
+												<span
+													className="w-3 h-3 border border-white/40 inline-block shrink-0"
+													style={{ backgroundColor: v.thermal.value }}
+													aria-hidden="true"
+												/>
+												<span>{v.thermal.token}</span>
+											</span>
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
 					</div>
 				</section>
 
-				{/* 02 / Patterns & Surface Canvas */}
-				<section className="flex flex-col gap-6">
-					<div className="flex flex-wrap items-center justify-between gap-4">
-						<div className="flex flex-col gap-1">
-							<h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em]">
-								02 / Patterns &amp; Motifs
+				<div className="cad-hatch h-3 w-full" aria-hidden="true" />
+
+				{/* 02 / Patterns & Motifs */}
+				<section aria-labelledby="section-patterns" className="space-y-6">
+					<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+						<div>
+							<h2 id="section-patterns" className="text-sm text-white">
+								02 / Patterns, Motifs &amp; Xerox CAD Treatment
 							</h2>
-							<p className="text-xs text-white/80">
-								Test every motif across digital grounds and 1-bit thermal print.
+							<p className="text-xs text-white/75 mt-1">
+								The structural vocabulary that makes any digital or physical
+								artifact unmistakably yours across screens, silkscreen, and
+								thermal print.
 							</p>
 						</div>
 
 						<fieldset
 							aria-label="Preview surface"
-							className="flex items-center border border-white/30 text-xs"
+							className="flex items-center border border-white/30 text-xs self-start sm:self-auto"
 						>
 							{(["blue", "black", "thermal"] as const).map((mode) => (
 								<button
 									key={mode}
 									type="button"
-									onClick={() => {
-										setSurface(mode);
-									}}
-									className={`min-h-9 px-3 cursor-pointer transition-colors duration-150 ${
+									aria-pressed={surface === mode}
+									onClick={() => setSurface(mode)}
+									className={`min-h-9 px-3 cursor-pointer transition-colors ${
 										surface === mode
 											? "bg-white text-[var(--ground)] font-medium"
-											: "text-white/85 hover:text-white"
+											: "text-white/80 hover:text-white"
 									}`}
 								>
-									{SURFACE_STYLES[mode].label}
+									{SURFACE_THEMES[mode].label}
 								</button>
 							))}
 						</fieldset>
 					</div>
 
-					<div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+					{/* Signature Xerox / Toner-Print CAD Treatment Specimen */}
+					<div className="border border-white/25 grid grid-cols-1 lg:grid-cols-12">
+						<div
+							className="lg:col-span-7 min-h-[280px] sm:min-h-[340px] flex flex-col justify-between p-5 border-b lg:border-b-0 lg:border-r border-white/25 transition-colors duration-150"
+							style={{
+								backgroundColor: theme.bg,
+								color: theme.fg,
+							}}
+						>
+							<div className="flex items-center justify-between text-xs">
+								<span>{XEROX_CAD_SPEC.name}</span>
+								<span style={{ color: theme.muted }}>
+									Live WebGL2 / Hardware Signature
+								</span>
+							</div>
+
+							<div
+								className={`relative w-full aspect-[16/10] max-h-[270px] mx-auto my-2 flex items-center justify-center ${
+									surface === "thermal" ? "invert" : ""
+								}`}
+							>
+								<Suspense
+									fallback={
+										<PlateSprite
+											slug="opendose"
+											alt="OpenDose xerox CAD preview"
+											className="w-full h-full"
+										/>
+									}
+								>
+									<CadTurntable
+										slug="opendose"
+										alt="OpenDose xerox CAD treatment specimen"
+										active
+										className="w-full h-full"
+									/>
+								</Suspense>
+							</div>
+
+							<div
+								className="flex items-center justify-between text-[11px]"
+								style={{ color: theme.muted }}
+							>
+								<span>Hidden-line + 1-bit halftone + 3-density toner halo</span>
+								<span>Zero glossy plastic</span>
+							</div>
+						</div>
+
+						<div className="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-5">
+							<div className="space-y-2">
+								<p className="text-xs text-white/75 uppercase tracking-wider">
+									3-Layer Shader &amp; Print Recipe
+								</p>
+								<p className="text-xs text-white/85 leading-relaxed">
+									{XEROX_CAD_SPEC.summary}
+								</p>
+							</div>
+
+							<ol className="space-y-4">
+								{XEROX_CAD_SPEC.layers.map((layer) => (
+									<li
+										key={layer.step}
+										className="border-t border-white/20 pt-3 space-y-1"
+									>
+										<div className="flex items-baseline gap-2 text-xs">
+											<span className="text-white/60 tabular-nums">
+												{layer.step}
+											</span>
+											<span className="text-white font-medium">
+												{layer.label}
+											</span>
+										</div>
+										<p className="text-[11px] text-white/80 leading-relaxed">
+											{layer.detail}
+										</p>
+									</li>
+								))}
+							</ol>
+
+							<p className="text-[11px] text-white/70 border-t border-white/20 pt-3">
+								Source:{" "}
+								<code className="text-white">
+									src/components/CadTurntable.tsx
+								</code>
+								. Software artifacts use flat 2D technical schematics instead.
+							</p>
+						</div>
+					</div>
+
+					{/* 2D Structural Patterns */}
+					<div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 						{/* Pattern 1: 45° CAD Section Hatch */}
 						<div className="border border-white/25 flex flex-col">
 							<div
-								className="h-52 w-full p-5 flex flex-col justify-between transition-colors duration-150"
-								style={{ backgroundColor: theme.bg, color: theme.fg }}
+								className="h-48 relative p-4 flex flex-col justify-between transition-colors duration-150"
+								style={{
+									backgroundColor: theme.bg,
+									color: theme.fg,
+									backgroundImage: `repeating-linear-gradient(-45deg, ${theme.hatchStroke} 0 1px, transparent 1px ${hatchPitch}px)`,
+								}}
 							>
-								<div
-									className="w-full flex-1"
-									style={{
-										backgroundImage: `repeating-linear-gradient(-45deg, ${theme.fg} 0 1px, transparent 1px ${hatchPitch}px)`,
-									}}
-								/>
-								<div className="pt-3 flex items-center justify-between text-[11px] tabular-nums">
-									<span>45° CAD SECTION HATCH</span>
-									<span>1px / {hatchPitch}px</span>
+								<div className="flex items-center justify-between text-xs">
+									<span
+										className="px-2 py-0.5"
+										style={{ backgroundColor: theme.bg }}
+									>
+										45° CAD Section Hatch
+									</span>
+									<span
+										className="px-2 py-0.5 tabular-nums"
+										style={{ backgroundColor: theme.bg }}
+									>
+										pitch {hatchPitch}px
+									</span>
 								</div>
+								<span
+									className="text-[11px] self-start px-2 py-0.5"
+									style={{ backgroundColor: theme.bg, color: theme.muted }}
+								>
+									Section dividers, tape bands, structural borders
+								</span>
 							</div>
-							<div className="p-3.5 border-t border-white/20 flex items-center justify-between gap-3 text-xs">
-								<label className="flex items-center gap-2 text-white/80">
-									<span>Pitch</span>
+
+							<div className="p-4 flex items-center justify-between gap-4 border-t border-white/20 text-xs">
+								<label className="flex items-center gap-3 flex-1">
+									<span className="text-white/75 shrink-0">Pitch</span>
 									<input
 										type="range"
 										min={6}
@@ -388,18 +527,13 @@ function BrandPage() {
 										step={2}
 										value={hatchPitch}
 										onChange={(e) => setHatchPitch(Number(e.target.value))}
-										className="w-20 accent-white"
+										className="w-full accent-white cursor-pointer"
 									/>
 								</label>
 								<button
 									type="button"
-									onClick={() => {
-										downloadSvg(
-											`tc-hatch-${hatchPitch}px.svg`,
-											buildHatchSvg(theme.fg, hatchPitch),
-										);
-									}}
-									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
+									onClick={exportHatchSvg}
+									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer shrink-0"
 								>
 									<Download className="w-3 h-3" aria-hidden="true" />
 									<span>SVG</span>
@@ -407,192 +541,152 @@ function BrandPage() {
 							</div>
 						</div>
 
-						{/* Pattern 2: Datum Grid + 45° Leader Callout */}
+						{/* Pattern 2: Datum Grid + 45° Leader */}
 						<div className="border border-white/25 flex flex-col">
 							<div
-								className="h-52 w-full p-5 relative overflow-hidden flex flex-col justify-between transition-colors duration-150"
-								style={{ backgroundColor: theme.bg, color: theme.fg }}
+								className="h-48 relative p-4 flex flex-col justify-between transition-colors duration-150 overflow-hidden"
+								style={{
+									backgroundColor: theme.bg,
+									color: theme.fg,
+								}}
 							>
 								<svg
-									viewBox="0 0 320 140"
-									className="w-full flex-1 relative z-10"
-									aria-label="Square datum grid and 45 degree leader callout specimen"
+									viewBox="0 0 360 192"
+									className="absolute inset-0 w-full h-full"
+									aria-hidden="true"
 								>
-									{[24, 64, 104, 144, 184, 224, 264, 296].map((x) =>
-										[20, 60, 100].map((y) => (
-											<rect
-												key={`${x}-${y}`}
-												x={x - 1.5}
-												y={y - 1.5}
-												width={3}
-												height={3}
-												fill={theme.muted}
-											/>
-										)),
-									)}
-									<rect
-										x="44"
-										y="48"
-										width="92"
-										height="64"
-										fill="none"
-										stroke={theme.fg}
-										strokeWidth="1.4"
-									/>
-									<rect x="87" y="45" width="6" height="6" fill={theme.fg} />
+									<g stroke={theme.fg} strokeOpacity="0.18" strokeWidth="1">
+										<line x1="0" y1="48" x2="360" y2="48" />
+										<line x1="0" y1="96" x2="360" y2="96" />
+										<line x1="0" y1="144" x2="360" y2="144" />
+										<line x1="90" y1="0" x2="90" y2="192" />
+										<line x1="180" y1="0" x2="180" y2="192" />
+										<line x1="270" y1="0" x2="270" y2="192" />
+									</g>
+									<g fill={theme.fg}>
+										<rect x="88" y="46" width="4" height="4" />
+										<rect x="268" y="142" width="4" height="4" />
+										<rect x="88" y="142" width="4" height="4" />
+									</g>
 									<polyline
-										points="90,48 128,16 154,16"
+										points="180,96 208,68 318,68"
 										fill="none"
 										stroke={theme.fg}
-										strokeWidth="1.4"
+										strokeWidth="1.25"
 									/>
-									<rect x="154" y="4" width="114" height="24" fill={theme.fg} />
+									<rect x="177" y="93" width="6" height="6" fill={theme.fg} />
 									<text
-										x="211"
-										y="20"
-										textAnchor="middle"
-										fill={theme.bg}
-										fontSize="11"
-										fontFamily="Ioskeley Mono, ui-monospace, monospace"
+										x="214"
+										y="62"
+										fill={theme.fg}
+										fontSize="10"
+										fontFamily="Ioskeley Mono, monospace"
 									>
-										DATUM / 01
+										DATUM A / 45° LEADER
 									</text>
 								</svg>
-								<div className="pt-2 flex items-center justify-between text-[11px] tabular-nums relative z-10">
-									<span>DATUM TICKS + 45° LEADER</span>
-									<span>0px RADIUS</span>
+
+								<div className="relative flex items-center justify-between text-xs">
+									<span>Datum Grid + 45° Callout</span>
+									<span style={{ color: theme.muted }}>0px miter</span>
 								</div>
+								<span
+									className="relative text-[11px]"
+									style={{ color: theme.muted }}
+								>
+									Square datum ticks (4px–6px), crisp 45° elbows
+								</span>
 							</div>
-							<div className="p-3.5 border-t border-white/20 flex items-center justify-between gap-3 text-xs">
-								<span className="text-white/80">4–6px square ticks</span>
+
+							<div className="p-4 flex items-center justify-between gap-4 border-t border-white/20 text-xs">
+								<span className="text-white/75">
+									Never concentric circles or soft glows
+								</span>
 								<button
 									type="button"
-									onClick={() => {
-										downloadSvg(
-											"tc-datum-grid.svg",
-											buildDatumGridSvg(theme.fg),
-										);
-									}}
-									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
+									onClick={exportDatumGridSvg}
+									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer shrink-0"
 								>
 									<Download className="w-3 h-3" aria-hidden="true" />
 									<span>SVG</span>
 								</button>
-							</div>
-						</div>
-
-						{/* Pattern 3: 1-Bit Xerox Halftone */}
-						<div className="border border-white/25 flex flex-col">
-							<div
-								className="h-52 w-full p-5 flex flex-col justify-between transition-colors duration-150"
-								style={{ backgroundColor: theme.bg, color: theme.fg }}
-							>
-								<div className="flex-1 grid grid-cols-3 gap-2">
-									{[
-										{ density: "4px", size: "1px", label: "20%" },
-										{ density: "4px", size: "1.5px", label: "50%" },
-										{ density: "3px", size: "1.6px", label: "80%" },
-									].map((step) => (
-										<div
-											key={step.label}
-											className="flex flex-col justify-end p-2 border"
-											style={{
-												borderColor: theme.border,
-												backgroundImage: `radial-gradient(${theme.fg} ${step.size}, transparent ${step.size})`,
-												backgroundSize: `${step.density} ${step.density}`,
-											}}
-										>
-											<span
-												className="text-[10px] px-1 w-fit tabular-nums"
-												style={{ backgroundColor: theme.bg, color: theme.fg }}
-											>
-												{step.label}
-											</span>
-										</div>
-									))}
-								</div>
-								<div className="pt-3 flex items-center justify-between text-[11px] tabular-nums">
-									<span>1-BIT XEROX HALFTONE</span>
-									<span>PURE BINARY INK</span>
-								</div>
-							</div>
-							<div className="p-3.5 border-t border-white/20 flex items-center justify-between gap-3 text-xs">
-								<span className="text-white/80">
-									No grey midtones — pure ink or ground
-								</span>
 							</div>
 						</div>
 					</div>
 				</section>
 
-				{/* 03 / Typography & Grammar */}
-				<section className="flex flex-col gap-6">
-					<div className="flex items-baseline justify-between gap-4">
-						<h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em]">
+				<div className="cad-hatch h-3 w-full" aria-hidden="true" />
+
+				{/* 03 / Typography */}
+				<section aria-labelledby="section-type" className="space-y-6">
+					<div className="flex flex-wrap items-baseline justify-between gap-2">
+						<h2 id="section-type" className="text-sm text-white">
 							03 / Typography
 						</h2>
 						<span className="text-xs text-white/75">
-							2 fonts, zero exceptions
+							Two fonts only — expressive serif tension vs. deadpan mono
 						</span>
 					</div>
 
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-						<div className="border border-white/25 p-6 flex flex-col gap-4 min-w-0">
-							<div className="flex items-baseline justify-between text-xs text-white/75">
+						<div className="border border-white/25 p-6 space-y-4">
+							<div className="flex items-center justify-between text-xs text-white/75">
 								<span>Display / Redaction 35 Bold</span>
-								<span className="tabular-nums">scaleX(1.38) · -0.03em</span>
+								<span>scaleX(1.38)</span>
 							</div>
-							<p className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.03em] leading-[0.96] max-w-[72%]">
+							<p className="font-display text-[36px] sm:text-[44px] leading-[1.02] text-white max-w-[72%]">
 								Robotics &amp; Design
 							</p>
-							<p className="text-xs text-white/80 leading-[1.65] max-w-[52ch]">
-								Used exclusively for primary wordmarks, project titles, and
-								section headers. Never body copy, never UI labels.
+							<p className="text-xs text-white/80 leading-relaxed">
+								Headlines, project titles, and poster/packaging lockups only.
+								Never body copy. Note: unlayered{" "}
+								<code className="text-white">.font-display</code> sets{" "}
+								<code className="text-white">
+									transform-origin: left center
+								</code>
+								.
 							</p>
 						</div>
 
-						<div className="border border-white/25 p-6 flex flex-col gap-4 min-w-0">
-							<div className="flex items-baseline justify-between text-xs text-white/75">
-								<span>Technical / Ioskeley Mono</span>
-								<span className="tabular-nums">
-									60ch measure · tabular-nums
-								</span>
+						<div className="border border-white/25 p-6 space-y-4">
+							<div className="flex items-center justify-between text-xs text-white/75">
+								<span>Technical &amp; Body / Ioskeley Mono</span>
+								<span>tabular-nums / 60ch</span>
 							</div>
-							<div className="flex flex-col gap-2 text-sm text-white">
-								<p className="font-medium">
-									OpenDose / Tika Capon &nbsp;·&nbsp; 2026.03 &nbsp;·&nbsp; REV
-									01
-								</p>
-								<p className="text-xs leading-[1.7] text-white/80">
-									0123456789 — ABCDEFGHIJKLMNOPQRSTUVWXYZ —
-									abcdefghijklmnopqrstuvwxyz
+							<div className="space-y-2 text-sm text-white">
+								<p>OpenDose / Tika Capon</p>
+								<p className="text-white/80 tabular-nums">
+									TC-001 · REV 02 · 2026.03 · 1200×750
 								</p>
 							</div>
-							<p className="text-xs text-white/80 leading-[1.65] max-w-[52ch]">
-								Slash separators (`/`), zero em dashes in titles, `0px` corners,
-								inverted solid-block active states.
+							<p className="text-xs text-white/80 leading-relaxed">
+								All prose, specs, navigation, dates, and part labels. Slash
+								separators (<code className="text-white">/</code>), zero em
+								dashes, zero rounded sans-serifs.
 							</p>
 						</div>
 					</div>
 				</section>
 
+				<div className="cad-hatch h-3 w-full" aria-hidden="true" />
+
 				{/* 04 / Marks */}
-				<section className="flex flex-col gap-6">
-					<div className="flex items-baseline justify-between gap-4">
-						<h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em]">
-							04 / Marks
+				<section aria-labelledby="section-marks" className="space-y-6">
+					<div className="flex flex-wrap items-baseline justify-between gap-2">
+						<h2 id="section-marks" className="text-sm text-white">
+							04 / Marks &amp; Part Glyphs
 						</h2>
 						<span className="text-xs text-white/75">
-							Deterministic 5×5 part glyphs + R&amp;D emblem
+							Live 3D emblem + 4-way bilateral 5×5 part stamps
 						</span>
 					</div>
 
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-						{/* Live 3D ChromeAutonomy Emblem */}
+						{/* Live 3D ChromeAutonomy Emblem (silent on /brand) */}
 						<div className="border border-white/25 p-6 flex flex-col justify-between gap-6">
 							<div className="flex items-center justify-between text-xs text-white/75">
 								<span>Primary Emblem / ChromeAutonomy</span>
-								<span>Live 3D WebGL</span>
+								<span>Live 3D WebGL (silent)</span>
 							</div>
 							<div
 								ref={emblemPreviewRef}
@@ -620,7 +714,7 @@ function BrandPage() {
 						<div className="border border-white/25 p-6 flex flex-col justify-between gap-5">
 							<div className="flex items-center justify-between text-xs text-white/75">
 								<span>Part Glyph / Y2kMark (5×5)</span>
-								<span>Infinite seeded SVG</span>
+								<span>4-way bilateral SVG</span>
 							</div>
 
 							<div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-5">
@@ -676,9 +770,7 @@ function BrandPage() {
 											<button
 												key={arch.id}
 												type="button"
-												onClick={() => {
-													setMarkArchetype(arch.id);
-												}}
+												onClick={() => setMarkArchetype(arch.id)}
 												className={`min-h-8 px-2 text-[11px] border cursor-pointer transition-colors ${
 													markArchetype === arch.id
 														? "bg-white text-[var(--ground)] border-white font-medium"
@@ -694,11 +786,11 @@ function BrandPage() {
 
 							<div className="flex items-center justify-between text-xs">
 								<span className="text-white/80">
-									Same seed always produces the exact same glyph
+									Pure geometry — zero chiral pinwheels, letters, or digits
 								</span>
 								<button
 									type="button"
-									onClick={exportCurrentMark}
+									onClick={exportY2kMarkSvg}
 									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
 								>
 									<Download className="w-3 h-3" aria-hidden="true" />
@@ -708,7 +800,81 @@ function BrandPage() {
 						</div>
 					</div>
 				</section>
-			</article>
+
+				<div className="cad-hatch h-3 w-full" aria-hidden="true" />
+
+				{/* 05 / Agent-First Spec */}
+				<section aria-labelledby="section-agent" className="space-y-6">
+					<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+						<div>
+							<h2 id="section-agent" className="text-sm text-white">
+								05 / Agent-First Documentation
+							</h2>
+							<p className="text-xs text-white/75 mt-1">
+								Generated from{" "}
+								<code className="text-white">src/brand/spec.ts</code> — copy the
+								skill, repo index, or token file directly into any agent
+								workflow.
+							</p>
+						</div>
+
+						<fieldset
+							aria-label="Agent specification file"
+							className="flex items-center border border-white/30 text-xs self-start sm:self-auto"
+						>
+							{(
+								[
+									{ id: "skill", label: "SKILL.md" },
+									{ id: "agents", label: "AGENTS.md" },
+									{ id: "css", label: "tokens.css" },
+								] as const
+							).map((tab) => (
+								<button
+									key={tab.id}
+									type="button"
+									aria-pressed={agentTab === tab.id}
+									onClick={() => setAgentTab(tab.id)}
+									className={`min-h-9 px-3 cursor-pointer transition-colors ${
+										agentTab === tab.id
+											? "bg-white text-[var(--ground)] font-medium"
+											: "text-white/80 hover:text-white"
+									}`}
+								>
+									{tab.label}
+								</button>
+							))}
+						</fieldset>
+					</div>
+
+					<div className="border border-white/25">
+						<div className="flex items-center justify-between px-4 py-2.5 border-b border-white/20 text-xs">
+							<span className="text-white/80">{activeAgentDoc.filename}</span>
+							<button
+								type="button"
+								onClick={() =>
+									copyText(activeAgentDoc.key, activeAgentDoc.content)
+								}
+								className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
+							>
+								{copiedKey === activeAgentDoc.key ? (
+									<>
+										<Check className="w-3 h-3" aria-hidden="true" />
+										<span>Copied</span>
+									</>
+								) : (
+									<>
+										<Copy className="w-3 h-3" aria-hidden="true" />
+										<span>Copy</span>
+									</>
+								)}
+							</button>
+						</div>
+						<pre className="p-4 sm:p-5 text-[11px] sm:text-xs text-white/90 leading-relaxed overflow-x-auto max-h-[420px]">
+							<code>{activeAgentDoc.content}</code>
+						</pre>
+					</div>
+				</section>
+			</div>
 		</FrameShell>
 	);
 }
