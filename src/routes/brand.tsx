@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, Copy, Download } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, Shuffle } from "lucide-react";
 import { useRef, useState } from "react";
+import { ChromeAutonomy } from "@/components/ChromeAutonomy";
 import { FrameShell } from "@/components/FrameShell";
 import { type Y2kArchetype, Y2kMark } from "@/components/Y2kMark";
 import { playTick } from "@/lib/audio";
@@ -69,12 +70,13 @@ const SWATCHES: Swatch[] = [
 	},
 ];
 
-const ARCHETYPES: Array<{ id: Y2kArchetype | "auto"; label: string }> = [
-	{ id: "auto", label: "Auto" },
+const ARCHETYPES: Array<{ id: Y2kArchetype; label: string }> = [
+	{ id: "procedural", label: "Procedural" },
 	{ id: "rotary", label: "Rotary" },
 	{ id: "kinetic", label: "Kinetic" },
 	{ id: "orbital", label: "Orbital" },
 	{ id: "starburst", label: "Starburst" },
+	{ id: "wireglobe", label: "Wireglobe" },
 	{ id: "triskelion", label: "Triskelion" },
 ];
 
@@ -158,11 +160,21 @@ function BrandPage() {
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
 	const [surface, setSurface] = useState<SurfaceMode>("blue");
 	const [markSeed, setMarkSeed] = useState("TC-001");
-	const [markArchetype, setMarkArchetype] = useState<Y2kArchetype | "auto">(
-		"auto",
-	);
+	const [markArchetype, setMarkArchetype] =
+		useState<Y2kArchetype>("procedural");
 	const [hatchPitch, setHatchPitch] = useState(10);
 	const markPreviewRef = useRef<HTMLDivElement | null>(null);
+	const emblemPreviewRef = useRef<HTMLDivElement | null>(null);
+
+	const exportEmblemPng = () => {
+		const canvas = emblemPreviewRef.current?.querySelector("canvas");
+		if (!canvas) return;
+		const a = document.createElement("a");
+		a.href = canvas.toDataURL("image/png");
+		a.download = "tc-chrome-autonomy.png";
+		a.click();
+		playTick();
+	};
 
 	const copyText = async (key: string, text: string) => {
 		try {
@@ -582,36 +594,31 @@ function BrandPage() {
 					</div>
 
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-						{/* R&D Mark */}
+						{/* Live 3D ChromeAutonomy Emblem */}
 						<div className="border border-white/25 p-6 flex flex-col justify-between gap-6">
 							<div className="flex items-center justify-between text-xs text-white/75">
-								<span>Primary Emblem / rd-mark.svg</span>
-								<span>1-bit vector</span>
+								<span>Primary Emblem / ChromeAutonomy</span>
+								<span>Live 3D WebGL</span>
 							</div>
 							<div
+								ref={emblemPreviewRef}
 								className="h-36 flex items-center justify-center transition-colors duration-150"
 								style={{ backgroundColor: theme.bg }}
 							>
-								<img
-									src="/rd-mark.svg"
-									alt="Robotics & Design mark"
-									width={112}
-									height={56}
-									className={`h-14 w-auto ${surface === "thermal" ? "invert" : ""}`}
-								/>
+								<ChromeAutonomy width={140} height={96} excited />
 							</div>
 							<div className="flex items-center justify-between text-xs">
 								<span className="text-white/80">
-									Stamps cleanly at 14px up to laser-cut steel
+									Orbital chrome R&amp;D emblem used across capon.io
 								</span>
-								<a
-									href="/rd-mark.svg"
-									download="tc-rd-mark.svg"
-									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors"
+								<button
+									type="button"
+									onClick={exportEmblemPng}
+									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
 								>
 									<Download className="w-3 h-3" aria-hidden="true" />
-									<span>SVG</span>
-								</a>
+									<span>PNG</span>
+								</button>
 							</div>
 						</div>
 
@@ -619,7 +626,7 @@ function BrandPage() {
 						<div className="border border-white/25 p-6 flex flex-col justify-between gap-5">
 							<div className="flex items-center justify-between text-xs text-white/75">
 								<span>Part Glyph / Y2kMark (5×5)</span>
-								<span>Seeded SVG</span>
+								<span>Infinite seeded SVG</span>
 							</div>
 
 							<div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-5">
@@ -634,24 +641,42 @@ function BrandPage() {
 								>
 									<Y2kMark
 										seed={markSeed || "TC-001"}
-										archetype={
-											markArchetype === "auto" ? undefined : markArchetype
-										}
+										archetype={markArchetype}
 										className="w-16 h-16"
 									/>
 								</div>
 
 								<div className="flex-1 flex flex-col gap-3 min-w-0">
-									<label className="flex flex-col gap-1 text-xs">
-										<span className="text-white/75">Part / project seed</span>
-										<input
-											type="text"
-											value={markSeed}
-											onChange={(e) => setMarkSeed(e.target.value)}
-											placeholder="TC-001"
-											className="bg-transparent border-b border-white/40 focus:border-white py-1.5 text-sm text-white outline-none"
-										/>
-									</label>
+									<div className="flex items-end gap-2">
+										<label className="flex-1 flex flex-col gap-1 text-xs min-w-0">
+											<span className="text-white/75">Part / project seed</span>
+											<input
+												type="text"
+												value={markSeed}
+												onChange={(e) => {
+													setMarkSeed(e.target.value);
+													if (markArchetype !== "procedural") {
+														setMarkArchetype("procedural");
+													}
+												}}
+												placeholder="TC-001"
+												className="bg-transparent border-b border-white/40 focus:border-white py-1.5 text-sm text-white outline-none"
+											/>
+										</label>
+										<button
+											type="button"
+											aria-label="Randomize seed"
+											onClick={() => {
+												const n = Math.floor(100 + Math.random() * 900);
+												setMarkSeed(`TC-${n}`);
+												setMarkArchetype("procedural");
+												playTick();
+											}}
+											className="inline-flex items-center justify-center min-h-9 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
+										>
+											<Shuffle className="w-3.5 h-3.5" aria-hidden="true" />
+										</button>
+									</div>
 
 									<div className="flex flex-wrap gap-1.5">
 										{ARCHETYPES.map((arch) => (

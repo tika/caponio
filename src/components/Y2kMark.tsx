@@ -1,5 +1,11 @@
 export type Y2kArchetype =
-	"orbital" | "starburst" | "rotary" | "kinetic" | "wireglobe" | "triskelion";
+	| "orbital"
+	| "starburst"
+	| "rotary"
+	| "kinetic"
+	| "wireglobe"
+	| "triskelion"
+	| "procedural";
 
 interface Y2kMarkProps {
 	seed: string;
@@ -7,7 +13,7 @@ interface Y2kMarkProps {
 	className?: string;
 }
 
-const ARCHETYPES: Y2kArchetype[] = [
+const NAMED_ARCHETYPES: Exclude<Y2kArchetype, "procedural">[] = [
 	"rotary",
 	"kinetic",
 	"orbital",
@@ -20,7 +26,10 @@ const ARCHETYPES: Y2kArchetype[] = [
  * 5×5 perforated dot-matrix patterns (1 = lit/drilled hole).
  * Inspired by Braun / Nothing / CNC-drilled aluminum faceplate legends.
  */
-const PATTERNS: Record<Y2kArchetype, readonly string[]> = {
+const PATTERNS: Record<
+	Exclude<Y2kArchetype, "procedural">,
+	readonly string[]
+> = {
 	// OpenDose — radial dosing ring + center hub
 	rotary: ["01110", "10001", "10101", "10001", "01110"],
 	// Jumping Robot — upward kinetic thrust chevron
@@ -44,6 +53,72 @@ function hashSeed(input: string): number {
 	return h >>> 0;
 }
 
+function generateProceduralGrid(seed: string): string[] {
+	let state = hashSeed(seed || "tc") || 0x9e3779b9;
+	const nextBit = () => {
+		state ^= state << 13;
+		state ^= state >>> 17;
+		state ^= state << 5;
+		return (state >>> 0) & 1;
+	};
+
+	const grid: number[][] = Array.from({ length: 5 }, () => [0, 0, 0, 0, 0]);
+	const symmetry = hashSeed(`${seed}:sym`) % 3;
+
+	if (symmetry === 0) {
+		// 4-way bilateral symmetry (9 independent cells in top-left 3×3)
+		for (let y = 0; y < 3; y++) {
+			for (let x = 0; x < 3; x++) {
+				const v = nextBit();
+				grid[y][x] = v;
+				grid[y][4 - x] = v;
+				grid[4 - y][x] = v;
+				grid[4 - y][4 - x] = v;
+			}
+		}
+	} else if (symmetry === 1) {
+		// 90° rotational symmetry (6 outer quadrant cells + center)
+		grid[2][2] = nextBit();
+		for (let y = 0; y < 2; y++) {
+			for (let x = 0; x < 3; x++) {
+				const v = nextBit();
+				grid[y][x] = v;
+				grid[x][4 - y] = v;
+				grid[4 - y][4 - x] = v;
+				grid[4 - x][y] = v;
+			}
+		}
+	} else {
+		// Vertical-axis mirror symmetry (15 independent cells)
+		for (let y = 0; y < 5; y++) {
+			for (let x = 0; x < 3; x++) {
+				const v = nextBit();
+				grid[y][x] = v;
+				grid[y][4 - x] = v;
+			}
+		}
+	}
+
+	// Ensure readable CNC perforation density (avoid empty or over-filled blocks)
+	let count = grid.flat().reduce((a, b) => a + b, 0);
+	if (count < 6) {
+		grid[0][2] = 1;
+		grid[4][2] = 1;
+		grid[2][0] = 1;
+		grid[2][4] = 1;
+		grid[2][2] = 1;
+	} else if (count > 17) {
+		grid[1][1] = 0;
+		grid[1][3] = 0;
+		grid[3][1] = 0;
+		grid[3][3] = 0;
+		count = grid.flat().reduce((a, b) => a + b, 0);
+		if (count > 17) grid[2][2] = 0;
+	}
+
+	return grid.map((row) => row.join(""));
+}
+
 /**
  * 5×5 Perforated Dot-Matrix hardware mark.
  * Crisp circular perforations on a rigid 5×5 grid — zero thin Lucide strokes,
@@ -51,8 +126,10 @@ function hashSeed(input: string): number {
  */
 export function Y2kMark({ seed, archetype, className }: Y2kMarkProps) {
 	const hash = hashSeed(seed);
-	const resolved = archetype ?? ARCHETYPES[hash % ARCHETYPES.length];
-	const grid = PATTERNS[resolved];
+	const grid =
+		archetype === "procedural"
+			? generateProceduralGrid(seed)
+			: PATTERNS[archetype ?? NAMED_ARCHETYPES[hash % NAMED_ARCHETYPES.length]];
 
 	const dots: Array<{ cx: number; cy: number }> = [];
 	for (let y = 0; y < grid.length; y++) {
