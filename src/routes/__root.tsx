@@ -25,17 +25,17 @@ import appCss from "../styles.css?url";
 const ProjectSnake = lazy(() => import("@/components/ProjectSnake"));
 
 const SNAKE_CODE = [
-	"ArrowUp",
-	"ArrowUp",
-	"ArrowDown",
-	"ArrowDown",
-	"ArrowLeft",
-	"ArrowRight",
-	"ArrowLeft",
-	"ArrowRight",
-	"b",
-	"a",
-];
+	{ id: "u1", key: "ArrowUp", label: "↑" },
+	{ id: "u2", key: "ArrowUp", label: "↑" },
+	{ id: "d1", key: "ArrowDown", label: "↓" },
+	{ id: "d2", key: "ArrowDown", label: "↓" },
+	{ id: "l1", key: "ArrowLeft", label: "←" },
+	{ id: "r1", key: "ArrowRight", label: "→" },
+	{ id: "l2", key: "ArrowLeft", label: "←" },
+	{ id: "r2", key: "ArrowRight", label: "→" },
+	{ id: "b", key: "b", label: "B" },
+	{ id: "a", key: "a", label: "A" },
+] as const;
 
 export const Route = createRootRoute({
 	head: () => ({
@@ -280,7 +280,9 @@ function RouteErrorBoundary({ children }: { children: React.ReactNode }) {
 function RootDocument({ children }: { children: React.ReactNode }) {
 	useMetallicLight();
 	const [snakeOpen, setSnakeOpen] = useState(false);
+	const [konamiStep, setKonamiStep] = useState(0);
 	const snakeStepRef = useRef(0);
+	const konamiTimerRef = useRef<number | null>(null);
 
 	useEffect(() => {
 		try {
@@ -293,6 +295,26 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		} catch {
 			// Ignore storage errors
 		}
+
+		const resetKonami = () => {
+			if (konamiTimerRef.current !== null) {
+				window.clearTimeout(konamiTimerRef.current);
+				konamiTimerRef.current = null;
+			}
+			snakeStepRef.current = 0;
+			setKonamiStep(0);
+		};
+
+		const bumpKonami = (nextStep: number) => {
+			snakeStepRef.current = nextStep;
+			setKonamiStep(nextStep);
+			if (konamiTimerRef.current !== null) {
+				window.clearTimeout(konamiTimerRef.current);
+			}
+			if (nextStep > 0) {
+				konamiTimerRef.current = window.setTimeout(resetKonami, 2500);
+			}
+		};
 
 		const onPointerDown = (e: PointerEvent) => {
 			unlockAudio();
@@ -314,25 +336,29 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			) {
 				return;
 			}
-			const expected = SNAKE_CODE[snakeStepRef.current];
+			const expected = SNAKE_CODE[snakeStepRef.current].key;
 			const matched =
 				expected.length === 1
 					? e.key.toLowerCase() === expected
 					: e.key === expected;
 			if (matched) {
-				snakeStepRef.current += 1;
-				if (snakeStepRef.current === SNAKE_CODE.length) {
-					snakeStepRef.current = 0;
+				const nextStep = snakeStepRef.current + 1;
+				if (nextStep === SNAKE_CODE.length) {
+					resetKonami();
 					setSnakeOpen(true);
 					playVaultOpen();
 					return;
 				}
+				bumpKonami(nextStep);
+				if (nextStep >= 2) {
+					playTick();
+				}
 				// Don't let the 'B' inside the Konami sequence toggle Black Mode
 				if (expected === "b") return;
 			} else if (e.key.startsWith("Arrow")) {
-				snakeStepRef.current = e.key === SNAKE_CODE[0] ? 1 : 0;
-			} else {
-				snakeStepRef.current = 0;
+				bumpKonami(e.key === SNAKE_CODE[0].key ? 1 : 0);
+			} else if (snakeStepRef.current > 0) {
+				resetKonami();
 			}
 			if (e.key === "b" || e.key === "B") {
 				const isBlack = document.documentElement.dataset.theme === "black";
@@ -365,6 +391,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		window.addEventListener("pointerdown", onPointerDown, { passive: true });
 		window.addEventListener("keydown", onKeyDown);
 		return () => {
+			if (konamiTimerRef.current !== null) {
+				window.clearTimeout(konamiTimerRef.current);
+			}
 			window.removeEventListener("pointerdown", onPointerDown);
 			window.removeEventListener("keydown", onKeyDown);
 		};
@@ -379,6 +408,29 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<InterfereProvider>
 					<RouteErrorBoundary>{children}</RouteErrorBoundary>
 				</InterfereProvider>
+				{!snakeOpen && konamiStep >= 2 && (
+					<div
+						aria-hidden="true"
+						className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] pointer-events-none flex items-center gap-1.5 bg-[var(--ground)]/90 border border-white/25 px-2.5 py-2 backdrop-blur-xs"
+					>
+						{SNAKE_CODE.map((item, idx) => {
+							const lit = idx < konamiStep;
+							return (
+								<kbd
+									key={item.id}
+									className={[
+										"inline-flex items-center justify-center w-6 h-6 text-[11px] font-mono leading-none transition-colors duration-150 ease-out motion-reduce:transition-none",
+										lit
+											? "bg-white text-[var(--ground)] border border-white font-medium"
+											: "border border-white/25 text-white/35",
+									].join(" ")}
+								>
+									{item.label}
+								</kbd>
+							);
+						})}
+					</div>
+				)}
 				{snakeOpen && (
 					<Suspense fallback={null}>
 						<ProjectSnake onClose={() => setSnakeOpen(false)} />
