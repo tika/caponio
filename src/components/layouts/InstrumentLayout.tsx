@@ -355,7 +355,7 @@ export function InstrumentLayout({
 			{/* Left anchor column: matches FrameShell top-bar alignment on mobile/tablet (zero layout jump) */}
 			<div className="flex flex-col justify-between gap-6 lg:gap-0 lg:min-h-0 lg:pr-8 w-full">
 				<header className="flex flex-col gap-3 lg:gap-4">
-					<div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 lg:block">
+					<div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 lg:block">
 						<h1 className="font-display text-xl sm:text-3xl lg:text-6xl font-bold tracking-[-0.03em] leading-[0.94] [text-wrap:balance]">
 							<span className="inline lg:block">Tika</span>{" "}
 							<span className="inline lg:block">Capon</span>
@@ -363,11 +363,11 @@ export function InstrumentLayout({
 
 						<nav
 							aria-label="Primary"
-							className="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm lg:hidden"
+							className="flex items-center gap-4 sm:gap-5 text-sm lg:hidden"
 						>
 							<Link
 								to="/about"
-								className="inline-flex items-center min-h-10 px-1 text-white/85 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+								className="inline-flex items-center min-h-11 sm:min-h-7 px-2 -mr-2 sm:mr-0 sm:px-1 text-white/85 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
 							>
 								About
 							</Link>
@@ -375,7 +375,7 @@ export function InstrumentLayout({
 								href="https://x.com/iocapon"
 								target="_blank"
 								rel="noopener noreferrer"
-								className="inline-flex items-center min-h-10 px-1 text-white/85 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+								className="hidden sm:inline-flex items-center min-h-7 px-1 text-white/85 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
 							>
 								X
 							</a>
@@ -383,13 +383,13 @@ export function InstrumentLayout({
 								href="https://github.com/tika"
 								target="_blank"
 								rel="noopener noreferrer"
-								className="inline-flex items-center min-h-10 px-1 text-white/85 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+								className="hidden sm:inline-flex items-center min-h-7 px-1 text-white/85 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
 							>
 								GitHub
 							</a>
 							<a
 								href="mailto:tika@capon.io"
-								className="inline-flex items-center min-h-10 px-1 text-white/85 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+								className="hidden sm:inline-flex items-center min-h-7 px-1 text-white/85 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
 							>
 								Email
 							</a>
@@ -565,6 +565,37 @@ export function InstrumentLayout({
 						</div>
 					</>
 				)}
+
+				<footer className="sm:hidden pt-10 pb-2 flex flex-col gap-3">
+					<div className="cad-hatch" aria-hidden="true" />
+					<nav
+						aria-label="Social"
+						className="flex items-center justify-between text-sm text-white/85"
+					>
+						<a
+							href="https://x.com/iocapon"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="inline-flex items-center min-h-11 px-2 -ml-2 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+						>
+							X
+						</a>
+						<a
+							href="https://github.com/tika"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="inline-flex items-center min-h-11 px-3 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+						>
+							GitHub
+						</a>
+						<a
+							href="mailto:tika@capon.io"
+							className="inline-flex items-center min-h-11 px-2 -mr-2 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+						>
+							Email
+						</a>
+					</nav>
+				</footer>
 			</main>
 		</div>
 	);
