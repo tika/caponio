@@ -112,7 +112,7 @@ function ProjectDetailPage() {
 							/>
 						</div>
 
-						<div className="flex flex-col gap-10 max-w-2xl">
+						<div className="flex flex-col gap-10 max-w-[60ch]">
 							{project.notes.map((note) => (
 								<section key={note.heading} className="flex flex-col gap-2.5">
 									<h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white leading-[1.15]">
