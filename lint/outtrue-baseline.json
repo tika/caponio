@@ -1,0 +1,61 @@
+{
+  "outtrue/index-in-sync": {
+    "src/components/CadTurntable.tsx": 1
+  },
+  "outtrue/label-in-name": {
+    "src/routes/brand.tsx": 4
+  },
+  "outtrue/layout-only-classname": {
+    "src/components/layouts/InstrumentLayout.tsx": 1,
+    "src/components/ProjectSnake.tsx": 1
+  },
+  "outtrue/logical-properties": {
+    "src/components/FrameShell.tsx": 6,
+    "src/components/layouts/InstrumentLayout.tsx": 8,
+    "src/components/ProjectSnake.tsx": 1,
+    "src/components/ui/noisy-gradient-backgrounds.tsx": 1,
+    "src/routes/brand.tsx": 4
+  },
+  "outtrue/no-raw-values": {
+    "src/components/InteractivePlate.tsx": 2,
+    "src/components/layouts/InstrumentLayout.tsx": 4,
+    "src/components/NowPlaying.tsx": 1,
+    "src/components/ProjectSnake.tsx": 4,
+    "src/routes/__root.tsx": 2,
+    "src/routes/about.tsx": 2,
+    "src/routes/brand.tsx": 19,
+    "src/routes/robotics-and-design.tsx": 1
+  },
+  "outtrue/no-template-classname": {
+    "src/components/CadTurntable.tsx": 1,
+    "src/components/ChromeAutonomy.tsx": 1,
+    "src/components/InteractivePlate.tsx": 1,
+    "src/components/PlateSprite.tsx": 3,
+    "src/components/ui/noisy-gradient-backgrounds.tsx": 1,
+    "src/routes/__root.tsx": 1,
+    "src/routes/brand.tsx": 4,
+    "src/routes/projects/$slug.tsx": 1
+  },
+  "outtrue/prefer-shorthand": {
+    "src/components/CadTurntable.tsx": 1,
+    "src/components/ChromeAutonomy.tsx": 1,
+    "src/components/InteractivePlate.tsx": 2,
+    "src/components/layouts/InstrumentLayout.tsx": 4,
+    "src/components/NowPlaying.tsx": 1,
+    "src/components/PlateSprite.tsx": 3,
+    "src/components/ProjectSnake.tsx": 3,
+    "src/components/ui/noisy-gradient-backgrounds.tsx": 1,
+    "src/routes/__root.tsx": 4,
+    "src/routes/about.tsx": 4,
+    "src/routes/brand.tsx": 21,
+    "src/routes/projects/$slug.tsx": 5,
+    "src/routes/robotics-and-design.tsx": 1
+  },
+  "outtrue/text-wrap": {
+    "src/routes/__root.tsx": 1,
+    "src/routes/brand.tsx": 14
+  },
+  "outtrue/transition-covers-change": {
+    "src/components/layouts/InstrumentLayout.tsx": 1
+  }
+}

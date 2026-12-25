@@ -47,6 +47,8 @@ Hardware is never rendered as glossy plastic 3D. Use the 3-layer Xerox CAD treat
 Software is never rendered as fake 3D boxes — use flat 2D technical schematics (`PlateSprite`).
 
 ## 5. Rules & Exceptions
+- **Used-twice-first**: Never add decorative symbols, icons, or tokens to `/brand` or `src/brand/spec.ts` until used in ≥ 2 real routes or physical artifacts. Always showcase live production components (`ChromeAutonomy`, `CadTurntable`) rather than legacy static fallbacks (`rd-mark.svg`).
+- **Silent utility pages**: Utility/reference routes like `/brand` must emit zero sound (no `playTick`, always pass `muted` to `ChromeAutonomy`).
 - `className` passed to shared primitives is for **layout only** (margins, grid placement), never for overriding surface colors or corner radius.
 - **Exceptions**:
   - `bg-white` / `bg-black` / `text-white` Tailwind utilities are allowed for inverted active controls.

@@ -1,3 +1,6 @@
+import brandSkillMd from "../../.devin/skills/tika-brand/SKILL.md?raw";
+import agentsIndexMd from "../../AGENTS.md?raw";
+
 export type SurfaceMode = "blue" | "black" | "thermal";
 
 export interface RawColorToken {
@@ -205,63 +208,6 @@ export const BRAND_CSS_TOKENS = `/* Unopinionated raw tokens */
   --invert-fg: var(--raw-white);
 }`;
 
-export const BRAND_SKILL_MD = `---
-name: tika-brand
-description: Tika Capon personal brand & neo-industrial design system. Use before designing or building any UI, page, label, hardware plate, slide deck, or artifact for Tika Capon / capon.io.
----
+export const BRAND_SKILL_MD = brandSkillMd.trim();
 
-# Tika Capon / Personal Brand System
-
-Code is the source of truth (\`src/brand/spec.ts\`). Every output must remain unmistakably recognizable across digital screens, 203 dpi thermal labels, PCB silkscreens, and physical hardware.
-
-## 1. Raw Tokens vs. Semantic Variables
-Use semantic variables in components; never hardcode raw hex values outside token definitions.
-
-- Raw tokens: \`--raw-klein: #002FFF\`, \`--raw-black: #000000\`, \`--raw-white: #FFFFFF\`, \`--raw-aluminum: #D4D6DC\` (physical hardware only).
-- Semantic variables: \`--surface-ground\`, \`--ink-primary\`, \`--ink-muted\` (≥ 4.5:1 WCAG AA), \`--border-hairline\`, \`--invert-bg\`, \`--invert-fg\`, \`--radius-none: 0px\`.
-- Supported modes: **Klein Blue** (default), **Signal Black** (\`data-theme="black"\`), **1-Bit Thermal** (\`data-theme="thermal"\`, black ink on white/kraft stock).
-
-## 2. Typography
-- Display: **Redaction 35 Bold**, \`transform: scaleX(1.38)\`, tight leading (\`1.0–1.05\`). Note: \`.font-display\` uses \`transform-origin: left center\` — override inline with \`transformOrigin: "center"\` when centering.
-- Technical / UI / Body: **Ioskeley Mono**, \`tabular-nums\`, prose constrained to \`max-w-[60ch]\`.
-- Copy grammar: slash separators (\`OpenDose / Tika Capon\`), zero em dashes, zero marketing fluff.
-
-## 3. Structural Motifs & Patterns
-- **0px corner radius** everywhere. No drop shadows, no gradients, no blur glassmorphism.
-- **45° CAD section hatch**: repeating 1px diagonal strokes at 8–12px pitch for dividers and bands.
-- **Square datum ticks (4px–6px) + 45° leader lines**: mitered 1px callout pointers, never bullseyes or soft glows.
-- **5×5 Perforated \`Y2kMark\`**: strictly 4-way bilateral symmetry (\`D2\`) on a 5×5 circular-dot matrix. Never use chiral 90° rotational symmetry (prevents swastikas) and reject alphanumeric silhouettes (\`H, I, 1, O, 0, X, 8\`).
-- **Primary Emblem**: live 3D \`<ChromeAutonomy />\` orbital gimbal (pass \`muted\` on utility/brand pages).
-
-## 4. Xerox / Toner-Print CAD Treatment (Hardware Signature)
-Hardware models are never rendered as glossy plastic 3D renders. Apply the 3-layer Xerox CAD treatment (\`src/components/CadTurntable.tsx\`):
-1. **Hidden-line silhouette & crease edges**: sharp 1px contour and hard-edge (>32°) lines with depth culling.
-2. **1-bit interior halftone**: crisp stipple shading clamped to ≤ 2px dot pitch.
-3. **3-density edge toner scatter**: 1px micro-dust hugging the silhouette, ~1.8px mid-range toner grains, and rare ~2.5px stray flecks.
-Software projects use flat 2D technical schematics (\`PlateSprite\`), never fake 3D boxes.
-
-## 5. Rules & Exceptions
-- **No arbitrary border radii, third fonts, or fourth screen colors.**
-- **\`className\` on shared primitives is for layout only** (margin/grid placement), never for restyling the primitive's surface or radius.
-- **Exceptions**: \`bg-white\` / \`bg-black\` utility classes are allowed for inverted active states; raw hex values are allowed in \`src/brand/spec.ts\`, \`src/styles.css\`, and \`scripts/generate-og.py\`.
-- **Verification loop**: After any visual change, run \`pnpm exec biome check\`, \`pnpm exec tsc --noEmit\`, \`pnpm build\`, and visually inspect rendered screenshots at \`1440×900\` and \`390×844\`.`;
-
-export const BRAND_AGENTS_INDEX_MD = `# AGENTS.md — capon.io
-
-Read \`.devin/skills/tika-brand/SKILL.md\` before building or modifying any UI, route, or brand artifact.
-
-## Source of Truth
-- \`src/brand/spec.ts\` — raw color tokens, semantic variables, Xerox CAD spec, and copyable skill/token exports.
-- \`src/styles.css\` — global CSS variables (\`--ground\`), Redaction 35 / Ioskeley Mono fonts, \`.cad-hatch\`, focus rings.
-
-## Component Structure (one-way: routes -> molecules -> primitives)
-- **Primitives**: \`Y2kMark\`, \`ChromeAutonomy\`, \`PlateSprite\`, \`CadTurntable\`, \`InteractivePlate\`
-- **Layouts / Molecules**: \`FrameShell\`, \`InstrumentLayout\`, \`ProjectSnake\`
-- **Data**: \`src/data/projects.ts\` (project metadata, \`callouts\` in \`1200×750\` plate space)
-
-## Non-Negotiable Rules
-1. Only 3 screen colors (\`#002FFF\`, \`#000000\`, \`#FFFFFF\`); \`0px\` radius; no gradients or shadows.
-2. Only 2 fonts: \`Redaction 35 Bold\` (\`scaleX(1.38)\`) and \`Ioskeley Mono\` (\`max-w-[60ch]\`).
-3. No em dashes anywhere in UI or copy — use \`/\` separators.
-4. Hardware uses the 3-layer Xerox CAD treatment; software uses flat 2D technical schematics.
-5. Verify every visual change with \`biome check\`, \`tsc --noEmit\`, \`vite build\`, and screenshots at \`1440×900\` + \`390×844\`.`;
+export const BRAND_AGENTS_INDEX_MD = agentsIndexMd.trim();

@@ -67,7 +67,7 @@ const BLOCKED_ALPHANUMERIC = new Set([
 	"1000111011001001101110001", // X (bold)
 ]);
 
-function generateProceduralGrid(seed: string): string[] {
+export function generateProceduralGrid(seed: string): string[] {
 	// Strictly 4-way bilateral symmetry (D2) with explicit alphanumeric blocklist:
 	// - Excludes chiral 90° rotational symmetry (C4) -> swastikas impossible
 	// - Excludes single-axis mirrors -> A/C/E/M/T/U/V/W/Y/3 etc. impossible
