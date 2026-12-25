@@ -36,22 +36,46 @@ layout(location = 1) in vec3 aNorm;
 uniform mat4 uMvp;
 uniform mat3 uNormalMat;
 out vec3 vNorm;
+out vec3 vViewPos;
 void main() {
   vNorm = normalize(uNormalMat * aNorm);
+  vViewPos = uNormalMat * aPos;
   gl_Position = uMvp * vec4(aPos, 1.0);
 }`;
 
 const SOLID_FS = `#version 300 es
 precision highp float;
 in vec3 vNorm;
+in vec3 vViewPos;
 uniform vec3 uGround;
 uniform float uShadeBoost;
 out vec4 fragColor;
+
+// High-frequency interleaved gradient noise (fine analog xerox grain, zero checkerboard)
+float ign(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
 void main() {
-  vec3 lightDir = normalize(vec3(0.45, 0.78, 0.48));
-  float ndl = abs(dot(normalize(vNorm), lightDir));
-  float shade = 0.25 + 0.75 * ndl;
-  vec3 col = mix(uGround, vec3(1.0), shade * uShadeBoost);
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(vec3(0.0, 0.0, 3.45) - vViewPos);
+
+  // Key + fill lighting for crisp blueprint relief
+  vec3 keyLight = normalize(vec3(0.42, 0.78, 0.52));
+  vec3 fillLight = normalize(vec3(-0.65, -0.25, 0.55));
+  float key = max(0.0, dot(N, keyLight));
+  float fill = max(0.0, dot(N, fillLight)) * 0.35;
+  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.1);
+
+  float lum = clamp(0.12 + key * 0.62 + fill + fresnel * 0.52, 0.0, 1.0);
+
+  // Fine organic xerox stipple threshold (locks to 2px print grain so it stays crisp at 2x DPR)
+  float grain = ign(floor(gl_FragCoord.xy * 0.5));
+  float stipple = smoothstep(grain - 0.14, grain + 0.14, lum * 0.78);
+
+  // Blend crisp white ink stipple + bright Fresnel rim onto theme ground
+  float ink = clamp(stipple * (0.28 + uShadeBoost * 1.45) + fresnel * 0.42, 0.0, 0.92);
+  vec3 col = mix(uGround, vec3(1.0), ink);
   fragColor = vec4(col, 1.0);
 }`;
 
