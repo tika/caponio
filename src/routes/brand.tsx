@@ -301,7 +301,12 @@ function BrandPage() {
 					</div>
 
 					{/* Semantic Variables Table */}
-					<div className="border border-white/25 overflow-x-auto">
+					<section
+						aria-label="Semantic variables by surface mode"
+						// biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be keyboard-reachable (WCAG 2.1.1)
+						tabIndex={0}
+						className="border border-white/25 overflow-x-auto"
+					>
 						<table className="w-full text-left text-xs border-collapse min-w-[640px]">
 							<thead>
 								<tr className="border-b border-white/25 text-white/75">
@@ -353,7 +358,7 @@ function BrandPage() {
 								))}
 							</tbody>
 						</table>
-					</div>
+					</section>
 				</section>
 
 				<div className="cad-hatch h-3 w-full" aria-hidden="true" />
@@ -533,10 +538,11 @@ function BrandPage() {
 								<button
 									type="button"
 									onClick={exportHatchSvg}
+									aria-label="Download 45 degree CAD hatch SVG"
 									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer shrink-0"
 								>
 									<Download className="w-3 h-3" aria-hidden="true" />
-									<span>SVG</span>
+									<span>Download SVG</span>
 								</button>
 							</div>
 						</div>
@@ -605,10 +611,11 @@ function BrandPage() {
 								<button
 									type="button"
 									onClick={exportDatumGridSvg}
+									aria-label="Download datum grid SVG"
 									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer shrink-0"
 								>
 									<Download className="w-3 h-3" aria-hidden="true" />
-									<span>SVG</span>
+									<span>Download SVG</span>
 								</button>
 							</div>
 						</div>
@@ -702,10 +709,11 @@ function BrandPage() {
 								<button
 									type="button"
 									onClick={exportEmblemPng}
+									aria-label="Download ChromeAutonomy PNG"
 									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
 								>
 									<Download className="w-3 h-3" aria-hidden="true" />
-									<span>PNG</span>
+									<span>Download PNG</span>
 								</button>
 							</div>
 						</div>
@@ -740,6 +748,7 @@ function BrandPage() {
 											<span className="text-white/75">Part / project seed</span>
 											<input
 												type="text"
+												name="mark-seed"
 												value={markSeed}
 												onChange={(e) => {
 													setMarkSeed(e.target.value);
@@ -748,7 +757,7 @@ function BrandPage() {
 													}
 												}}
 												placeholder="TC-001"
-												className="bg-transparent border-b border-white/40 focus:border-white py-1.5 text-sm text-white outline-none"
+												className="bg-transparent border-b border-white/40 focus:border-white py-1.5 text-sm text-white"
 											/>
 										</label>
 										<button
@@ -791,10 +800,11 @@ function BrandPage() {
 								<button
 									type="button"
 									onClick={exportY2kMarkSvg}
+									aria-label="Download Y2kMark SVG"
 									className="inline-flex items-center gap-1.5 min-h-8 px-2.5 border border-white/35 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
 								>
 									<Download className="w-3 h-3" aria-hidden="true" />
-									<span>SVG</span>
+									<span>Download SVG</span>
 								</button>
 							</div>
 						</div>
@@ -869,9 +879,16 @@ function BrandPage() {
 								)}
 							</button>
 						</div>
-						<pre className="p-4 sm:p-5 text-[11px] sm:text-xs text-white/90 leading-relaxed overflow-x-auto max-h-[420px]">
-							<code>{activeAgentDoc.content}</code>
-						</pre>
+						<section
+							aria-label={`${activeAgentDoc.filename} source`}
+							// biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable code block must be keyboard-reachable (WCAG 2.1.1)
+							tabIndex={0}
+							className="overflow-x-auto max-h-[420px]"
+						>
+							<pre className="p-4 sm:p-5 text-[11px] sm:text-xs text-white/90 leading-relaxed">
+								<code>{activeAgentDoc.content}</code>
+							</pre>
+						</section>
 					</div>
 				</section>
 			</div>

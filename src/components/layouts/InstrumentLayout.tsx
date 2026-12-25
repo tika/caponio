@@ -295,6 +295,7 @@ export function InstrumentLayout({
 						<input
 							ref={filterInputRef}
 							type="search"
+							name="project-filter"
 							value={query}
 							onChange={(e) => setQuery(e.target.value)}
 							onKeyDown={(e) => {
@@ -303,9 +304,9 @@ export function InstrumentLayout({
 									setQuery("");
 								}
 							}}
-							placeholder="Filter"
+							placeholder="e.g. OpenDose"
 							aria-label="Filter projects"
-							className="w-32 sm:w-40 bg-transparent text-sm sm:text-xs text-white placeholder:text-white/70 focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+							className="w-32 sm:w-40 bg-transparent text-sm sm:text-xs text-white placeholder:text-white/70 [&::-webkit-search-cancel-button]:hidden"
 						/>
 						{query && (
 							<button
@@ -339,9 +340,22 @@ export function InstrumentLayout({
 
 			<div className="bay-scroll flex-1 lg:min-h-0 lg:overflow-y-auto overscroll-none">
 				{filtered.length === 0 ? (
-					<p className="mt-6 text-xs text-white/80 [text-wrap:pretty]">
-						No projects match &ldquo;{query}&rdquo;.
-					</p>
+					<div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-white/80">
+						<p className="[text-wrap:pretty]">
+							No projects match &ldquo;{query}&rdquo;.
+						</p>
+						<button
+							type="button"
+							onClick={() => {
+								setQuery("");
+								setTab("all");
+								filterInputRef.current?.focus();
+							}}
+							className="min-h-8 px-2.5 border border-white/35 text-white hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
+						>
+							Clear filters
+						</button>
+					</div>
 				) : (
 					<div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-10 pb-8 pt-2">
 						{filtered.map((project, index) => {
