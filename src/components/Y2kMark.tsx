@@ -53,24 +53,37 @@ function hashSeed(input: string): number {
 	return h >>> 0;
 }
 
+// 4-way symmetric 5×5 patterns that read as letters/digits (H, I, O/0, X, 8)
+const BLOCKED_ALPHANUMERIC = new Set([
+	"1000110001111111000110001", // H
+	"1111100100001000010011111", // I (serif)
+	"0111000100001000010001110", // I (narrow)
+	"0010000100001000010000100", // I / 1
+	"0111010001100011000101110", // O / 0
+	"1111110001100011000111111", // O / 0 (square)
+	"0111010001011101000101110", // 8
+	"1111110001111111000111111", // 8 (square)
+	"1000101010001000101010001", // X
+	"1000111011001001101110001", // X (bold)
+]);
+
 function generateProceduralGrid(seed: string): string[] {
-	let state = hashSeed(seed || "tc") || 0x9e3779b9;
-	const nextBit = () => {
-		state ^= state << 13;
-		state ^= state >>> 17;
-		state ^= state << 5;
-		return (state >>> 0) & 1;
-	};
+	// Strictly 4-way bilateral symmetry (D2) with explicit alphanumeric blocklist:
+	// - Excludes chiral 90° rotational symmetry (C4) -> swastikas impossible
+	// - Excludes single-axis mirrors -> A/C/E/M/T/U/V/W/Y/3 etc. impossible
+	// - Rejects 4-way symmetric letter/digit silhouettes (H, I, O/0, X, 8)
+	for (let attempt = 0; attempt < 32; attempt++) {
+		let state =
+			hashSeed(attempt === 0 ? seed || "tc" : `${seed}#${attempt}`) ||
+			0x9e3779b9;
+		const nextBit = () => {
+			state ^= state << 13;
+			state ^= state >>> 17;
+			state ^= state << 5;
+			return (state >>> 0) & 1;
+		};
 
-	const grid: number[][] = Array.from({ length: 5 }, () => [0, 0, 0, 0, 0]);
-	// Use strictly reflectional symmetries (D2 bilateral, vertical mirror, or
-	// horizontal mirror). Pure chiral 90° rotational symmetry (C4) is excluded so
-	// swastika / pinwheel shapes (and their negative-space inversions) are
-	// mathematically impossible to generate.
-	const symmetry = hashSeed(`${seed}:sym`) % 3;
-
-	if (symmetry === 0) {
-		// 4-way bilateral symmetry (9 independent cells in top-left 3×3)
+		const grid: number[][] = Array.from({ length: 5 }, () => [0, 0, 0, 0, 0]);
 		for (let y = 0; y < 3; y++) {
 			for (let x = 0; x < 3; x++) {
 				const v = nextBit();
@@ -80,44 +93,30 @@ function generateProceduralGrid(seed: string): string[] {
 				grid[4 - y][4 - x] = v;
 			}
 		}
-	} else if (symmetry === 1) {
-		// Vertical-axis mirror symmetry (15 independent cells)
-		for (let y = 0; y < 5; y++) {
-			for (let x = 0; x < 3; x++) {
-				const v = nextBit();
-				grid[y][x] = v;
-				grid[y][4 - x] = v;
-			}
-		}
-	} else {
-		// Horizontal-axis mirror symmetry (15 independent cells)
-		for (let y = 0; y < 3; y++) {
-			for (let x = 0; x < 5; x++) {
-				const v = nextBit();
-				grid[y][x] = v;
-				grid[4 - y][x] = v;
-			}
-		}
+
+		const count = grid.flat().reduce((a, b) => a + b, 0);
+		if (count < 7 || count > 16) continue;
+
+		const flat = grid.flat().join("");
+		if (BLOCKED_ALPHANUMERIC.has(flat)) continue;
+
+		// Reject pure H/I/X-like strokes (empty middle row or pure 1-column/1-row bar)
+		const usedRows = grid.filter((r) => r.some((v) => v === 1)).length;
+		const usedCols = [0, 1, 2, 3, 4].filter((c) =>
+			grid.some((r) => r[c] === 1),
+		).length;
+		if (usedRows < 4 || usedCols < 4) continue;
+
+		// Reject hollow-O / 8-like vertical outer walls with empty inner columns
+		const outerColsFull = grid.every((r) => r[0] === 1 && r[4] === 1);
+		const innerColsEmpty = grid.every((r) => r[1] === 0 && r[3] === 0);
+		if (outerColsFull && innerColsEmpty) continue;
+
+		return grid.map((row) => row.join(""));
 	}
 
-	// Ensure readable CNC perforation density (avoid empty or over-filled blocks)
-	let count = grid.flat().reduce((a, b) => a + b, 0);
-	if (count < 6) {
-		grid[0][2] = 1;
-		grid[4][2] = 1;
-		grid[2][0] = 1;
-		grid[2][4] = 1;
-		grid[2][2] = 1;
-	} else if (count > 17) {
-		grid[1][1] = 0;
-		grid[1][3] = 0;
-		grid[3][1] = 0;
-		grid[3][3] = 0;
-		count = grid.flat().reduce((a, b) => a + b, 0);
-		if (count > 17) grid[2][2] = 0;
-	}
-
-	return grid.map((row) => row.join(""));
+	// Deterministic safe fallback (balanced radial cross-matrix)
+	return ["00100", "01010", "10101", "01010", "00100"];
 }
 
 /**
