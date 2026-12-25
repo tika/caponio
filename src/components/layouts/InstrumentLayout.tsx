@@ -39,11 +39,13 @@ export function InstrumentLayout({
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [rdHovered, setRdHovered] = useState(false);
 	const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
+	const [mobileActiveSlug, setMobileActiveSlug] = useState<string | null>(null);
 	const [tab, setTab] = useState<FilterTab>("all");
 	const [query, setQuery] = useState("");
 	const wheelLockRef = useRef(0);
 	const filterInputRef = useRef<HTMLInputElement | null>(null);
 	const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+	const cardRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
 	const focusFilterOnExpandRef = useRef(false);
 	const expanded = defaultExpanded;
 
@@ -181,6 +183,68 @@ export function InstrumentLayout({
 		tabRefs.current[nextIndex]?.focus();
 	};
 
+	// On mobile (< lg), gently rotate strictly the single dominant hardware card in view
+	useEffect(() => {
+		const mqMobile = window.matchMedia("(max-width: 1023px)");
+		const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+		let raf = 0;
+
+		const updateDominantCard = () => {
+			raf = 0;
+			if (!mqMobile.matches || mqReduced.matches) {
+				setMobileActiveSlug(null);
+				return;
+			}
+			const vh = window.innerHeight;
+			const targetY = vh * 0.48;
+			let bestSlug: string | null = null;
+			let bestDist = Number.POSITIVE_INFINITY;
+
+			for (const project of filtered) {
+				if (project.category !== "hardware") continue;
+				const el = cardRefs.current.get(project.slug);
+				if (!el) continue;
+				const rect = el.getBoundingClientRect();
+				if (rect.height <= 0) continue;
+				const visiblePx = Math.max(
+					0,
+					Math.min(rect.bottom, vh) - Math.max(rect.top, 0),
+				);
+				const screenShare = visiblePx / vh;
+				const cardVisibleRatio = visiblePx / rect.height;
+				// Dominant card: takes up >= 40% of screen OR is largely in view (>= 75% of card & >= 24% of screen)
+				if (
+					screenShare >= 0.4 ||
+					(cardVisibleRatio >= 0.75 && screenShare >= 0.24)
+				) {
+					const dist = Math.abs(rect.top + rect.height / 2 - targetY);
+					if (dist < bestDist) {
+						bestDist = dist;
+						bestSlug = project.slug;
+					}
+				}
+			}
+			setMobileActiveSlug((prev) => (prev === bestSlug ? prev : bestSlug));
+		};
+
+		const schedule = () => {
+			if (!raf) raf = window.requestAnimationFrame(updateDominantCard);
+		};
+
+		updateDominantCard();
+		window.addEventListener("scroll", schedule, { passive: true });
+		window.addEventListener("resize", schedule, { passive: true });
+		mqMobile.addEventListener("change", schedule);
+		mqReduced.addEventListener("change", schedule);
+		return () => {
+			if (raf) window.cancelAnimationFrame(raf);
+			window.removeEventListener("scroll", schedule);
+			window.removeEventListener("resize", schedule);
+			mqMobile.removeEventListener("change", schedule);
+			mqReduced.removeEventListener("change", schedule);
+		};
+	}, [filtered]);
+
 	const renderSpecimenGrid = () => (
 		<section
 			aria-label="All projects"
@@ -286,6 +350,13 @@ export function InstrumentLayout({
 							return (
 								<Link
 									key={project.slug}
+									ref={(el) => {
+										if (el) {
+											cardRefs.current.set(project.slug, el);
+										} else {
+											cardRefs.current.delete(project.slug);
+										}
+									}}
 									to="/projects/$slug"
 									params={{ slug: project.slug }}
 									onMouseEnter={() => {
@@ -314,7 +385,7 @@ export function InstrumentLayout({
 											<ProgressiveCadPlate
 												slug={project.slug}
 												alt={project.title}
-												active={isHovered}
+												active={isHovered || mobileActiveSlug === project.slug}
 											/>
 										) : (
 											<PlateSprite

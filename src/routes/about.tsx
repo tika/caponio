@@ -19,14 +19,14 @@ function AboutPage() {
 			<div className="pb-12">
 				<Link
 					to="/"
-					className="inline-flex items-center gap-2 text-xs text-white/50 hover:text-white transition-colors duration-150"
+					className="inline-flex items-center gap-2 min-h-10 sm:min-h-7 text-xs text-white/80 hover:text-white transition-colors duration-150"
 				>
-					<ArrowLeft className="w-3.5 h-3.5" />
+					<ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
 					<span>Projects</span>
 				</Link>
 
 				<div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-[minmax(220px,300px)_minmax(0,1fr)] gap-8 lg:gap-14 items-start">
-					<figure className="w-full max-w-[340px] mx-auto lg:mx-0 lg:max-w-[300px]">
+					<figure className="order-last lg:order-none w-full max-w-[340px] mx-auto lg:mx-0 lg:max-w-[300px]">
 						<img
 							src="/portrait.jpg"
 							alt="Tika Capon at a robotics build session"
@@ -38,7 +38,7 @@ function AboutPage() {
 					</figure>
 
 					<div className="flex flex-col gap-6 sm:gap-7 max-w-xl min-w-0">
-						<h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] leading-[1.04]">
+						<h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] leading-[1.04] max-w-[72%] sm:max-w-none [text-wrap:balance]">
 							Robotics &amp; Design
 						</h1>
 
