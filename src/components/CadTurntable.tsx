@@ -36,7 +36,7 @@ interface SharedRenderer {
 	meshes: Map<string, UploadedMesh>;
 }
 
-// Pass 1A: Continuous high-contrast studio luminance into FBO (R = luminance, A = object mask)
+// Pass 1A: Balanced studio-lit luminance + elevation AO into FBO (R = luminance, A = object mask)
 const SOLID_VS = `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aPos;
@@ -45,9 +45,11 @@ uniform mat4 uMvp;
 uniform mat3 uNormalMat;
 out vec3 vNorm;
 out vec3 vViewPos;
+out vec3 vObjPos;
 void main() {
   vNorm = normalize(uNormalMat * aNorm);
   vViewPos = uNormalMat * aPos;
+  vObjPos = aPos;
   gl_Position = uMvp * vec4(aPos, 1.0);
 }`;
 
@@ -55,31 +57,33 @@ const SOLID_FS = `#version 300 es
 precision highp float;
 in vec3 vNorm;
 in vec3 vViewPos;
+in vec3 vObjPos;
 uniform float uBoost;
 out vec4 fragColor;
 void main() {
   vec3 N = normalize(vNorm);
   vec3 V = normalize(vec3(0.0, 0.0, 3.65) - vViewPos);
 
-  // Predictable 3/4 studio key (front-top-left) + gentle wrap fill so every face
-  // sits cleanly inside the textured halftone range (never flat white or dead void)
-  vec3 keyDir = normalize(vec3(-0.52, 0.54, 0.66));
-  vec3 rimDir = normalize(vec3(0.68, 0.32, -0.42));
-  vec3 H = normalize(keyDir + V);
+  // Balanced symmetrical studio softbox rig: clean overhead key + left/right side fill
+  vec3 topKey = normalize(vec3(-0.18, 0.86, 0.48));
+  vec3 sideL = normalize(vec3(-0.78, 0.24, 0.58));
+  vec3 sideR = normalize(vec3(0.78, 0.24, 0.58));
+  vec3 H = normalize(topKey + V);
 
-  // Half-Lambert wrap gives smooth, readable tonal roll-off across curved walls
-  float wrap = dot(N, keyDir) * 0.5 + 0.5;
-  float diff = pow(wrap, 1.35);
-  float rim = max(0.0, dot(N, rimDir)) * 0.22;
-  float spec = pow(max(0.0, dot(N, H)), 24.0) * 0.28;
-  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.6) * 0.32;
+  float topDiff = max(0.0, dot(N, topKey));
+  float sideFill = (max(0.0, dot(N, sideL)) + max(0.0, dot(N, sideR))) * 0.34;
+  float spec = pow(max(0.0, dot(N, H)), 28.0) * 0.22;
+  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.4) * 0.26;
 
-  // Keep flat faces textured (0.16..0.78); only tight specular/rim pushes higher
-  float lum = clamp(0.16 + diff * 0.52 + rim + spec + fresnel + uBoost, 0.0, 0.94);
+  // Gentle elevation AO: recessed inner floors stay darker, raised top features read bright & clean
+  float elev = smoothstep(-0.68, 0.62, vObjPos.y);
+  float ao = mix(0.68, 1.08, elev);
+
+  float lum = clamp((0.12 + topDiff * 0.48 + sideFill + spec + fresnel) * ao + uBoost, 0.06, 0.94);
   fragColor = vec4(lum, lum, lum, 1.0);
 }`;
 
-// Pass 1B: Bright crease bevel highlights into FBO (softened by the xerox post-pass)
+// Pass 1B: Razor-sharp pure-white bevel/crease edges into FBO
 const EDGE_VS = `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aPos;
@@ -92,7 +96,7 @@ const EDGE_FS = `#version 300 es
 precision highp float;
 out vec4 fragColor;
 void main() {
-  fragColor = vec4(0.92, 0.92, 0.92, 1.0);
+  fragColor = vec4(1.0, 1.0, 1.0, 1.0);
 }`;
 
 // Pass 2: Fullscreen Y2K Xerox 1-bit stipple + organic silhouette toner splatter
@@ -127,13 +131,12 @@ void main() {
   vec4 center = texture(uTex, vUv);
 
   if (center.a > 0.5) {
-    // Inside object: fine 1px blue-noise-like stipple + clean tonal separation
-    // so geometry reads crisp instead of noisy static
+    // Inside object: clean, uniform 1px ordered halftone screen (zero clumpy TV static)
     vec2 px = floor(gl_FragCoord.xy);
-    float fineGrain = mix(ign(px), hash12(px), 0.12);
-    float lum = smoothstep(0.22, 0.82, center.r);
-    float ink = step(fineGrain, lum);
-    if (center.r > 0.88) ink = 1.0;
+    float screen = ign(px);
+    float lum = smoothstep(0.12, 0.88, center.r);
+    float ink = step(screen, lum);
+    if (center.r > 0.95) ink = 1.0;
 
     float alpha = ink * mix(0.9, 1.0, uActive);
     fragColor = vec4(alpha, alpha, alpha, alpha);
@@ -145,9 +148,9 @@ void main() {
   float near1 = 0.0;
   float near2 = 0.0;
   float near3 = 0.0;
-  const float r1 = 2.5;
-  const float r2 = 6.0;
-  const float r3 = 11.5;
+  const float r1 = 2.0;
+  const float r2 = 5.5;
+  const float r3 = 10.5;
 
   for (int i = 0; i < 8; i++) {
     float ang = float(i) * 0.78539816;
@@ -157,19 +160,19 @@ void main() {
     near3 = max(near3, texture(uTex, vUv + dir * r3).a);
   }
 
-  float halo = near1 * 0.52 + near2 * 0.25 + near3 * 0.11;
+  float halo = near1 * 0.5 + near2 * 0.24 + near3 * 0.1;
   if (halo <= 0.01) {
     fragColor = vec4(0.0);
     return;
   }
 
-  // Stochastic toner dust specks drifting delicately off the edges
+  // Delicate stochastic toner dust drifting off the outer silhouette
   float spray = hash12(dotCell + vec2(17.3, 41.7));
   float stray = hash12(dotCell * 0.5 + vec2(93.1, 11.4));
-  float speck = step(1.0 - halo * 0.24, spray);
-  if (near2 > 0.5 && stray > 0.99) speck = 1.0;
+  float speck = step(1.0 - halo * 0.22, spray);
+  if (near2 > 0.5 && stray > 0.992) speck = 1.0;
 
-  float alpha = speck * mix(0.72, 0.9, uActive);
+  float alpha = speck * mix(0.68, 0.86, uActive);
   fragColor = vec4(alpha, alpha, alpha, alpha);
 }`;
 
