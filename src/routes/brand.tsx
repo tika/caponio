@@ -148,7 +148,7 @@ function BrandPage() {
 		agentTab === "skill"
 			? {
 					key: "doc-skill",
-					filename: ".devin/skills/tika-brand/SKILL.md",
+					filename: "SKILL.md",
 					content: BRAND_SKILL_MD,
 				}
 			: agentTab === "agents"
@@ -177,21 +177,13 @@ function BrandPage() {
 					</Link>
 
 					<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-						<div className="space-y-3">
+						<div className="space-y-2">
 							<p className="text-xs text-white/75 tracking-wider uppercase">
-								Agent-First Brand System / REV 02
+								Brand System / REV 02
 							</p>
 							<h1 className="font-display text-[36px] sm:text-[48px] lg:text-[56px] leading-[1.02] text-white max-w-[72%] sm:max-w-none [text-wrap:balance]">
 								Brand Palette
 							</h1>
-							<p className="text-sm text-white/85 leading-relaxed max-w-[60ch]">
-								Code is the source of truth (
-								<code className="text-white">src/brand/spec.ts</code>).
-								Unopinionated raw tokens, opinionated semantic variables, Xerox
-								CAD hardware treatment, and a portable{" "}
-								<code className="text-white">SKILL.md</code> so any agent can
-								build on-brand UI, labels, or plates without drifting.
-							</p>
 						</div>
 
 						<div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -238,14 +230,9 @@ function BrandPage() {
 
 				{/* 01 / Colors & Semantic Variables */}
 				<section aria-labelledby="section-colors" className="space-y-6">
-					<div className="flex flex-wrap items-baseline justify-between gap-2">
-						<h2 id="section-colors" className="text-sm text-white">
-							01 / Raw Tokens &amp; Semantic Variables
-						</h2>
-						<span className="text-xs text-white/75">
-							Unopinionated tokens → opinionated semantic variables
-						</span>
-					</div>
+					<h2 id="section-colors" className="text-sm text-white">
+						01 / Colors &amp; Semantic Variables
+					</h2>
 
 					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 						{RAW_COLOR_TOKENS.map((swatch) => (
@@ -366,16 +353,9 @@ function BrandPage() {
 				{/* 02 / Patterns & Motifs */}
 				<section aria-labelledby="section-patterns" className="space-y-6">
 					<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-						<div>
-							<h2 id="section-patterns" className="text-sm text-white">
-								02 / Patterns, Motifs &amp; Xerox CAD Treatment
-							</h2>
-							<p className="text-xs text-white/75 mt-1">
-								The structural vocabulary that makes any digital or physical
-								artifact unmistakably yours across screens, silkscreen, and
-								thermal print.
-							</p>
-						</div>
+						<h2 id="section-patterns" className="text-sm text-white">
+							02 / Patterns &amp; Xerox CAD
+						</h2>
 
 						<fieldset
 							aria-label="Preview surface"
@@ -437,25 +417,12 @@ function BrandPage() {
 									/>
 								</Suspense>
 							</div>
-
-							<div
-								className="flex items-center justify-between text-[11px]"
-								style={{ color: theme.muted }}
-							>
-								<span>Hidden-line + 1-bit halftone + 3-density toner halo</span>
-								<span>Zero glossy plastic</span>
-							</div>
 						</div>
 
 						<div className="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-5">
-							<div className="space-y-2">
-								<p className="text-xs text-white/75 uppercase tracking-wider">
-									3-Layer Shader &amp; Print Recipe
-								</p>
-								<p className="text-xs text-white/85 leading-relaxed">
-									{XEROX_CAD_SPEC.summary}
-								</p>
-							</div>
+							<p className="text-xs text-white/75 uppercase tracking-wider">
+								3-Layer Shader &amp; Print Recipe
+							</p>
 
 							<ol className="space-y-4">
 								{XEROX_CAD_SPEC.layers.map((layer) => (
@@ -477,14 +444,6 @@ function BrandPage() {
 									</li>
 								))}
 							</ol>
-
-							<p className="text-[11px] text-white/70 border-t border-white/20 pt-3">
-								Source:{" "}
-								<code className="text-white">
-									src/components/CadTurntable.tsx
-								</code>
-								. Software artifacts use flat 2D technical schematics instead.
-							</p>
 						</div>
 					</div>
 
@@ -511,15 +470,9 @@ function BrandPage() {
 										className="px-2 py-0.5 tabular-nums"
 										style={{ backgroundColor: theme.bg }}
 									>
-										pitch {hatchPitch}px
+										{hatchPitch}px
 									</span>
 								</div>
-								<span
-									className="text-[11px] self-start px-2 py-0.5"
-									style={{ backgroundColor: theme.bg, color: theme.muted }}
-								>
-									Section dividers, tape bands, structural borders
-								</span>
 							</div>
 
 							<div className="p-4 flex items-center justify-between gap-4 border-t border-white/20 text-xs">
@@ -596,18 +549,9 @@ function BrandPage() {
 									<span>Datum Grid + 45° Callout</span>
 									<span style={{ color: theme.muted }}>0px miter</span>
 								</div>
-								<span
-									className="relative text-[11px]"
-									style={{ color: theme.muted }}
-								>
-									Square datum ticks (4px–6px), crisp 45° elbows
-								</span>
 							</div>
 
-							<div className="p-4 flex items-center justify-between gap-4 border-t border-white/20 text-xs">
-								<span className="text-white/75">
-									Never concentric circles or soft glows
-								</span>
+							<div className="p-4 flex items-center justify-end gap-4 border-t border-white/20 text-xs">
 								<button
 									type="button"
 									onClick={exportDatumGridSvg}
@@ -626,14 +570,9 @@ function BrandPage() {
 
 				{/* 03 / Typography */}
 				<section aria-labelledby="section-type" className="space-y-6">
-					<div className="flex flex-wrap items-baseline justify-between gap-2">
-						<h2 id="section-type" className="text-sm text-white">
-							03 / Typography
-						</h2>
-						<span className="text-xs text-white/75">
-							Two fonts only — expressive serif tension vs. deadpan mono
-						</span>
-					</div>
+					<h2 id="section-type" className="text-sm text-white">
+						03 / Typography
+					</h2>
 
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 						<div className="border border-white/25 p-6 space-y-4">
@@ -643,15 +582,6 @@ function BrandPage() {
 							</div>
 							<p className="font-display text-[36px] sm:text-[44px] leading-[1.02] text-white max-w-[72%]">
 								Robotics &amp; Design
-							</p>
-							<p className="text-xs text-white/80 leading-relaxed">
-								Headlines, project titles, and poster/packaging lockups only.
-								Never body copy. Note: unlayered{" "}
-								<code className="text-white">.font-display</code> sets{" "}
-								<code className="text-white">
-									transform-origin: left center
-								</code>
-								.
 							</p>
 						</div>
 
@@ -666,11 +596,6 @@ function BrandPage() {
 									TC-001 · REV 02 · 2026.03 · 1200×750
 								</p>
 							</div>
-							<p className="text-xs text-white/80 leading-relaxed">
-								All prose, specs, navigation, dates, and part labels. Slash
-								separators (<code className="text-white">/</code>), zero em
-								dashes, zero rounded sans-serifs.
-							</p>
 						</div>
 					</div>
 				</section>
@@ -679,21 +604,16 @@ function BrandPage() {
 
 				{/* 04 / Marks */}
 				<section aria-labelledby="section-marks" className="space-y-6">
-					<div className="flex flex-wrap items-baseline justify-between gap-2">
-						<h2 id="section-marks" className="text-sm text-white">
-							04 / Marks &amp; Part Glyphs
-						</h2>
-						<span className="text-xs text-white/75">
-							Live 3D emblem + 4-way bilateral 5×5 part stamps
-						</span>
-					</div>
+					<h2 id="section-marks" className="text-sm text-white">
+						04 / Marks &amp; Part Glyphs
+					</h2>
 
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 						{/* Live 3D ChromeAutonomy Emblem (silent on /brand) */}
 						<div className="border border-white/25 p-6 flex flex-col justify-between gap-6">
 							<div className="flex items-center justify-between text-xs text-white/75">
-								<span>Primary Emblem / ChromeAutonomy</span>
-								<span>Live 3D WebGL (silent)</span>
+								<span>ChromeAutonomy</span>
+								<span>WebGL2</span>
 							</div>
 							<div
 								ref={emblemPreviewRef}
@@ -702,10 +622,7 @@ function BrandPage() {
 							>
 								<ChromeAutonomy width={140} height={96} muted />
 							</div>
-							<div className="flex items-center justify-between text-xs">
-								<span className="text-white/80">
-									Orbital chrome R&amp;D emblem used across capon.io
-								</span>
+							<div className="flex items-center justify-end text-xs">
 								<button
 									type="button"
 									onClick={exportEmblemPng}
@@ -793,10 +710,7 @@ function BrandPage() {
 								</div>
 							</div>
 
-							<div className="flex items-center justify-between text-xs">
-								<span className="text-white/80">
-									Pure geometry — zero chiral pinwheels, letters, or digits
-								</span>
+							<div className="flex items-center justify-end text-xs">
 								<button
 									type="button"
 									onClick={exportY2kMarkSvg}
@@ -813,20 +727,12 @@ function BrandPage() {
 
 				<div className="cad-hatch h-3 w-full" aria-hidden="true" />
 
-				{/* 05 / Agent-First Spec */}
+				{/* 05 / Specification */}
 				<section aria-labelledby="section-agent" className="space-y-6">
 					<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-						<div>
-							<h2 id="section-agent" className="text-sm text-white">
-								05 / Agent-First Documentation
-							</h2>
-							<p className="text-xs text-white/75 mt-1">
-								Generated from{" "}
-								<code className="text-white">src/brand/spec.ts</code> — copy the
-								skill, repo index, or token file directly into any agent
-								workflow.
-							</p>
-						</div>
+						<h2 id="section-agent" className="text-sm text-white">
+							05 / Specification
+						</h2>
 
 						<fieldset
 							aria-label="Agent specification file"

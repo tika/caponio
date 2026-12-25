@@ -1,6 +1,6 @@
 # AGENTS.md — capon.io
 
-Before building or modifying any UI, route, plate, or brand artifact, read `.devin/skills/tika-brand/SKILL.md`.
+Before building or modifying any UI, route, plate, or brand artifact, read the `tika-brand` skill (`SKILL.md`).
 
 ## Source of Truth
 - `src/brand/spec.ts` — raw color tokens, semantic variables, Xerox CAD treatment spec, and agent skill/token exports.

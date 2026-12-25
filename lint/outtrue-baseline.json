@@ -23,7 +23,7 @@
     "src/components/ProjectSnake.tsx": 4,
     "src/routes/__root.tsx": 2,
     "src/routes/about.tsx": 2,
-    "src/routes/brand.tsx": 19,
+    "src/routes/brand.tsx": 15,
     "src/routes/robotics-and-design.tsx": 1
   },
   "outtrue/no-template-classname": {
@@ -53,7 +53,7 @@
   },
   "outtrue/text-wrap": {
     "src/routes/__root.tsx": 1,
-    "src/routes/brand.tsx": 14
+    "src/routes/brand.tsx": 7
   },
   "outtrue/transition-covers-change": {
     "src/components/layouts/InstrumentLayout.tsx": 1
