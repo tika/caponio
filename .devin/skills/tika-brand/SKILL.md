@@ -29,7 +29,7 @@ Keep tokens unopinionated and variables opinionated. Components consume semantic
 ## 2. Typography
 - **Display**: `Redaction 35 Bold`, `transform: scaleX(1.38)`, tight leading (`1.0–1.05`). Because `.font-display` sets `transform-origin: left center` unlayered, pass `style={{ transformOrigin: "center" }}` whenever centering display text.
 - **Technical / UI / Body**: `Ioskeley Mono`, `tabular-nums`, prose locked to `max-w-[60ch]`.
-- **Copy grammar**: slash separators (`OpenDose / Tika Capon`), tabular dates (`2026.03`, `REV 01`), zero em dashes, zero fluff.
+- **Copy grammar**: slash separators (`OpenDose / Tika Capon`), tabular dates (`2026.03`, `REV 01`), zero em dashes, zero fluff, never use CSS `uppercase` transforms (`text-transform: uppercase`).
 
 ## 3. Structural Motifs & Patterns
 - **0px sharp geometry**: zero border-radius, zero drop shadows, zero gradients, zero blur glassmorphism.

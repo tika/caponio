@@ -178,9 +178,7 @@ function BrandPage() {
 
 					<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
 						<div className="space-y-2">
-							<p className="text-xs text-white/75 tracking-wider uppercase">
-								Brand System / REV 02
-							</p>
+							<p className="text-xs text-white/75">Brand System / REV 02</p>
 							<h1 className="font-display text-[36px] sm:text-[48px] lg:text-[56px] leading-[1.02] text-white max-w-[72%] sm:max-w-none [text-wrap:balance]">
 								Brand Palette
 							</h1>
@@ -420,7 +418,7 @@ function BrandPage() {
 						</div>
 
 						<div className="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-5">
-							<p className="text-xs text-white/75 uppercase tracking-wider">
+							<p className="text-xs text-white/75">
 								3-Layer Shader &amp; Print Recipe
 							</p>
 
