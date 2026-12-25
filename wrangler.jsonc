@@ -9,5 +9,14 @@
   "routes": [
     { "pattern": "capon.io", "custom_domain": true },
     { "pattern": "www.capon.io", "custom_domain": true }
-  ]
+  ],
+  "env": {
+    "preview": {
+      "name": "caponio-preview",
+      "workers_dev": true,
+      "routes": [
+        { "pattern": "preview.capon.io", "custom_domain": true }
+      ]
+    }
+  }
 }
