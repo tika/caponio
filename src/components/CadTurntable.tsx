@@ -77,9 +77,11 @@ void main() {
 
   // Gentle elevation AO: recessed inner floors stay darker, raised top features read bright & clean
   float elev = smoothstep(-0.68, 0.62, vObjPos.y);
-  float ao = mix(0.68, 1.08, elev);
+  float ao = mix(0.66, 1.02, elev);
 
-  float lum = clamp((0.12 + topDiff * 0.48 + sideFill + spec + fresnel) * ao + uBoost, 0.06, 0.94);
+  // Keep every face inside the rich visible halftone range (0.14..0.76) so top planes
+  // show tactile xerox grain instead of blowing out to solid white
+  float lum = clamp((0.10 + topDiff * 0.40 + sideFill * 0.85 + spec * 0.75 + fresnel * 0.85) * ao + uBoost * 0.6, 0.08, 0.78);
   fragColor = vec4(lum, lum, lum, 1.0);
 }`;
 
@@ -131,12 +133,13 @@ void main() {
   vec4 center = texture(uTex, vUv);
 
   if (center.a > 0.5) {
-    // Inside object: clean, uniform 1px ordered halftone screen (zero clumpy TV static)
-    vec2 px = floor(gl_FragCoord.xy);
-    float screen = ign(px);
-    float lum = smoothstep(0.12, 0.88, center.r);
+    // Inside object: tactile xerox halftone screen (~1.6px dot pitch + organic print grain)
+    // Pure white (1.0) is reserved for crisp Pass 1B bevel/crease edges
+    vec2 printDot = floor(gl_FragCoord.xy * 0.62);
+    float screen = mix(ign(printDot), hash12(printDot), 0.24);
+    float lum = smoothstep(0.08, 0.86, center.r);
     float ink = step(screen, lum);
-    if (center.r > 0.95) ink = 1.0;
+    if (center.r > 0.96) ink = 1.0;
 
     float alpha = ink * mix(0.9, 1.0, uActive);
     fragColor = vec4(alpha, alpha, alpha, alpha);
