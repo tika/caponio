@@ -11,24 +11,32 @@ interface UploadedMesh {
 interface SharedRenderer {
 	canvas: HTMLCanvasElement;
 	gl: WebGL2RenderingContext;
+	fbo: WebGLFramebuffer;
+	fboTex: WebGLTexture;
+	fboDepth: WebGLRenderbuffer;
+	fboW: number;
+	fboH: number;
+	quadBuf: WebGLBuffer;
 	solidProg: WebGLProgram;
 	edgeProg: WebGLProgram;
+	postProg: WebGLProgram;
 	solidLocs: {
-		aPos: number;
-		aNorm: number;
 		uMvp: WebGLUniformLocation | null;
 		uNormalMat: WebGLUniformLocation | null;
-		uGround: WebGLUniformLocation | null;
-		uShadeBoost: WebGLUniformLocation | null;
+		uBoost: WebGLUniformLocation | null;
 	};
 	edgeLocs: {
-		aPos: number;
 		uMvp: WebGLUniformLocation | null;
-		uAlpha: WebGLUniformLocation | null;
+	};
+	postLocs: {
+		uTex: WebGLUniformLocation | null;
+		uTexel: WebGLUniformLocation | null;
+		uActive: WebGLUniformLocation | null;
 	};
 	meshes: Map<string, UploadedMesh>;
 }
 
+// Pass 1A: Continuous high-contrast studio luminance into FBO (R = luminance, A = object mask)
 const SOLID_VS = `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aPos;
@@ -47,11 +55,58 @@ const SOLID_FS = `#version 300 es
 precision highp float;
 in vec3 vNorm;
 in vec3 vViewPos;
-uniform vec3 uGround;
-uniform float uShadeBoost;
+uniform float uBoost;
+out vec4 fragColor;
+void main() {
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(vec3(0.0, 0.0, 3.45) - vViewPos);
+  vec3 keyDir = normalize(vec3(0.36, 0.84, 0.44));
+  vec3 fillDir = normalize(vec3(-0.62, 0.18, 0.52));
+  vec3 H = normalize(keyDir + V);
+
+  float diff = max(0.0, dot(N, keyDir));
+  float fill = max(0.0, dot(N, fillDir)) * 0.28;
+  float spec = pow(max(0.0, dot(N, H)), 16.0) * 0.65;
+  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.2) * 0.62;
+
+  float lum = clamp(0.06 + diff * 0.68 + fill + spec + fresnel + uBoost, 0.0, 1.0);
+  fragColor = vec4(lum, lum, lum, 1.0);
+}`;
+
+// Pass 1B: Bright crease bevel highlights into FBO (softened by the xerox post-pass)
+const EDGE_VS = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+uniform mat4 uMvp;
+void main() {
+  gl_Position = uMvp * vec4(aPos, 1.0);
+}`;
+
+const EDGE_FS = `#version 300 es
+precision highp float;
+out vec4 fragColor;
+void main() {
+  fragColor = vec4(0.92, 0.92, 0.92, 1.0);
+}`;
+
+// Pass 2: Fullscreen Y2K Xerox 1-bit stipple + organic silhouette toner splatter
+const POST_VS = `#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aPos;
+out vec2 vUv;
+void main() {
+  vUv = aPos * 0.5 + 0.5;
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+const POST_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+uniform float uActive;
 out vec4 fragColor;
 
-// Organic hash grain (fine risograph / xerox toner stipple, zero regular grid)
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
   p3 += dot(p3, p3.yzx + 33.33);
@@ -63,49 +118,52 @@ float ign(vec2 p) {
 }
 
 void main() {
-  vec3 N = normalize(vNorm);
-  vec3 V = normalize(vec3(0.0, 0.0, 3.45) - vViewPos);
+  vec4 center = texture(uTex, vUv);
+  vec2 dotCell = floor(gl_FragCoord.xy * 0.5);
+  float grain = mix(ign(dotCell), hash12(dotCell), 0.52);
 
-  // High-contrast studio key + crisp specular + strong Fresnel rim (matches Y2K xerox plates)
-  vec3 keyDir = normalize(vec3(0.38, 0.82, 0.45));
-  vec3 rimDir = normalize(vec3(-0.65, 0.35, -0.45));
-  vec3 H = normalize(keyDir + V);
+  if (center.a > 0.5) {
+    // Inside object: gritty high-contrast 1-bit xerox ink
+    float lum = smoothstep(0.08, 0.9, center.r);
+    float ink = step(grain, lum);
+    if (lum > 0.85) ink = 1.0;
 
-  float diff = max(0.0, dot(N, keyDir));
-  float spec = pow(max(0.0, dot(N, H)), 18.0) * 0.72;
-  float rim = max(0.0, dot(N, rimDir)) * 0.25;
-  float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.4) * 0.65;
+    // Slight toner dropout on dark faces for authentic photocopier grit
+    float alpha = ink * mix(0.88, 1.0, uActive);
+    fragColor = vec4(alpha, alpha, alpha, alpha);
+    return;
+  }
 
-  // S-curve contrast: deep shadows stay pure ground, lit crests blow out to bright white ink
-  float raw = clamp(0.06 + diff * 0.74 + spec + rim + fresnel + uShadeBoost * 0.6, 0.0, 1.0);
-  float lum = smoothstep(0.08, 0.92, raw);
+  // Outside silhouette: sample 3 concentric rings for organic xerox toner splatter
+  float near1 = 0.0;
+  float near2 = 0.0;
+  float near3 = 0.0;
+  const float r1 = 3.0;
+  const float r2 = 7.5;
+  const float r3 = 14.5;
 
-  // True 1-bit binary xerox ink (pure white or pure ground, zero muddy grey)
-  vec2 cell = floor(gl_FragCoord.xy * 0.5);
-  float grain = mix(ign(cell), hash12(cell), 0.45);
-  float ink = step(grain, lum);
+  for (int i = 0; i < 8; i++) {
+    float ang = float(i) * 0.78539816;
+    vec2 dir = vec2(cos(ang), sin(ang)) * uTexel;
+    near1 = max(near1, texture(uTex, vUv + dir * r1).a);
+    near2 = max(near2, texture(uTex, vUv + dir * r2).a);
+    near3 = max(near3, texture(uTex, vUv + dir * r3).a);
+  }
 
-  // Pure white specular highlights & razor rim
-  if (lum > 0.86) ink = 1.0;
+  float halo = near1 * 0.55 + near2 * 0.28 + near3 * 0.14;
+  if (halo <= 0.01) {
+    fragColor = vec4(0.0);
+    return;
+  }
 
-  vec3 col = mix(uGround, vec3(1.0), ink);
-  fragColor = vec4(col, 1.0);
-}`;
+  // Stochastic toner dust specks drifting off the edges (denser near silhouette, sparse further out)
+  float spray = hash12(dotCell + vec2(17.3, 41.7));
+  float stray = hash12(dotCell * 0.5 + vec2(93.1, 11.4));
+  float speck = step(1.0 - halo * 0.34, spray);
+  if (near2 > 0.5 && stray > 0.986) speck = 1.0;
 
-const EDGE_VS = `#version 300 es
-precision highp float;
-layout(location = 0) in vec3 aPos;
-uniform mat4 uMvp;
-void main() {
-  gl_Position = uMvp * vec4(aPos, 1.0);
-}`;
-
-const EDGE_FS = `#version 300 es
-precision highp float;
-uniform float uAlpha;
-out vec4 fragColor;
-void main() {
-  fragColor = vec4(1.0, 1.0, 1.0, uAlpha);
+  float alpha = speck * mix(0.76, 0.94, uActive);
+  fragColor = vec4(alpha, alpha, alpha, alpha);
 }`;
 
 let sharedRenderer: SharedRenderer | null = null;
@@ -153,7 +211,7 @@ function getSharedRenderer(): SharedRenderer | null {
 	canvas.width = 640;
 	canvas.height = 400;
 	const gl = canvas.getContext("webgl2", {
-		antialias: true,
+		antialias: false,
 		alpha: true,
 		depth: true,
 		premultipliedAlpha: true,
@@ -166,32 +224,105 @@ function getSharedRenderer(): SharedRenderer | null {
 
 	const solidProg = compileProgram(gl, SOLID_VS, SOLID_FS);
 	const edgeProg = compileProgram(gl, EDGE_VS, EDGE_FS);
-	if (!solidProg || !edgeProg) {
+	const postProg = compileProgram(gl, POST_VS, POST_FS);
+	const fbo = gl.createFramebuffer();
+	const fboTex = gl.createTexture();
+	const fboDepth = gl.createRenderbuffer();
+	const quadBuf = gl.createBuffer();
+
+	if (
+		!solidProg ||
+		!edgeProg ||
+		!postProg ||
+		!fbo ||
+		!fboTex ||
+		!fboDepth ||
+		!quadBuf
+	) {
 		webglUnavailable = true;
 		return null;
 	}
 
+	gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+	gl.bufferData(
+		gl.ARRAY_BUFFER,
+		new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+		gl.STATIC_DRAW,
+	);
+
+	gl.bindTexture(gl.TEXTURE_2D, fboTex);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
 	sharedRenderer = {
 		canvas,
 		gl,
+		fbo,
+		fboTex,
+		fboDepth,
+		fboW: 0,
+		fboH: 0,
+		quadBuf,
 		solidProg,
 		edgeProg,
+		postProg,
 		solidLocs: {
-			aPos: 0,
-			aNorm: 1,
 			uMvp: gl.getUniformLocation(solidProg, "uMvp"),
 			uNormalMat: gl.getUniformLocation(solidProg, "uNormalMat"),
-			uGround: gl.getUniformLocation(solidProg, "uGround"),
-			uShadeBoost: gl.getUniformLocation(solidProg, "uShadeBoost"),
+			uBoost: gl.getUniformLocation(solidProg, "uBoost"),
 		},
 		edgeLocs: {
-			aPos: 0,
 			uMvp: gl.getUniformLocation(edgeProg, "uMvp"),
-			uAlpha: gl.getUniformLocation(edgeProg, "uAlpha"),
+		},
+		postLocs: {
+			uTex: gl.getUniformLocation(postProg, "uTex"),
+			uTexel: gl.getUniformLocation(postProg, "uTexel"),
+			uActive: gl.getUniformLocation(postProg, "uActive"),
 		},
 		meshes: new Map(),
 	};
 	return sharedRenderer;
+}
+
+function ensureFboSize(r: SharedRenderer, w: number, h: number) {
+	if (r.fboW === w && r.fboH === h) return;
+	const { gl } = r;
+	r.fboW = w;
+	r.fboH = h;
+
+	gl.bindTexture(gl.TEXTURE_2D, r.fboTex);
+	gl.texImage2D(
+		gl.TEXTURE_2D,
+		0,
+		gl.RGBA,
+		w,
+		h,
+		0,
+		gl.RGBA,
+		gl.UNSIGNED_BYTE,
+		null,
+	);
+
+	gl.bindRenderbuffer(gl.RENDERBUFFER, r.fboDepth);
+	gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+
+	gl.bindFramebuffer(gl.FRAMEBUFFER, r.fbo);
+	gl.framebufferTexture2D(
+		gl.FRAMEBUFFER,
+		gl.COLOR_ATTACHMENT0,
+		gl.TEXTURE_2D,
+		r.fboTex,
+		0,
+	);
+	gl.framebufferRenderbuffer(
+		gl.FRAMEBUFFER,
+		gl.DEPTH_ATTACHMENT,
+		gl.RENDERBUFFER,
+		r.fboDepth,
+	);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 }
 
 function getUploadedMesh(r: SharedRenderer, slug: string): UploadedMesh | null {
@@ -230,7 +361,6 @@ function buildMatrices(
 	const cx = Math.cos(pitch);
 	const sx = Math.sin(pitch);
 
-	// Model rotation R = Rx(pitch) * Ry(yaw) (column-major)
 	const r00 = cy;
 	const r01 = sx * sy;
 	const r02 = -cx * sy;
@@ -241,19 +371,17 @@ function buildMatrices(
 	const r21 = -sx * cy;
 	const r22 = cx * cy;
 
-	// Perspective projection (fov ~34° for crisp architectural CAD feel)
 	const f = 1 / Math.tan((34 * Math.PI) / 360);
 	const near = 0.5;
 	const far = 12;
 	const nf = 1 / (near - far);
-	const camZ = -3.45;
+	const camZ = -3.65;
 
 	const p00 = f / aspect;
 	const p11 = f;
 	const p22 = (far + near) * nf;
 	const p23 = 2 * far * near * nf;
 
-	// MVP = P * T(0, 0, camZ) * R
 	const mvp = new Float32Array([
 		p00 * r00,
 		p11 * r01,
@@ -308,31 +436,26 @@ function renderCadFrame(
 		r.canvas.width = w;
 		r.canvas.height = h;
 	}
+	ensureFboSize(r, w, h);
 
 	const { gl } = r;
+	const { mvp, normalMat } = buildMatrices(yaw, pitch, w / h);
+
+	// Pass 1: Render 3D CAD luminance + mask into offscreen FBO
+	gl.bindFramebuffer(gl.FRAMEBUFFER, r.fbo);
 	gl.viewport(0, 0, w, h);
 	gl.enable(gl.DEPTH_TEST);
 	gl.depthFunc(gl.LEQUAL);
 	gl.clearColor(0, 0, 0, 0);
 	gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-	const { mvp, normalMat } = buildMatrices(yaw, pitch, w / h);
-	const isBlack = document.documentElement.dataset.theme === "black";
-
-	// Pass 1: depth-occluded matte ground fill with subtle directional shading
 	// biome-ignore lint/correctness/useHookAtTopLevel: WebGL2 gl.useProgram is not a React hook
 	gl.useProgram(r.solidProg);
 	gl.enable(gl.POLYGON_OFFSET_FILL);
 	gl.polygonOffset(1.4, 1.4);
 	gl.uniformMatrix4fv(r.solidLocs.uMvp, false, mvp);
 	gl.uniformMatrix3fv(r.solidLocs.uNormalMat, false, normalMat);
-	if (isBlack) {
-		gl.uniform3f(r.solidLocs.uGround, 0.0, 0.0, 0.0);
-		gl.uniform1f(r.solidLocs.uShadeBoost, active ? 0.2 : 0.14);
-	} else {
-		gl.uniform3f(r.solidLocs.uGround, 0.0, 0.184, 1.0);
-		gl.uniform1f(r.solidLocs.uShadeBoost, active ? 0.17 : 0.12);
-	}
+	gl.uniform1f(r.solidLocs.uBoost, active ? 0.08 : 0.02);
 
 	gl.bindBuffer(gl.ARRAY_BUFFER, mesh.triBuf);
 	gl.enableVertexAttribArray(0);
@@ -342,17 +465,35 @@ function renderCadFrame(
 	gl.drawArrays(gl.TRIANGLES, 0, mesh.triCount);
 	gl.disableVertexAttribArray(1);
 
-	// Pass 2: crisp white CAD crease edges
+	// Subtle bright bevel highlights into FBO
 	gl.disable(gl.POLYGON_OFFSET_FILL);
 	// biome-ignore lint/correctness/useHookAtTopLevel: WebGL2 gl.useProgram is not a React hook
 	gl.useProgram(r.edgeProg);
 	gl.uniformMatrix4fv(r.edgeLocs.uMvp, false, mvp);
-	gl.uniform1f(r.edgeLocs.uAlpha, active ? 0.98 : 0.8);
-
 	gl.bindBuffer(gl.ARRAY_BUFFER, mesh.edgeBuf);
 	gl.enableVertexAttribArray(0);
 	gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
 	gl.drawArrays(gl.LINES, 0, mesh.edgeCount);
+
+	// Pass 2: Fullscreen 1-bit Y2K xerox + organic silhouette toner splatter
+	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+	gl.viewport(0, 0, w, h);
+	gl.disable(gl.DEPTH_TEST);
+	gl.clearColor(0, 0, 0, 0);
+	gl.clear(gl.COLOR_BUFFER_BIT);
+
+	// biome-ignore lint/correctness/useHookAtTopLevel: WebGL2 gl.useProgram is not a React hook
+	gl.useProgram(r.postProg);
+	gl.activeTexture(gl.TEXTURE0);
+	gl.bindTexture(gl.TEXTURE_2D, r.fboTex);
+	gl.uniform1i(r.postLocs.uTex, 0);
+	gl.uniform2f(r.postLocs.uTexel, 1 / w, 1 / h);
+	gl.uniform1f(r.postLocs.uActive, active ? 1 : 0);
+
+	gl.bindBuffer(gl.ARRAY_BUFFER, r.quadBuf);
+	gl.enableVertexAttribArray(0);
+	gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+	gl.drawArrays(gl.TRIANGLES, 0, 6);
 
 	const ctx2d = target.getContext("2d");
 	if (!ctx2d) return;
@@ -368,9 +509,8 @@ interface CadTurntableProps {
 }
 
 /**
- * Shared-WebGL2 hidden-line 3D CAD turntable.
- * Zero idle CPU/GPU at rest: renders one crisp isometric frame and only ticks
- * requestAnimationFrame while hovered or coasting down with rotational inertia.
+ * Shared-WebGL2 2-pass Y2K xerox + silhouette toner-splatter 3D CAD turntable.
+ * Zero idle GPU at rest; smoothly spins up with inertia while hovered.
  */
 export function CadTurntable({
 	slug,
@@ -415,15 +555,8 @@ export function CadTurntable({
 		const ro = new ResizeObserver(syncSizeAndDraw);
 		ro.observe(canvas);
 
-		const mo = new MutationObserver(syncSizeAndDraw);
-		mo.observe(document.documentElement, {
-			attributes: true,
-			attributeFilter: ["data-theme"],
-		});
-
 		return () => {
 			ro.disconnect();
-			mo.disconnect();
 		};
 	}, [slug]);
 
