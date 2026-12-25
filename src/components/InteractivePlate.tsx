@@ -205,7 +205,6 @@ export function InteractivePlate({
 					viewBox="0 0 1200 750"
 					preserveAspectRatio="xMidYMid meet"
 					className="absolute inset-0 w-full h-full overflow-visible"
-					role="img"
 					aria-label={`${alt} interactive CAD assembly`}
 					onMouseLeave={() => setActiveId(null)}
 				>

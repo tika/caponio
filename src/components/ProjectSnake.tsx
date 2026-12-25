@@ -77,6 +77,16 @@ export default function ProjectSnake({ onClose }: ProjectSnakeProps) {
 	const foodIndexRef = useRef(foodIndex);
 	const scoreRef = useRef(score);
 	const statusRef = useRef(status);
+	const dialogRef = useRef<HTMLDivElement | null>(null);
+	const prevFocusRef = useRef<HTMLElement | null>(null);
+
+	useEffect(() => {
+		prevFocusRef.current = document.activeElement as HTMLElement | null;
+		dialogRef.current?.focus();
+		return () => {
+			prevFocusRef.current?.focus();
+		};
+	}, []);
 
 	snakeRef.current = snake;
 	foodRef.current = food;
@@ -225,19 +235,21 @@ export default function ProjectSnake({ onClose }: ProjectSnakeProps) {
 
 	return (
 		<div
+			ref={dialogRef}
+			tabIndex={-1}
 			role="dialog"
 			aria-modal="true"
 			aria-label="Project Snake"
-			className="fixed inset-0 z-[100] blue-ground text-white flex flex-col items-center justify-center p-6 select-none"
+			className="fixed inset-0 z-[100] blue-ground text-white flex flex-col items-center justify-center p-6 select-none focus:outline-none"
 		>
 			<div className="w-[min(80vmin,520px)] flex flex-col gap-3">
-				<div className="flex items-baseline justify-between text-xs text-white/75">
+				<div className="flex items-baseline justify-between text-xs text-white/85">
 					<span className="truncate pr-4">
 						{status === "ready" ? "Collect projects" : nextProject.title}
 					</span>
 					<span className="tabular-nums shrink-0 text-white">
 						{score}
-						{best > 0 && <span className="text-white/45"> / {best}</span>}
+						{best > 0 && <span className="text-white/75"> / {best}</span>}
 					</span>
 				</div>
 
@@ -294,7 +306,7 @@ export default function ProjectSnake({ onClose }: ProjectSnakeProps) {
 					{status === "over" && (
 						<div className="absolute inset-0 bg-[var(--ground)]/88 backdrop-blur-[2px] flex flex-col items-center justify-center gap-5 text-center p-6">
 							<div className="flex flex-col items-center gap-1.5">
-								<span className="text-[11px] text-white/55">Game over</span>
+								<span className="text-[11px] text-white/80">Game over</span>
 								<p className="font-display text-4xl font-bold tracking-[-0.03em] text-white leading-none tabular-nums origin-center whitespace-nowrap">
 									{score} {score === 1 ? "project" : "projects"}
 								</p>
@@ -302,7 +314,7 @@ export default function ProjectSnake({ onClose }: ProjectSnakeProps) {
 							<button
 								type="button"
 								onClick={restart}
-								className="bg-white text-[var(--ground)] px-5 py-2 text-xs font-medium cursor-pointer hover:bg-white/90 transition-colors duration-150"
+								className="bg-white text-[var(--ground)] px-5 py-2.5 text-xs font-medium cursor-pointer hover:bg-white/90 transition-colors duration-150"
 							>
 								Play again
 							</button>
@@ -310,14 +322,14 @@ export default function ProjectSnake({ onClose }: ProjectSnakeProps) {
 					)}
 				</div>
 
-				<div className="flex items-center justify-between text-[11px] text-white/45">
+				<div className="flex items-center justify-between text-xs text-white/80">
 					<span>
 						{status === "ready" ? "Arrow keys to start" : "R to restart"}
 					</span>
 					<button
 						type="button"
 						onClick={onClose}
-						className="hover:text-white transition-colors duration-150 cursor-pointer"
+						className="min-h-8 px-1.5 hover:text-white transition-colors duration-150 cursor-pointer"
 					>
 						Esc
 					</button>

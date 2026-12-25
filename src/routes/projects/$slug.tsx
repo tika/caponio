@@ -54,7 +54,7 @@ function ProjectDetailPage() {
 				<div className="grid grid-cols-1 lg:grid-cols-[minmax(240px,24%)_minmax(0,1fr)] gap-10 lg:gap-16 items-start">
 					{/* Leading column: sticky identity, Redaction 35 title, hatch band, files & links */}
 					<header className="lg:sticky lg:top-12 flex flex-col gap-6 min-w-0">
-						<div className="flex items-center justify-between gap-4 text-xs text-white/75">
+						<div className="flex items-center justify-between gap-4 text-xs text-white/80">
 							<Link
 								to="/"
 								onClick={(e) => {
@@ -70,9 +70,12 @@ function ProjectDetailPage() {
 										router.history.back();
 									}
 								}}
-								className="inline-flex items-center gap-1.5 hover:text-white underline-offset-4 hover:underline transition-colors duration-150"
+								className="inline-flex items-center gap-1.5 min-h-10 lg:min-h-7 hover:text-white underline-offset-4 hover:underline transition-colors duration-150"
 							>
-								<ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+								<ArrowLeft
+									className="w-3.5 h-3.5 shrink-0"
+									aria-hidden="true"
+								/>
 								<span>Back</span>
 							</Link>
 							<span className="tabular-nums">{project.date}</span>
@@ -91,14 +94,14 @@ function ProjectDetailPage() {
 						<div className="cad-hatch" aria-hidden="true" />
 
 						{project.links.length > 0 && (
-							<ul className="flex flex-col gap-2.5 text-xs">
+							<ul className="flex flex-col gap-1 lg:gap-2 text-xs">
 								{project.links.map((link) => (
 									<li key={`${link.kind}-${link.label}`}>
 										<a
 											href={link.href}
 											target="_blank"
 											rel="noopener noreferrer"
-											className="text-white/80 hover:text-white underline decoration-white/30 hover:decoration-white underline-offset-4 transition-colors duration-150"
+											className="inline-flex items-center min-h-10 lg:min-h-6 text-white/85 hover:text-white underline decoration-white/40 hover:decoration-white underline-offset-4 transition-colors duration-150"
 										>
 											{link.label}
 										</a>

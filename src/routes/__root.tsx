@@ -279,10 +279,27 @@ function RouteErrorBoundary({ children }: { children: React.ReactNode }) {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	useMetallicLight();
+	const pathname = useRouterState({
+		select: (state) => state.location.pathname,
+	});
 	const [snakeOpen, setSnakeOpen] = useState(false);
 	const [konamiStep, setKonamiStep] = useState(0);
+	const [announcement, setAnnouncement] = useState("");
 	const snakeStepRef = useRef(0);
 	const konamiTimerRef = useRef<number | null>(null);
+	const lastPathRef = useRef(pathname);
+
+	useEffect(() => {
+		if (lastPathRef.current === pathname) return;
+		lastPathRef.current = pathname;
+		window.requestAnimationFrame(() => {
+			const main = document.getElementById("main-content");
+			main?.focus({ preventScroll: true });
+			if (document.title) {
+				setAnnouncement(document.title);
+			}
+		});
+	}, [pathname]);
 
 	useEffect(() => {
 		try {
@@ -375,6 +392,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				} catch {
 					// Ignore storage errors
 				}
+				setAnnouncement(
+					isBlack ? "Klein blue theme enabled" : "Black mode enabled",
+				);
 				playTick();
 			} else if (e.key === "m" || e.key === "M") {
 				const nextMuted = !isAudioMuted();
@@ -384,6 +404,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				} catch {
 					// Ignore storage errors
 				}
+				setAnnouncement(nextMuted ? "Sound muted" : "Sound unmuted");
 				if (!nextMuted) playTick();
 			}
 		};
@@ -405,9 +426,22 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body className="min-h-screen">
-				<InterfereProvider>
-					<RouteErrorBoundary>{children}</RouteErrorBoundary>
-				</InterfereProvider>
+				<a href="#main-content" className="skip-link">
+					Skip to main content
+				</a>
+				<div
+					role="status"
+					aria-live="polite"
+					aria-atomic="true"
+					className="sr-only"
+				>
+					{announcement}
+				</div>
+				<div inert={snakeOpen || undefined}>
+					<InterfereProvider>
+						<RouteErrorBoundary>{children}</RouteErrorBoundary>
+					</InterfereProvider>
+				</div>
 				{!snakeOpen && konamiStep >= 2 && (
 					<div
 						aria-hidden="true"

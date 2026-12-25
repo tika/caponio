@@ -445,9 +445,45 @@ body:has(.til) {
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
+  }
+  :where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+  main:focus {
+    outline: none;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.5rem 0.875rem;
+  background-color: #ffffff;
+  color: var(--ground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+@media (forced-colors: active) {
+  .silver-plate,
+  .company-badge {
+    border: 1px solid CanvasText;
+    forced-color-adjust: auto;
+  }
+  :where(a, button, input, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
   }
 }

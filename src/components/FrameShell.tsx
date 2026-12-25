@@ -51,14 +51,14 @@ export function FrameShell({
 						{topBar}
 						<nav
 							aria-label="Primary"
-							className="flex items-center gap-5 text-xs sm:text-sm"
+							className="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm"
 						>
 							<Link
 								to="/about"
 								className={
 									isAbout
-										? "text-white underline underline-offset-4"
-										: "text-white/75 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+										? "inline-flex items-center min-h-10 sm:min-h-7 px-1 text-white underline underline-offset-4"
+										: "inline-flex items-center min-h-10 sm:min-h-7 px-1 text-white/80 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
 								}
 							>
 								About
@@ -67,7 +67,7 @@ export function FrameShell({
 								href="https://x.com/iocapon"
 								target="_blank"
 								rel="noopener noreferrer"
-								className="text-white/75 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+								className="inline-flex items-center min-h-10 sm:min-h-7 px-1 text-white/80 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
 							>
 								X
 							</a>
@@ -75,13 +75,13 @@ export function FrameShell({
 								href="https://github.com/tika"
 								target="_blank"
 								rel="noopener noreferrer"
-								className="text-white/75 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+								className="inline-flex items-center min-h-10 sm:min-h-7 px-1 text-white/80 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
 							>
 								GitHub
 							</a>
 							<a
 								href="mailto:tika@capon.io"
-								className="text-white/75 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+								className="inline-flex items-center min-h-10 sm:min-h-7 px-1 text-white/80 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
 							>
 								Email
 							</a>
@@ -89,7 +89,9 @@ export function FrameShell({
 					</div>
 				</header>
 
-				<main className="flex-1 min-w-0">{children}</main>
+				<main id="main-content" tabIndex={-1} className="flex-1 min-w-0">
+					{children}
+				</main>
 			</div>
 		</div>
 	);
