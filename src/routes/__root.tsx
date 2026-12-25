@@ -37,6 +37,8 @@ const SNAKE_CODE = [
 	{ id: "a", key: "a", label: "A" },
 ] as const;
 
+const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem("capon-theme")==="black"){document.documentElement.dataset.theme="black";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#000000");}}catch(e){}})();`;
+
 export const Route = createRootRoute({
 	head: () => ({
 		meta: [
@@ -384,6 +386,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				} else {
 					document.documentElement.dataset.theme = "black";
 				}
+				const themeMeta = document.querySelector('meta[name="theme-color"]');
+				if (themeMeta) {
+					themeMeta.setAttribute("content", isBlack ? "#002FFF" : "#000000");
+				}
 				try {
 					window.localStorage.setItem(
 						"capon-theme",
@@ -421,9 +427,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 	}, []);
 
 	return (
-		<html lang="en">
+		<html lang="en" suppressHydrationWarning>
 			<head>
 				<HeadContent />
+				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: static inline theme boot script prevents blue flash on Black Mode reload */}
+				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
 			</head>
 			<body className="min-h-screen">
 				<a href="#main-content" className="skip-link">
