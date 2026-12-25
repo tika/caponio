@@ -10,6 +10,8 @@ import {
 	SURFACE_THEMES,
 	type SurfaceMode,
 	XEROX_CAD_SPEC,
+	Y2K_SYMBOLS,
+	type Y2kSymbol,
 } from "@/brand/spec";
 import { ChromeAutonomy } from "@/components/ChromeAutonomy";
 import { FrameShell } from "@/components/FrameShell";
@@ -142,6 +144,13 @@ function BrandPage() {
   <rect x="157" y="97" width="6" height="6" fill="${theme.fg}" />
 </svg>`;
 		downloadSvg(`tc-datum-grid-${surface}.svg`, svg);
+	};
+
+	const exportSymbolSvg = (sym: Y2kSymbol) => {
+		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="${sym.viewBox}" style="color:${theme.fg}">
+  ${sym.svgBody}
+</svg>`;
+		downloadSvg(`tc-symbol-${sym.id}-${surface}.svg`, svg);
 	};
 
 	const activeAgentDoc =
@@ -797,6 +806,66 @@ function BrandPage() {
 									<span>SVG</span>
 								</button>
 							</div>
+						</div>
+					</div>
+
+					{/* Separate Y2K Technical Symbols Registry */}
+					<div className="space-y-4 pt-2">
+						<div className="flex flex-wrap items-baseline justify-between gap-2">
+							<h3 className="text-xs text-white uppercase tracking-wider">
+								Y2K Technical Symbols (1-Bit Vector Stamps)
+							</h3>
+							<span className="text-xs text-white/75">
+								Orbital, gyroscopic &amp; registration geometry — separate from
+								5×5 part glyphs
+							</span>
+						</div>
+
+						<div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+							{Y2K_SYMBOLS.map((sym) => (
+								<div
+									key={sym.id}
+									className="border border-white/25 flex flex-col justify-between"
+								>
+									<div
+										className="h-32 p-4 flex items-center justify-center transition-colors duration-150 border-b border-white/20"
+										style={{
+											backgroundColor: theme.bg,
+											color: theme.fg,
+										}}
+									>
+										<svg
+											viewBox={sym.viewBox}
+											className="w-16 h-16"
+											aria-hidden="true"
+											// biome-ignore lint/security/noDangerouslySetInnerHtml: trusted static SVG paths from src/brand/spec.ts
+											dangerouslySetInnerHTML={{ __html: sym.svgBody }}
+										/>
+									</div>
+
+									<div className="p-3 flex flex-col gap-2">
+										<div className="flex items-baseline justify-between gap-2 text-xs">
+											<span className="text-white font-medium truncate">
+												{sym.name}
+											</span>
+											<span className="text-[10px] text-white/65 tabular-nums shrink-0">
+												{sym.code}
+											</span>
+										</div>
+										<p className="text-[11px] text-white/75 leading-snug">
+											{sym.usage}
+										</p>
+										<button
+											type="button"
+											onClick={() => exportSymbolSvg(sym)}
+											className="mt-1 inline-flex items-center justify-center gap-1.5 min-h-8 px-2.5 text-[11px] border border-white/30 hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer self-start"
+										>
+											<Download className="w-3 h-3" aria-hidden="true" />
+											<span>SVG</span>
+										</button>
+									</div>
+								</div>
+							))}
 						</div>
 					</div>
 				</section>
