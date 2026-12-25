@@ -31,8 +31,8 @@ export const Route = createFileRoute("/projects/$slug")({
 			: "Project / Tika Capon";
 		const description = loaderData?.summary ?? "Robotics & Design";
 		const ogImage = loaderData
-			? `https://capon.io/og/${loaderData.slug}.png`
-			: "https://capon.io/opengraph-image.png";
+			? `/og/${loaderData.slug}.png?v=2`
+			: "/opengraph-image.png?v=2";
 		return {
 			meta: [
 				{ title },
