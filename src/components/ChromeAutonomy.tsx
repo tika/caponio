@@ -195,6 +195,7 @@ function mountChromeGl(
 		alpha: true,
 		antialias: true,
 		premultipliedAlpha: false,
+		preserveDrawingBuffer: true,
 	});
 	if (!gl) return;
 
