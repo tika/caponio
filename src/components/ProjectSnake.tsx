@@ -307,7 +307,10 @@ export default function ProjectSnake({ onClose }: ProjectSnakeProps) {
 						<div className="absolute inset-0 bg-[var(--ground)]/88 backdrop-blur-[2px] flex flex-col items-center justify-center gap-5 text-center p-6">
 							<div className="flex flex-col items-center gap-1.5">
 								<span className="text-[11px] text-white/80">Game over</span>
-								<p className="font-display text-4xl font-bold tracking-[-0.03em] text-white leading-none tabular-nums origin-center whitespace-nowrap">
+								<p
+									className="font-display text-4xl font-bold tracking-[-0.03em] text-white leading-none tabular-nums whitespace-nowrap"
+									style={{ transformOrigin: "center" }}
+								>
 									{score} {score === 1 ? "project" : "projects"}
 								</p>
 							</div>
