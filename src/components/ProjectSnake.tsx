@@ -230,29 +230,22 @@ export default function ProjectSnake({ onClose }: ProjectSnakeProps) {
 			aria-label="Project Snake"
 			className="fixed inset-0 z-[100] blue-ground text-white flex flex-col items-center justify-center p-6 select-none"
 		>
-			<div className="w-[min(82vmin,540px)] flex flex-col gap-3">
-				<div className="flex items-baseline justify-between text-xs text-white/80">
+			<div className="w-[min(80vmin,520px)] flex flex-col gap-3">
+				<div className="flex items-baseline justify-between text-xs text-white/75">
 					<span className="truncate pr-4">
-						{status === "over" ? "Game over" : nextProject.title}
+						{status === "ready" ? "Collect projects" : nextProject.title}
 					</span>
-					<span className="tabular-nums shrink-0">
+					<span className="tabular-nums shrink-0 text-white">
 						{score}
-						{best > 0 ? ` / ${best}` : ""}
+						{best > 0 && <span className="text-white/45"> / {best}</span>}
 					</span>
 				</div>
 
-				{/* Crisp centered square playfield */}
-				<div
-					className="relative w-full aspect-square bg-white/[0.06] border border-white/80 overflow-hidden"
-					style={{
-						backgroundImage:
-							"linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
-						backgroundSize: `${100 / GRID}% ${100 / GRID}%`,
-					}}
-				>
+				{/* Pure crisp square playfield */}
+				<div className="relative w-full aspect-square border border-white/85 overflow-hidden">
 					{/* Food: next project's Y2kMark */}
 					<div
-						className="absolute flex items-center justify-center p-[3px]"
+						className="absolute flex items-center justify-center p-[5px]"
 						style={{
 							left: `${(food.x / GRID) * 100}%`,
 							top: `${(food.y / GRID) * 100}%`,
@@ -267,41 +260,49 @@ export default function ProjectSnake({ onClose }: ProjectSnakeProps) {
 						/>
 					</div>
 
-					{/* Snake head + collected project segments */}
+					{/* Snake head + collected project tiles */}
 					{snake.map((seg, i) => (
 						<div
 							key={`${seg.x}-${seg.y}`}
-							className={[
-								"absolute flex items-center justify-center",
-								i === 0 ? "bg-white" : "bg-white/90 text-[var(--ground)]",
-							].join(" ")}
+							className="absolute p-[1px]"
 							style={{
 								left: `${(seg.x / GRID) * 100}%`,
 								top: `${(seg.y / GRID) * 100}%`,
 								width: `${100 / GRID}%`,
 								height: `${100 / GRID}%`,
-								padding: i === 0 ? "0" : "3px",
 							}}
 						>
-							{seg.project && (
-								<Y2kMark
-									seed={seg.project.mark.seed}
-									archetype={seg.project.mark.archetype}
-									className="w-full h-full"
-								/>
-							)}
+							<div
+								className={[
+									"w-full h-full flex items-center justify-center",
+									i === 0
+										? "bg-white"
+										: "bg-white text-[var(--ground)] p-[4px]",
+								].join(" ")}
+							>
+								{seg.project && (
+									<Y2kMark
+										seed={seg.project.mark.seed}
+										archetype={seg.project.mark.archetype}
+										className="w-full h-full"
+									/>
+								)}
+							</div>
 						</div>
 					))}
 
 					{status === "over" && (
-						<div className="absolute inset-0 bg-[var(--ground)]/80 flex flex-col items-center justify-center gap-3 text-center p-6">
-							<p className="font-display text-3xl font-bold tracking-[-0.03em] text-white leading-none">
-								{score} {score === 1 ? "project" : "projects"}
-							</p>
+						<div className="absolute inset-0 bg-[var(--ground)]/88 backdrop-blur-[2px] flex flex-col items-center justify-center gap-5 text-center p-6">
+							<div className="flex flex-col items-center gap-1.5">
+								<span className="text-[11px] text-white/55">Game over</span>
+								<p className="font-display text-4xl font-bold tracking-[-0.03em] text-white leading-none tabular-nums">
+									{score} {score === 1 ? "project" : "projects"}
+								</p>
+							</div>
 							<button
 								type="button"
 								onClick={restart}
-								className="bg-white text-[var(--ground)] px-4 py-1.5 text-xs font-medium cursor-pointer"
+								className="bg-white text-[var(--ground)] px-5 py-2 text-xs font-medium cursor-pointer hover:bg-white/90 transition-colors duration-150"
 							>
 								Play again
 							</button>
@@ -309,18 +310,16 @@ export default function ProjectSnake({ onClose }: ProjectSnakeProps) {
 					)}
 				</div>
 
-				<div className="flex items-center justify-between text-[11px] text-white/55">
+				<div className="flex items-center justify-between text-[11px] text-white/45">
 					<span>
-						{status === "ready"
-							? "Press an arrow key to start"
-							: "Arrows / WASD"}
+						{status === "ready" ? "Arrow keys to start" : "R to restart"}
 					</span>
 					<button
 						type="button"
 						onClick={onClose}
 						className="hover:text-white transition-colors duration-150 cursor-pointer"
 					>
-						Esc to quit
+						Esc
 					</button>
 				</div>
 			</div>
