@@ -599,7 +599,7 @@ function BrandPage() {
 								className="h-36 flex items-center justify-center transition-colors duration-150"
 								style={{ backgroundColor: theme.bg }}
 							>
-								<ChromeAutonomy width={140} height={96} excited />
+								<ChromeAutonomy width={140} height={96} muted />
 							</div>
 							<div className="flex items-center justify-between text-xs">
 								<span className="text-white/80">

@@ -5,6 +5,7 @@ interface ChromeAutonomyProps {
 	width?: number;
 	height?: number;
 	excited?: boolean;
+	muted?: boolean;
 	className?: string;
 }
 
@@ -187,6 +188,7 @@ function mountChromeGl(
 	width: number,
 	height: number,
 	excitedRef: { current: boolean },
+	muted: boolean,
 	onFirstFrame: () => void,
 ): (() => void) | undefined {
 	const gl = canvas.getContext("webgl2", {
@@ -261,14 +263,14 @@ function mountChromeGl(
 	let firstPainted = false;
 	let lastT = performance.now();
 	let rafId = 0;
-	const gyro = reduced ? null : createGyroSynth();
+	const gyro = reduced || muted ? null : createGyroSynth();
 
 	const render = (t: number) => {
 		const dt = Math.min((t - lastT) * 0.001, 0.05);
 		lastT = t;
 
 		const isExcited = excitedRef.current || selfHovered;
-		if (isExcited && !wasExcited && !reduced) {
+		if (isExcited && !wasExcited && !reduced && !muted) {
 			playMetalEngage();
 		}
 		wasExcited = isExcited;
@@ -377,6 +379,7 @@ export function ChromeAutonomy({
 	width = 88,
 	height = 52,
 	excited = false,
+	muted = false,
 	className = "",
 }: ChromeAutonomyProps) {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -394,7 +397,7 @@ export function ChromeAutonomy({
 		canvas.addEventListener("webglcontextlost", onContextLost);
 		let cleanup: (() => void) | undefined;
 		try {
-			cleanup = mountChromeGl(canvas, width, height, excitedRef, () => {
+			cleanup = mountChromeGl(canvas, width, height, excitedRef, muted, () => {
 				setGlReady(true);
 			});
 		} catch {
@@ -404,7 +407,7 @@ export function ChromeAutonomy({
 			canvas.removeEventListener("webglcontextlost", onContextLost);
 			cleanup?.();
 		};
-	}, [width, height]);
+	}, [width, height, muted]);
 
 	return (
 		<span
