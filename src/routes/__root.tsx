@@ -30,9 +30,11 @@ const SNAKE_CODE = [
 	"ArrowDown",
 	"ArrowDown",
 	"ArrowLeft",
+	"ArrowRight",
 	"ArrowLeft",
 	"ArrowRight",
-	"ArrowRight",
+	"b",
+	"a",
 ];
 
 export const Route = createRootRoute({
@@ -312,7 +314,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			) {
 				return;
 			}
-			if (e.key === SNAKE_CODE[snakeStepRef.current]) {
+			const expected = SNAKE_CODE[snakeStepRef.current];
+			const matched =
+				expected.length === 1
+					? e.key.toLowerCase() === expected
+					: e.key === expected;
+			if (matched) {
 				snakeStepRef.current += 1;
 				if (snakeStepRef.current === SNAKE_CODE.length) {
 					snakeStepRef.current = 0;
@@ -320,6 +327,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					playVaultOpen();
 					return;
 				}
+				// Don't let the 'B' inside the Konami sequence toggle Black Mode
+				if (expected === "b") return;
 			} else if (e.key.startsWith("Arrow")) {
 				snakeStepRef.current = e.key === SNAKE_CODE[0] ? 1 : 0;
 			} else {
