@@ -10,16 +10,30 @@ import {
 	useRouterState,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useMetallicLight } from "@/hooks/useMetallicLight";
 import {
 	isAudioMuted,
 	playClick,
 	playTick,
+	playVaultOpen,
 	setAudioMuted,
 	unlockAudio,
 } from "@/lib/audio";
 import appCss from "../styles.css?url";
+
+const ProjectSnake = lazy(() => import("@/components/ProjectSnake"));
+
+const SNAKE_CODE = [
+	"ArrowUp",
+	"ArrowUp",
+	"ArrowDown",
+	"ArrowDown",
+	"ArrowLeft",
+	"ArrowLeft",
+	"ArrowRight",
+	"ArrowRight",
+];
 
 export const Route = createRootRoute({
 	head: () => ({
@@ -263,6 +277,8 @@ function RouteErrorBoundary({ children }: { children: React.ReactNode }) {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	useMetallicLight();
+	const [snakeOpen, setSnakeOpen] = useState(false);
+	const snakeStepRef = useRef(0);
 
 	useEffect(() => {
 		try {
@@ -295,6 +311,19 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					target.isContentEditable)
 			) {
 				return;
+			}
+			if (e.key === SNAKE_CODE[snakeStepRef.current]) {
+				snakeStepRef.current += 1;
+				if (snakeStepRef.current === SNAKE_CODE.length) {
+					snakeStepRef.current = 0;
+					setSnakeOpen(true);
+					playVaultOpen();
+					return;
+				}
+			} else if (e.key.startsWith("Arrow")) {
+				snakeStepRef.current = e.key === SNAKE_CODE[0] ? 1 : 0;
+			} else {
+				snakeStepRef.current = 0;
 			}
 			if (e.key === "b" || e.key === "B") {
 				const isBlack = document.documentElement.dataset.theme === "black";
@@ -341,6 +370,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<InterfereProvider>
 					<RouteErrorBoundary>{children}</RouteErrorBoundary>
 				</InterfereProvider>
+				{snakeOpen && (
+					<Suspense fallback={null}>
+						<ProjectSnake onClose={() => setSnakeOpen(false)} />
+					</Suspense>
+				)}
 				<TanStackDevtools
 					config={{
 						position: "bottom-right",
