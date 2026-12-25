@@ -7,7 +7,7 @@ import { NowPlaying } from "@/components/NowPlaying";
 import { PlateSprite, ProgressiveCadPlate } from "@/components/PlateSprite";
 import { Y2kMark } from "@/components/Y2kMark";
 import type { Project, ProjectCategory } from "@/data/projects";
-import { playTick } from "@/lib/audio";
+import { playTick, playVaultOpen } from "@/lib/audio";
 
 interface InstrumentLayoutProps {
 	projects: Project[];
@@ -47,9 +47,12 @@ export function InstrumentLayout({
 
 	const setExpanded = useCallback(
 		(next: boolean) => {
+			if (next && !expanded) {
+				playVaultOpen();
+			}
 			void navigate({ to: next ? "/projects" : "/" });
 		},
-		[navigate],
+		[expanded, navigate],
 	);
 	const current = projects[activeIndex];
 

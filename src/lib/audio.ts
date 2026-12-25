@@ -122,6 +122,109 @@ export function playMetalEngage() {
 	}
 }
 
+/**
+ * Luxury harmonic vault-opening bloom (warm unlatch + crystalline major-9th
+ * golden shimmer arpeggio + soft airy sparkle) played when opening /projects.
+ */
+export function playVaultOpen() {
+	if (typeof window === "undefined" || audioMuted) return;
+	try {
+		unlockAudio();
+		const bus = getMasterBus();
+		const ctx = bus.context as AudioContext;
+		if (!ctx || ctx.state === "closed") return;
+		if (ctx.state === "suspended") {
+			void ctx.resume().catch(() => {});
+		}
+
+		const now = ctx.currentTime;
+
+		// Warm lowpass master envelope for the whole bloom
+		const filter = ctx.createBiquadFilter();
+		filter.type = "lowpass";
+		filter.frequency.setValueAtTime(1600, now);
+		filter.frequency.exponentialRampToValueAtTime(5200, now + 0.16);
+		filter.frequency.exponentialRampToValueAtTime(1800, now + 1.15);
+		filter.Q.value = 0.8;
+
+		const out = ctx.createGain();
+		out.gain.setValueAtTime(0.0001, now);
+		out.gain.linearRampToValueAtTime(0.11, now + 0.03);
+		out.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+
+		filter.connect(out);
+		out.connect(bus);
+
+		// 1. Warm weighted sub-fifth swell (precision latch release)
+		const base = ctx.createOscillator();
+		const baseGain = ctx.createGain();
+		base.type = "sine";
+		base.frequency.setValueAtTime(196, now); // G3
+		base.frequency.exponentialRampToValueAtTime(293.66, now + 0.14); // D4
+		baseGain.gain.setValueAtTime(0.0001, now);
+		baseGain.gain.linearRampToValueAtTime(0.32, now + 0.025);
+		baseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+		base.connect(baseGain);
+		baseGain.connect(filter);
+		base.start(now);
+		base.stop(now + 0.6);
+
+		// 2. Crystalline Dmaj9 golden shimmer arpeggio with subtle detuned chorus
+		const chord = [587.33, 739.99, 880.0, 1108.73, 1318.51]; // D5 F#5 A5 C#6 E6
+		chord.forEach((freq, i) => {
+			const start = now + i * 0.036;
+			const dur = 0.95 - i * 0.06;
+
+			for (const detune of [-4, 4]) {
+				const osc = ctx.createOscillator();
+				const g = ctx.createGain();
+				osc.type = i >= 3 ? "sine" : "triangle";
+				osc.frequency.setValueAtTime(freq, start);
+				osc.detune.setValueAtTime(detune, start);
+
+				const peak = (0.19 - i * 0.018) * (detune > 0 ? 0.65 : 1);
+				g.gain.setValueAtTime(0.0001, start);
+				g.gain.linearRampToValueAtTime(peak, start + 0.018);
+				g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+				osc.connect(g);
+				g.connect(filter);
+				osc.start(start);
+				osc.stop(start + dur + 0.04);
+			}
+		});
+
+		// 3. Soft airy high-frequency sparkle breath
+		const len = Math.floor(ctx.sampleRate * 0.45);
+		const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+		const data = buf.getChannelData(0);
+		for (let i = 0; i < len; i++) {
+			data[i] = (Math.random() * 2 - 1) * 0.4;
+		}
+		const air = ctx.createBufferSource();
+		air.buffer = buf;
+
+		const airFilter = ctx.createBiquadFilter();
+		airFilter.type = "bandpass";
+		airFilter.frequency.setValueAtTime(3400, now);
+		airFilter.frequency.exponentialRampToValueAtTime(6800, now + 0.24);
+		airFilter.Q.value = 3.2;
+
+		const airGain = ctx.createGain();
+		airGain.gain.setValueAtTime(0.0001, now);
+		airGain.gain.linearRampToValueAtTime(0.14, now + 0.09);
+		airGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+		air.connect(airFilter);
+		airFilter.connect(airGain);
+		airGain.connect(out);
+		air.start(now);
+		air.stop(now + 0.45);
+	} catch {
+		// Ignore autoplay restrictions
+	}
+}
+
 export interface GyroSynth {
 	update: (intensity: number, velocity: number) => void;
 	dispose: () => void;
