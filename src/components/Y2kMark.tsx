@@ -63,6 +63,10 @@ function generateProceduralGrid(seed: string): string[] {
 	};
 
 	const grid: number[][] = Array.from({ length: 5 }, () => [0, 0, 0, 0, 0]);
+	// Use strictly reflectional symmetries (D2 bilateral, vertical mirror, or
+	// horizontal mirror). Pure chiral 90° rotational symmetry (C4) is excluded so
+	// swastika / pinwheel shapes (and their negative-space inversions) are
+	// mathematically impossible to generate.
 	const symmetry = hashSeed(`${seed}:sym`) % 3;
 
 	if (symmetry === 0) {
@@ -77,24 +81,21 @@ function generateProceduralGrid(seed: string): string[] {
 			}
 		}
 	} else if (symmetry === 1) {
-		// 90° rotational symmetry (6 outer quadrant cells + center)
-		grid[2][2] = nextBit();
-		for (let y = 0; y < 2; y++) {
-			for (let x = 0; x < 3; x++) {
-				const v = nextBit();
-				grid[y][x] = v;
-				grid[x][4 - y] = v;
-				grid[4 - y][4 - x] = v;
-				grid[4 - x][y] = v;
-			}
-		}
-	} else {
 		// Vertical-axis mirror symmetry (15 independent cells)
 		for (let y = 0; y < 5; y++) {
 			for (let x = 0; x < 3; x++) {
 				const v = nextBit();
 				grid[y][x] = v;
 				grid[y][4 - x] = v;
+			}
+		}
+	} else {
+		// Horizontal-axis mirror symmetry (15 independent cells)
+		for (let y = 0; y < 3; y++) {
+			for (let x = 0; x < 5; x++) {
+				const v = nextBit();
+				grid[y][x] = v;
+				grid[4 - y][x] = v;
 			}
 		}
 	}
