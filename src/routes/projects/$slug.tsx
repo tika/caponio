@@ -7,9 +7,11 @@ import {
 } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { FrameShell } from "@/components/FrameShell";
+import { ProjectCadSketch } from "@/components/ProjectCadSketch";
 import { ProjectGallery } from "@/components/ProjectGallery";
 import { Y2kMark } from "@/components/Y2kMark";
 import { getNoteId, getProjectBySlug, PROJECTS } from "@/data/projects";
+import { hasCadMesh } from "@/lib/cadMeshes";
 import { isVideoMedia, preloadProjectMedia } from "@/lib/preloadMedia";
 
 const SITE = "https://capon.io";
@@ -138,6 +140,10 @@ function ProjectDetailPage() {
 									</li>
 								))}
 							</ul>
+						)}
+
+						{hasCadMesh(project.slug) && (
+							<ProjectCadSketch slug={project.slug} title={project.title} />
 						)}
 					</header>
 					<div className="flex min-w-0 flex-col gap-10 lg:gap-14">

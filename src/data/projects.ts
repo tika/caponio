@@ -134,9 +134,15 @@ export const PROJECTS: Project[] = [
 		media: [
 			{
 				view: "frame",
+				src: "/projects/posefit-exec.mp4",
+				alt: "UR12e running PoseFit v2 observation-only runs: picking and seating M16 and M24 bolts and hex nuts into the RealityCheck fixture with live wrist camera inset.",
+				caption: "PoseFit v2 / Autonomous bolt and nut insertion (obs-only)",
+			},
+			{
+				view: "frame",
 				src: "/projects/posefit-step3_posefit.jpg",
 				alt: "Sub-millimeter 6-DoF CAD silhouette pose fit with XYZ axes overlaid on fasteners and fixture.",
-				caption: "PoseFit v2 / 3D CAD silhouette pose fit",
+				caption: "Step 03 / 3D CAD silhouette pose fit",
 			},
 			{
 				view: "frame",
@@ -149,12 +155,6 @@ export const PROJECTS: Project[] = [
 				src: "/projects/posefit-step2_yolo.jpg",
 				alt: "YOLO11s-seg instance segmentation masks separating fixture, bolts, and nuts.",
 				caption: "Step 02 / YOLO11s-seg masks",
-			},
-			{
-				view: "frame",
-				src: "/projects/posefit-step4_exec.jpg",
-				alt: "UR12e executing deterministic Jacobian IK insertion below 0.48 m/s.",
-				caption: "Step 04 / Deterministic IK execution",
 			},
 		],
 		links: [

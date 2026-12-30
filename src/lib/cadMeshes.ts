@@ -620,8 +620,55 @@ const STL_MODELS: Record<string, string> = {
 	"ear-wearable": "/models/ear-wearable.stl",
 };
 
+const SKETCH_STL_MODELS: Record<string, string> = {
+	am200: "/models/am200.stl",
+	posefit: "/models/posefit.stl",
+	opendose: "/models/opendose.stl",
+	"ear-wearable": "/models/ear-wearable.stl",
+};
+
 const meshCache = new Map<string, CadMesh>();
 const loadPromises = new Map<string, Promise<CadMesh | null>>();
+const sketchCache = new Map<string, CadMesh>();
+const sketchPromises = new Map<string, Promise<CadMesh | null>>();
+
+export function hasCadMesh(slug: string): boolean {
+	return (
+		slug in PROCEDURAL_BUILDERS ||
+		slug in STL_MODELS ||
+		slug in SKETCH_STL_MODELS
+	);
+}
+
+export function getSketchCadMesh(slug: string): CadMesh | null {
+	const cached = sketchCache.get(slug);
+	if (cached) return cached;
+	if (slug in SKETCH_STL_MODELS) return null;
+	return getCadMesh(slug);
+}
+
+export function loadSketchCadMesh(slug: string): Promise<CadMesh | null> {
+	const cached = sketchCache.get(slug);
+	if (cached) return Promise.resolve(cached);
+
+	const url = SKETCH_STL_MODELS[slug];
+	if (!url) return loadCadMesh(slug);
+
+	const inflight = sketchPromises.get(slug);
+	if (inflight) return inflight;
+
+	const promise = fetch(url)
+		.then((res) => (res.ok ? res.arrayBuffer() : null))
+		.then((buf) => {
+			if (!buf) return null;
+			const mesh = parseBinaryStl(buf);
+			sketchCache.set(slug, mesh);
+			return mesh;
+		})
+		.catch(() => null);
+	sketchPromises.set(slug, promise);
+	return promise;
+}
 
 export function getCadMesh(slug: string): CadMesh | null {
 	const cached = meshCache.get(slug);
