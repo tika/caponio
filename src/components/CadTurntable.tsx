@@ -63,6 +63,7 @@ uniform float uBoost;
 out vec4 fragColor;
 void main() {
   vec3 N = normalize(vNorm);
+  if (!gl_FrontFacing) N = -N;
   vec3 V = normalize(vec3(0.0, 0.0, 3.65) - vViewPos);
 
   // Balanced studio rig: overhead key + strong front-side fill so vertical cylinder walls

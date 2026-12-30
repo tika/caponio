@@ -139,7 +139,7 @@ export function ProjectGallery({ media }: GalleryProps) {
 						src={current.src}
 						alt={current.alt}
 						fetchPriority="high"
-						decoding="async"
+						decoding="sync"
 					/>
 				)}
 				{phones && (
@@ -147,6 +147,8 @@ export function ProjectGallery({ media }: GalleryProps) {
 						className="phone-side"
 						src={media[(index + 1) % media.length].src}
 						alt=""
+						fetchPriority="high"
+						decoding="sync"
 					/>
 				)}
 			</button>
