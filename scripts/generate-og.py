@@ -144,10 +144,6 @@ TEMPLATE = """<!doctype html>
     mix-blend-mode: screen;
     display: block;
   }}
-  .plate[src$="oscar-logo.svg"] {{
-    filter: brightness(0) invert(1);
-    width: 70%;
-  }}
 </style>
 </head>
 <body>

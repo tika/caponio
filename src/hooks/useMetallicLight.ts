@@ -28,7 +28,6 @@ export function useMetallicLight() {
 
 		const apply = () => {
 			const dx = cx - 0.5;
-			const dy = cy - 0.5;
 			root.style.setProperty("--mx", `${(cx * 100).toFixed(2)}%`);
 			root.style.setProperty("--my", `${(cy * 100).toFixed(2)}%`);
 			root.style.setProperty("--sheen-x", `${(cx * 100).toFixed(2)}%`);
@@ -36,8 +35,6 @@ export function useMetallicLight() {
 				"--sheen-angle",
 				`${(115 + dx * 55).toFixed(1)}deg`,
 			);
-			root.style.setProperty("--tilt-y", `${(dx * 16).toFixed(2)}deg`);
-			root.style.setProperty("--tilt-x", `${(-dy * 14).toFixed(2)}deg`);
 		};
 
 		const tick = () => {

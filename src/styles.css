@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -81,8 +80,6 @@ body {
   --my: 26%;
   --sheen-x: 50%;
   --sheen-angle: 125deg;
-  --tilt-x: 0deg;
-  --tilt-y: 0deg;
 }
 
 html[data-theme="black"] {
@@ -179,23 +176,6 @@ video {
   color: var(--ground);
 }
 
-.accordion-panel {
-  transition: flex-grow 320ms cubic-bezier(0.23, 1, 0.32, 1),
-    background-color 180ms ease;
-}
-
-.accordion-fade {
-  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .accordion-panel,
-  .accordion-fade {
-    transition: none;
-  }
-}
-
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
@@ -235,7 +215,6 @@ body:has(.til) {
   }
 }
 
-.font-headline,
 .font-display {
   font-family: "Redaction 35", Georgia, serif;
   display: inline-block;
@@ -244,21 +223,10 @@ body:has(.til) {
   max-width: 78%;
 }
 
-.font-display-mobile-center {
-  transform-origin: center center;
-}
-
 @media (min-width: 640px) {
-  .font-headline,
   .font-display {
     transform: scaleX(1.42);
     max-width: 70%;
-  }
-}
-
-@media (min-width: 1024px) {
-  .font-display-mobile-center {
-    transform-origin: left center;
   }
 }
 
@@ -321,19 +289,6 @@ body:has(.til) {
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 0 rgba(0, 20, 95, 0.25),
     0 2px 10px -4px rgba(0, 10, 60, 0.45);
-}
-
-/* Subtle 3D perspective response for the Blender liquid-chrome mark */
-.chrome-tilt {
-  transform: perspective(360px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chrome-tilt {
-    transform: none;
-    will-change: auto;
-  }
 }
 
 @theme inline {
@@ -486,11 +441,6 @@ body:has(.til) {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
-}
-
-img[src="/projects/oscar-logo.svg"] {
-  filter: brightness(0) invert(1);
-  transform: scale(0.65);
 }
 
 .project-detail {

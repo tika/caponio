@@ -10,7 +10,7 @@ const config = defineConfig({
 		tsconfigPaths: true,
 	},
 	build: {
-		sourcemap: true,
+		sourcemap: "hidden",
 	},
 	plugins: [
 		devtools(),
