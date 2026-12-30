@@ -104,6 +104,12 @@ export const Route = createRootRoute({
 				as: "image",
 			},
 			{
+				rel: "preload",
+				href: "/projects/plates-sprite.webp",
+				as: "image",
+				type: "image/webp",
+			},
+			{
 				rel: "stylesheet",
 				href: appCss,
 			},

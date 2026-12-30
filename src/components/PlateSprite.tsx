@@ -1,5 +1,21 @@
 import type { ComponentType } from "react";
 import { useCallback, useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * Single preloaded WebP sprite sheet containing all 6 hardware plates in a 3x2 grid
+ * (1 HTTP request, ~111 KB total, instant frame-0 cut before 3D hydrates).
+ */
+export const PLATES_SPRITE_URL = "/projects/plates-sprite.webp";
+
+const HARDWARE_SPRITE_INDEX: Record<string, [number, number]> = {
+	posefit: [0, 0],
+	am200: [1, 0],
+	"cable-robot": [2, 0],
+	opendose: [0, 1],
+	canis: [1, 1],
+	"ear-wearable": [2, 1],
+};
 
 interface CadTurntableProps {
 	slug: string;
@@ -41,7 +57,10 @@ export function PlateSprite({ src, alt, className = "" }: PlateSpriteProps) {
 			width={1200}
 			height={750}
 			draggable={false}
-			className={`w-full h-full object-contain select-none pointer-events-none ${className}`}
+			className={cn(
+				"size-full object-contain select-none pointer-events-none",
+				className,
+			)}
 		/>
 	);
 }
@@ -49,6 +68,37 @@ export function PlateSprite({ src, alt, className = "" }: PlateSpriteProps) {
 interface ProgressiveCadPlateProps extends PlateSpriteProps {
 	slug: string;
 	active: boolean;
+}
+
+function HardwareSpriteSlice({
+	slug,
+	alt,
+	className = "",
+}: {
+	slug: string;
+	alt: string;
+	className?: string;
+}) {
+	const coords = HARDWARE_SPRITE_INDEX[slug];
+	if (!coords) return null;
+	const [col, row] = coords;
+	const posX = (col / 2) * 100;
+	const posY = row * 100;
+
+	const style = {
+		backgroundImage: `url(${PLATES_SPRITE_URL})`,
+		backgroundSize: "300% 200%",
+		backgroundPosition: `${posX}% ${posY}%`,
+		backgroundRepeat: "no-repeat",
+	};
+
+	const classes = cn("size-full select-none pointer-events-none", className);
+
+	if (!alt) {
+		return <div aria-hidden="true" className={classes} style={style} />;
+	}
+
+	return <div role="img" aria-label={alt} className={classes} style={style} />;
 }
 
 export function ProgressiveCadPlate({
@@ -61,6 +111,7 @@ export function ProgressiveCadPlate({
 	const [Turntable, setTurntable] =
 		useState<ComponentType<CadTurntableProps> | null>(() => cachedCadTurntable);
 	const [ready, setReady] = useState(false);
+	const hasSprite = slug in HARDWARE_SPRITE_INDEX;
 
 	useEffect(() => {
 		if (Turntable) return;
@@ -111,10 +162,17 @@ export function ProgressiveCadPlate({
 	}, []);
 
 	return (
-		<div className={`relative w-full h-full ${className}`}>
-			{!ready && (
-				<PlateSprite src={src} alt={alt} className="absolute inset-0" />
-			)}
+		<div className={cn("relative size-full", className)}>
+			{!ready &&
+				(hasSprite ? (
+					<HardwareSpriteSlice
+						slug={slug}
+						alt={alt}
+						className="absolute inset-0"
+					/>
+				) : (
+					<PlateSprite src={src} alt={alt} className="absolute inset-0" />
+				))}
 			{Turntable && (
 				<Turntable
 					slug={slug}
