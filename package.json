@@ -6,7 +6,7 @@
     "dev": "vite dev --port 5005",
     "build": "vite build",
     "serve": "vite preview",
-    "deploy": "vite build && wrangler deploy",
+    "deploy": "cf deploy",
     "test": "vitest run",
     "format": "biome format",
     "lint": "biome lint",
