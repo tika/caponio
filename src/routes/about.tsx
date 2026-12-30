@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { FrameShell } from "@/components/FrameShell";
-import { NowPlaying } from "@/components/NowPlaying";
 
 export const Route = createFileRoute("/about")({
 	head: () => ({
@@ -19,7 +18,7 @@ function AboutPage() {
 			<div className="pb-12">
 				<Link
 					to="/"
-					className="inline-flex items-center gap-2 min-h-10 sm:min-h-7 text-xs text-white/80 hover:text-white transition-colors duration-150"
+					className="inline-flex items-center gap-2 min-h-11 lg:min-h-7 text-xs text-white/80 hover:text-white transition-colors duration-150"
 				>
 					<ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
 					<span>Projects</span>
@@ -42,10 +41,10 @@ function AboutPage() {
 							Robotics &amp; Design
 						</h1>
 
-						<div className="flex flex-col gap-4 text-sm leading-[1.7] text-white/85 [text-wrap:pretty]">
+						<div className="flex flex-col gap-4 max-w-[60ch] text-sm leading-[1.7] text-white/85 [text-wrap:pretty]">
 							<p>Mechanical Engineering at UCL (via Tufts University).</p>
 							<p>
-								Previously built the agent harness behind{" "}
+								I built the agent harness behind{" "}
 								<a
 									href="https://interfere.com"
 									target="_blank"
@@ -62,10 +61,8 @@ function AboutPage() {
 									/>
 									<span>Interfere</span>
 								</a>
-								&apos;s self-healing software — durable agent execution in
-								production, resume semantics, bounded fan-out, and investigation
-								timelines. Before that, AWS infra, growth engineering, and
-								full-stack development at{" "}
+								&apos;s self-healing software. Before that, I worked on AWS
+								infrastructure and growth engineering at{" "}
 								<a
 									href="https://delphi.ai"
 									target="_blank"
@@ -113,8 +110,6 @@ function AboutPage() {
 								<ArrowUpRight className="w-3.5 h-3.5" />
 							</a>
 						</div>
-
-						<NowPlaying />
 					</div>
 				</div>
 			</div>

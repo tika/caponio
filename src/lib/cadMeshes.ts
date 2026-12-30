@@ -350,221 +350,69 @@ class MeshBuilder {
 	}
 }
 
-function buildOpenDose(): CadMesh {
+// Illustration of the quadruped in the CANIS simulation, facing -X.
+// Leg joints are staggered to capture a mid-stride pose from the aisle walk.
+function buildCanis(): CadMesh {
 	const m = new MeshBuilder();
-	// Knurled cylindrical outer chassis
-	m.addRing([0, -0.1, 0], 0.92, 0.72, 0.72, 36, [0, 0, 0], 2);
-	// Lower base plate
-	m.addCylinder([0, -0.44, 0], 0.92, 0.88, 0.08, 36);
-	// Top captive flange ring
-	m.addRing([0, 0.3, 0], 0.96, 0.64, 0.1, 36);
-	// 4 countersunk M3 fastener bores on top flange
-	for (let i = 0; i < 4; i++) {
-		const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-		m.addCylinder(
-			[Math.cos(a) * 0.8, 0.355, Math.sin(a) * 0.8],
-			0.055,
-			0.055,
-			0.03,
-			12,
-		);
-	}
-	// Central eccentric rotor + 3 dosing rollers
-	m.addCylinder([0, 0.12, 0], 0.32, 0.32, 0.34, 24);
-	m.addBox([0, 0.3, 0], [0.22, 0.03, 0.04]); // coin-slotted fastener
-	for (let i = 0; i < 3; i++) {
-		const a = (i / 3) * Math.PI * 2 + 0.3;
-		m.addCylinder(
-			[Math.cos(a) * 0.44, 0.16, Math.sin(a) * 0.44],
-			0.15,
-			0.15,
-			0.28,
-			18,
-		);
-	}
-	// Dual side compression port barbs
-	m.addCylinder([1.15, -0.05, 0.14], 0.08, 0.08, 0.56, 14, [0, 0, Math.PI / 2]);
-	m.addCylinder([1.15, -0.05, -0.14], 0.08, 0.08, 0.56, 14, [
-		0,
-		0,
-		Math.PI / 2,
-	]);
-	return m.build();
-}
-
-function buildJumpingRobot(): CadMesh {
-	const m = new MeshBuilder();
-	// Top brushless actuator head
-	m.addCylinder([0, 0.92, 0], 0.34, 0.34, 0.24, 24, [0, 0, 0], 6);
-	m.addCylinder([0, 0.72, 0], 0.14, 0.14, 0.18, 16);
-
-	// Central helical compression spring
-	const helix: Vec3[] = [];
-	const radii: number[] = [];
-	const turns = 6.5;
-	const steps = 78;
-	for (let i = 0; i <= steps; i++) {
-		const t = i / steps;
-		const a = t * turns * Math.PI * 2;
-		helix.push([Math.cos(a) * 0.15, 0.62 - t * 1.18, Math.sin(a) * 0.15]);
-		radii.push(0.032);
-	}
-	m.addTube(helix, radii, 8, 12, 4);
-
-	// 4-bar articulated leg linkages (left & right symmetric arms)
+	const lateral: Vec3 = [Math.PI / 2, 0, 0];
+	const forward: Vec3 = [0, 0, Math.PI / 2];
+	m.addBox([0, 0.44, 0], [1.76, 0.35, 0.44]);
+	m.addBox([0, 0.595, 0], [1.57, 0.11, 0.46]);
+	m.addBox([0, 0.24, 0], [1.13, 0.075, 0.37]);
+	m.addBox([-0.92, 0.435, 0], [0.12, 0.29, 0.42]);
 	for (const side of [-1, 1]) {
-		// Upper link
-		m.addBox([side * 0.34, 0.48, 0], [0.58, 0.08, 0.1], [0, 0, side * -0.78]);
-		// Knee pivot boss
-		m.addCylinder([side * 0.56, 0.22, 0], 0.09, 0.09, 0.18, 16, [
-			Math.PI / 2,
-			0,
-			0,
-		]);
-		// Lower link to foot
-		m.addBox([side * 0.32, -0.22, 0], [0.92, 0.08, 0.1], [0, 0, side * 0.98]);
-	}
-
-	// Compliant circular elastomer foot pad
-	m.addCylinder([0, -0.76, 0], 0.42, 0.48, 0.12, 28);
-	m.addRing([0, -0.68, 0], 0.26, 0.14, 0.08, 20);
-	return m.build();
-}
-
-function buildEarCuff(): CadMesh {
-	const m = new MeshBuilder();
-	// Sculptural variable-radius C-cuff loft with dorsal crest tapering to inner tip
-	const path: Vec3[] = [];
-	const radii: number[] = [];
-	const steps = 44;
-	for (let i = 0; i <= steps; i++) {
-		const t = i / steps;
-		const theta = -0.35 + t * Math.PI * 1.48;
-		const rMajor = 0.72 + Math.sin(t * Math.PI) * 0.12;
-		const x = Math.cos(theta) * rMajor;
-		const z = Math.sin(theta) * rMajor;
-		const y = Math.sin(t * Math.PI * 1.5) * 0.22 - t * 0.1;
-		path.push([x, y, z]);
-		// Thick sculpted dorsal crest in the middle, sleek taper at both ends
-		const bell = Math.sin(t * Math.PI);
-		radii.push(0.065 + bell * bell * 0.17);
-	}
-	m.addTube(path, radii, 16, 4, 4);
-
-	// Acoustic retention cap at inner tip
-	const tip = path[0];
-	m.addCylinder(
-		[tip[0], tip[1], tip[2]],
-		0.14,
-		0.14,
-		0.06,
-		18,
-		[0.4, 0.2, 0.6],
-	);
-	return m.build();
-}
-
-function buildHapticDial(): CadMesh {
-	const m = new MeshBuilder();
-	// Beveled machined base flange
-	m.addCylinder([0, -0.28, 0], 0.96, 1.02, 0.18, 36);
-	// 12 recessed magnetic detent poles around flange
-	for (let i = 0; i < 12; i++) {
-		const a = (i / 12) * Math.PI * 2;
-		m.addCylinder(
-			[Math.cos(a) * 0.82, -0.18, Math.sin(a) * 0.82],
-			0.04,
-			0.04,
-			0.03,
-			10,
-		);
-	}
-	// Knurled rotary cap
-	m.addCylinder([0, 0.14, 0], 0.68, 0.7, 0.64, 36, [0, 0, 0], 2);
-	// Top chamfer ring + finger dimple
-	m.addRing([0, 0.47, 0], 0.66, 0.56, 0.04, 36);
-	m.addCylinder([0.32, 0.47, 0.14], 0.12, 0.1, 0.04, 16);
-	return m.build();
-}
-
-function buildTendonGripper(): CadMesh {
-	const m = new MeshBuilder();
-	// Palm mounting hub + actuator flange
-	m.addCylinder([0, -0.58, 0], 0.48, 0.52, 0.22, 24, [0, 0, 0], 4);
-	m.addRing([0, -0.44, 0], 0.44, 0.24, 0.1, 24);
-	// 3 radially symmetric 2-segment flexure fingers
-	for (let i = 0; i < 3; i++) {
-		const a = (i / 3) * Math.PI * 2;
-		const ca = Math.cos(a);
-		const sa = Math.sin(a);
-		// Proximal phalanx angled slightly outward
-		m.addBox([ca * 0.46, -0.06, sa * 0.46], [0.14, 0.68, 0.16], [0, -a, -0.22]);
-		// Flexure hinge joint
-		m.addCylinder([ca * 0.52, 0.28, sa * 0.52], 0.075, 0.075, 0.18, 12, [
-			Math.PI / 2,
-			-a,
-			0,
-		]);
-		// Distal tip curving inward to grasp
-		m.addBox([ca * 0.36, 0.56, sa * 0.36], [0.12, 0.54, 0.14], [0, -a, 0.52]);
-		// Tendon line from center pulley to fingertip
-		m.addEdge([ca * 0.14, -0.42, sa * 0.14], [ca * 0.22, 0.78, sa * 0.22]);
-	}
-	return m.build();
-}
-
-function buildImuPod(): CadMesh {
-	const m = new MeshBuilder();
-	// Low-profile CNC aluminum enclosure
-	m.addBox([0, -0.08, 0], [1.32, 0.26, 0.96]);
-	// 4 corner M2.5 mounting bores
-	for (const sx of [-1, 1]) {
-		for (const sz of [-1, 1]) {
-			m.addCylinder([sx * 0.54, 0.06, sz * 0.36], 0.06, 0.06, 0.03, 12);
+		m.addBox([0, 0.66, side * 0.175], [1.28, 0.025, 0.026]);
+		m.addBox([0, 0.422, side * 0.23], [0.91, 0.24, 0.025]);
+		m.addCylinder([-0.99, 0.46, side * 0.108], 0.072, 0.072, 0.05, 28, forward);
+		m.addCylinder([-1.02, 0.46, side * 0.108], 0.044, 0.044, 0.02, 24, forward);
+		for (const end of [-1, 1]) {
+			const hip = end * 0.67;
+			const stride = side * end * 0.047;
+			const knee = hip + 0.26 + stride;
+			const foot = hip - 0.055 + stride * 1.65;
+			const jointZ = side * 0.33;
+			m.addCylinder([hip, 0.425, jointZ], 0.17, 0.17, 0.23, 30, lateral);
+			m.addCylinder([hip, 0.425, side * 0.45], 0.11, 0.11, 0.028, 28, lateral);
+			m.addCylinder([hip, 0.425, side * 0.47], 0.068, 0.068, 0.02, 24, lateral);
+			m.addTube(
+				[
+					[hip, 0.43, jointZ],
+					[hip + 0.05, 0.28, jointZ],
+					[knee, -0.07, jointZ],
+				],
+				[0.138, 0.13, 0.072],
+				16,
+				0,
+				4,
+			);
+			m.addCylinder([knee, -0.07, jointZ], 0.082, 0.082, 0.165, 24, lateral);
+			m.addCylinder(
+				[knee, -0.07, side * 0.424],
+				0.043,
+				0.043,
+				0.03,
+				20,
+				lateral,
+			);
+			m.addTube(
+				[
+					[knee, -0.07, jointZ],
+					[knee - 0.11, -0.24, jointZ],
+					[foot, -0.65, jointZ],
+				],
+				[0.058, 0.047, 0.026],
+				12,
+				0,
+				4,
+			);
+			m.addCylinder([foot, -0.66, jointZ], 0.04, 0.048, 0.075, 16);
 		}
 	}
-	// Primary 9-DOF IMU & MCU packages on top
-	m.addBox([-0.14, 0.14, -0.04], [0.56, 0.18, 0.48]);
-	m.addBox([0.36, 0.11, 0.16], [0.28, 0.12, 0.28]);
-	// Orthogonal 3-axis inertial triad
-	m.addEdge([-0.14, 0.23, -0.04], [-0.14, 0.92, -0.04]); // Z
-	m.addEdge([-0.14, 0.23, -0.04], [0.56, 0.23, -0.04]); // X
-	m.addEdge([-0.14, 0.23, -0.04], [-0.14, 0.23, 0.62]); // Y
-	m.addCylinder([-0.14, 0.94, -0.04], 0.035, 0.035, 0.035, 10);
 	return m.build();
 }
 
-const MESH_CACHE = new Map<string, CadMesh>();
-
-export function getCadMesh(slug: string): CadMesh {
-	const cached = MESH_CACHE.get(slug);
-	if (cached) return cached;
-
-	let mesh: CadMesh;
-	switch (slug) {
-		case "opendose":
-			mesh = buildOpenDose();
-			break;
-		case "jumping-robot":
-			mesh = buildJumpingRobot();
-			break;
-		case "ear-cuff":
-			mesh = buildEarCuff();
-			break;
-		case "haptic-rotary-dial":
-			mesh = buildHapticDial();
-			break;
-		case "tendon-gripper":
-			mesh = buildTendonGripper();
-			break;
-		case "imu-telemetry-pod":
-			mesh = buildImuPod();
-			break;
-		default:
-			mesh = buildOpenDose();
-	}
-	MESH_CACHE.set(slug, mesh);
-	return mesh;
+export function getCadMesh(slug: string): CadMesh | null {
+	return slug === "canis" ? buildCanis() : null;
 }
 
 /**

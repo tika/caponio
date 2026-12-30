@@ -401,15 +401,15 @@ function BrandPage() {
 								<Suspense
 									fallback={
 										<PlateSprite
-											slug="opendose"
-											alt="OpenDose xerox CAD preview"
+											src="/projects/canis.png"
+											alt="CANIS xerox CAD preview"
 											className="w-full h-full"
 										/>
 									}
 								>
 									<CadTurntable
-										slug="opendose"
-										alt="OpenDose xerox CAD treatment specimen"
+										slug="canis"
+										alt="CANIS xerox CAD treatment specimen"
 										active
 										className="w-full h-full"
 									/>
@@ -589,7 +589,7 @@ function BrandPage() {
 								<span>tabular-nums / 60ch</span>
 							</div>
 							<div className="space-y-2 text-sm text-white">
-								<p>OpenDose / Tika Capon</p>
+								<p>CANIS / Tika Capon</p>
 								<p className="text-white/80 tabular-nums">
 									TC-001 · REV 02 · 2026.03 · 1200×750
 								</p>
@@ -721,6 +721,41 @@ function BrandPage() {
 							</div>
 						</div>
 					</div>
+
+					<figure className="border border-white/25 p-6 space-y-5">
+						<figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/75">
+							<span>Triangular QR / capon.io</span>
+							<a
+								href="https://qrcel.vercel.app/?text=capon.io"
+								className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-white"
+							>
+								QRCel / Jacob Paris
+							</a>
+						</figcaption>
+						<div className="grid grid-cols-1 sm:grid-cols-2">
+							<div
+								className="flex items-center justify-center p-8"
+								style={{ backgroundColor: SURFACE_THEMES.blue.bg }}
+							>
+								<img
+									src="/capon-triangle.png"
+									alt="Three nested diamond patterns set into a triangular field of black and white cells"
+									width={720}
+									height={620}
+									className="w-full max-w-72 h-auto"
+								/>
+							</div>
+							<div className="flex items-center justify-center bg-black p-8">
+								<img
+									src="/capon-triangle.png"
+									alt=""
+									width={720}
+									height={620}
+									className="w-full max-w-72 h-auto invert"
+								/>
+							</div>
+						</div>
+					</figure>
 				</section>
 
 				<div className="cad-hatch h-3 w-full" aria-hidden="true" />

@@ -5,8 +5,10 @@ in public/og/<slug>.png using headless Chrome + real Redaction 35 & Ioskeley Mon
 """
 import base64
 import html
+import json
 import os
 import subprocess
+import sys
 import tempfile
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -18,64 +20,22 @@ def font_b64(filename: str) -> str:
     with open(os.path.join(PUBLIC_DIR, "fonts", filename), "rb") as f:
         return base64.b64encode(f.read()).decode("ascii")
 
-PROJECTS = [
-    {
-        "slug": "opendose",
-        "title": "OpenDose",
-        "date": "March 2026",
-        "summary": "Rotary indexing pill dispenser with radial dosing wells, captive central fastener, and tool-free refill geometry.",
-        "cover": "/projects/opendose-y2k.png",
-    },
-    {
-        "slug": "jumping-robot",
-        "title": "Jumping Robot",
-        "date": "February 2026",
-        "summary": "Spring-loaded articulated leg linkage combining rolling locomotion with high-impulse vertical jumping and compliant landing.",
-        "cover": "/projects/jumping-robot-y2k.png",
-    },
-    {
-        "slug": "ear-cuff",
-        "title": "Ear Cuff",
-        "date": "January 2026",
-        "summary": "Sculptural metallic wearable exploring continuous variable-radius surfacing, anatomical retention, and mirror-finished cast geometry.",
-        "cover": "/projects/ear-cuff-y2k.png",
-    },
-    {
-        "slug": "agent-harness",
-        "title": "Agent Harness",
-        "date": "November 2025",
-        "summary": "Durable agent execution runtime built for Interfere’s self-healing software: deterministic resume semantics and bounded fan-out.",
-        "cover": "/projects/agent-harness-y2k.png",
-    },
-    {
-        "slug": "haptic-rotary-dial",
-        "title": "Haptic Rotary Dial",
-        "date": "September 2025",
-        "summary": "Brushless field-oriented desktop controller with software-defined magnetic detents, machined knurled cap, and 14-bit optical encoder.",
-        "cover": "/projects/tactile-dial-y2k.png",
-    },
-    {
-        "slug": "tendon-gripper",
-        "title": "Tendon Gripper",
-        "date": "June 2025",
-        "summary": "Underactuated three-finger cable-driven end-effector using living flexure hinges for self-centering grasp compliance.",
-        "cover": "/projects/tendon-gripper-y2k.png",
-    },
-    {
-        "slug": "imu-telemetry-pod",
-        "title": "IMU Telemetry Pod",
-        "date": "October 2024",
-        "summary": "Wireless 9-DOF inertial telemetry node for logging joint angular velocity and impact loads on untethered legged prototypes.",
-        "cover": "/projects/imu-mocap-y2k.png",
-    },
-    {
-        "slug": "planar-linkage-solver",
-        "title": "Planar Linkage Solver",
-        "date": "May 2024",
-        "summary": "Browser-based kinematic synthesizer for four-bar and six-bar mechanisms with live coupler-curve tracing and transmission-angle bounds.",
-        "cover": "/projects/kinematics-sim-y2k.png",
-    },
-]
+
+def read_projects():
+    result = subprocess.check_output(
+        [
+            "node",
+            "--input-type=module",
+            "-e",
+            'import { PROJECTS } from "./src/data/projects.ts"; console.log(JSON.stringify(PROJECTS));',
+        ],
+        text=True,
+    )
+    projects = json.loads(result)
+    slugs = set(sys.argv[1:])
+    if slugs - {project["slug"] for project in projects}:
+        sys.exit("Unknown project: " + ", ".join(sorted(slugs - {p["slug"] for p in projects})))
+    return [project for project in projects if not slugs or project["slug"] in slugs]
 
 TEMPLATE = """<!doctype html>
 <html>
@@ -143,9 +103,9 @@ TEMPLATE = """<!doctype html>
     font-size: {title_size}px;
     line-height: 0.96;
     letter-spacing: -0.03em;
-    transform: scaleX(1.18);
+    transform: scaleX(1.38);
     transform-origin: left center;
-    max-width: 390px;
+    max-width: 340px;
   }}
   .summary {{
     font-size: 15.5px;
@@ -184,6 +144,10 @@ TEMPLATE = """<!doctype html>
     mix-blend-mode: screen;
     display: block;
   }}
+  .plate[src$="oscar-logo.svg"] {{
+    filter: brightness(0) invert(1);
+    width: 70%;
+  }}
 </style>
 </head>
 <body>
@@ -191,8 +155,7 @@ TEMPLATE = """<!doctype html>
     <div class="left">
       <div class="eyebrow">
         <img src="{base}/rd-mark.png" alt="" />
-        <span>Tika Capon</span>
-        <span style="opacity:0.55">/</span>
+        {byline}
         <span>{date}</span>
       </div>
       <div class="hero">
@@ -201,7 +164,7 @@ TEMPLATE = """<!doctype html>
       </div>
       <div class="foot">
         <div class="hatch"></div>
-        <div class="url">capon.io/projects/{slug}</div>
+        <div class="url">capon.io{path}</div>
       </div>
     </div>
     <div class="right">
@@ -214,26 +177,37 @@ TEMPLATE = """<!doctype html>
 
 
 def main():
+    projects = read_projects()
+    if not sys.argv[1:]:
+        projects.append({
+            "slug": "",
+            "title": "Tika Capon",
+            "date": "Robotics & Design",
+            "summary": "",
+            "coverImage": next(p["coverImage"] for p in projects if p["slug"] == "canis"),
+        })
     os.makedirs(OUT_DIR, exist_ok=True)
     redaction_b64 = font_b64("Redaction35-Bold.woff2")
     mono_b64 = font_b64("IoskeleyMono-Regular.woff2")
     base_file = f"file://{PUBLIC_DIR}"
     with tempfile.TemporaryDirectory() as tmp:
-        for p in PROJECTS:
-            title_size = 64 if len(p["title"]) <= 15 else 54
+        for p in projects:
+            title_size = 64 if len(p["title"]) <= 15 else 44
             doc = TEMPLATE.format(
                 base=base_file,
                 redaction_b64=redaction_b64,
                 mono_b64=mono_b64,
                 title=html.escape(p["title"]),
+                byline="<span>Tika Capon /</span>" if p["slug"] else "",
                 date=html.escape(p["date"]),
                 summary=html.escape(p["summary"]),
-                slug=p["slug"],
-                cover=p["cover"],
+                path=f"/projects/{p['slug']}" if p["slug"] else "",
+                cover=p["coverImage"],
                 title_size=title_size,
             )
             html_path = os.path.join(tmp, f"{p['slug']}.html")
-            out_path = os.path.join(OUT_DIR, f"{p['slug']}.png")
+            out_path = (os.path.join(OUT_DIR, f"{p['slug']}.png") if p["slug"]
+                        else os.path.join(PUBLIC_DIR, "opengraph-image.png"))
             with open(html_path, "w", encoding="utf-8") as f:
                 f.write(doc)
 
@@ -241,6 +215,7 @@ def main():
                 [
                     CHROME,
                     "--headless=new",
+                    f"--user-data-dir={tmp}/chrome",
                     "--disable-gpu",
                     "--hide-scrollbars",
                     "--force-device-scale-factor=2",

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" fill="none" stroke="white" stroke-width="2">
+<defs>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 9L9 0M8 10L10 8" stroke-width="1.5"/></pattern>
+<pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.7" fill="white" stroke="none"/></pattern>
+</defs>
+<path d="M78 105h24m-12 -12v24"/><path d="M78 645h24m-12 -12v24"/><path d="M1098 105h24m-12 -12v24"/><path d="M1098 645h24m-12 -12v24"/>
+<path stroke-width="3" d="M170 172H470V578H170Z M155 189h-4v408h301 M134 207h-3v408h300"/>
+<path fill="url(#dots)" d="M191 193h258v222H191Z"/>
+<g transform="translate(320 304)" stroke-width="3"><ellipse rx="103" ry="42" transform="rotate(0)"/><ellipse rx="103" ry="42" transform="rotate(9)"/><ellipse rx="103" ry="42" transform="rotate(18)"/><ellipse rx="103" ry="42" transform="rotate(27)"/><ellipse rx="103" ry="42" transform="rotate(36)"/><ellipse rx="103" ry="42" transform="rotate(45)"/><ellipse rx="103" ry="42" transform="rotate(54)"/><ellipse rx="103" ry="42" transform="rotate(63)"/><ellipse rx="103" ry="42" transform="rotate(72)"/><ellipse rx="103" ry="42" transform="rotate(81)"/><ellipse rx="103" ry="42" transform="rotate(90)"/><ellipse rx="103" ry="42" transform="rotate(99)"/><ellipse rx="103" ry="42" transform="rotate(108)"/><ellipse rx="103" ry="42" transform="rotate(117)"/><ellipse rx="103" ry="42" transform="rotate(126)"/><ellipse rx="103" ry="42" transform="rotate(135)"/><ellipse rx="103" ry="42" transform="rotate(144)"/><ellipse rx="103" ry="42" transform="rotate(153)"/><ellipse rx="103" ry="42" transform="rotate(162)"/><ellipse rx="103" ry="42" transform="rotate(171)"/></g>
+<path stroke-width="16" d="M191 451H357 M191 481H423"/>
+<path stroke-width="5" d="M191 520H337 M191 538H307 M191 556H327"/>
+<path stroke-width="2" d="M516 375H675l-26 -26m26 26l-26 26 M516 351h63m-63 48h63" />
+<g stroke-width="3"><path d="M720 208H1060V542H720Z M720 285H1060 M720 332H1060 M720 374H1060 M720 416H1060 M720 458H1060 M720 500H1060
+M769.0 285V542M817.6 285V542M866.2 285V542M914.8 285V542M963.4 285V542M1012.0 285V542"/>
+<path stroke-width="10" d="M757 185v48M1023 185v48"/>
+<path stroke-width="12" d="M810 247h160"/></g>
+<path fill="url(#hatch)" d="M818 332h48v42h-48ZM915 416h48v42h-48ZM769 458h48v42h-48ZM1012 332h48v42h-48Z"/>
+<path fill="white" d="M915 374h48v42h-48Z M866 458h48v42h-48Z"/>
+<path d="M414 517v39m8 -39v39m9 -39v39m4 -39v39m12 -39v39" stroke-width="4"/>
+</svg>

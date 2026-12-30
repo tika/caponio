@@ -30,13 +30,13 @@ const PATTERNS: Record<
 	Exclude<Y2kArchetype, "procedural">,
 	readonly string[]
 > = {
-	// OpenDose — radial dosing ring + center hub
+	// Radial ring with a centre point
 	rotary: ["01110", "10001", "10101", "10001", "01110"],
-	// Jumping Robot — upward kinetic thrust chevron
+	// Upward chevron
 	kinetic: ["00100", "01010", "10101", "00100", "01110"],
-	// Ear Cuff — open continuous C-loop + acoustic dot
+	// Open loop with a centre point
 	orbital: ["01110", "10000", "10010", "10000", "01110"],
-	// Agent Harness — stepped parallel execution bus bars
+	// Stepped parallel bars
 	starburst: ["11100", "00000", "01111", "00000", "11110"],
 	// Wireglobe — orthogonal cross-axis matrix
 	wireglobe: ["00100", "01110", "11011", "01110", "00100"],

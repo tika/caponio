@@ -13,7 +13,8 @@
   "env": {
     "preview": {
       "name": "caponio-preview",
-      "workers_dev": true,
+      "workers_dev": false,
+      "preview_urls": false,
       "routes": [
         { "pattern": "preview.capon.io", "custom_domain": true }
       ]

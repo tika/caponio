@@ -3,7 +3,6 @@ import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChromeAutonomy } from "@/components/ChromeAutonomy";
 import { InteractivePlate } from "@/components/InteractivePlate";
-import { NowPlaying } from "@/components/NowPlaying";
 import { PlateSprite, ProgressiveCadPlate } from "@/components/PlateSprite";
 import { Y2kMark } from "@/components/Y2kMark";
 import type { Project, ProjectCategory } from "@/data/projects";
@@ -19,7 +18,7 @@ type FilterTab = "all" | ProjectCategory;
 
 const TABS: Array<{ id: FilterTab; label: string }> = [
 	{ id: "all", label: "All" },
-	{ id: "hardware", label: "Hardware" },
+	{ id: "hardware", label: "Robotics" },
 	{ id: "software", label: "Software" },
 ];
 
@@ -37,7 +36,6 @@ export function InstrumentLayout({
 }: InstrumentLayoutProps) {
 	const navigate = useNavigate();
 	const [activeIndex, setActiveIndex] = useState(0);
-	const [rdHovered, setRdHovered] = useState(false);
 	const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 	const [mobileActiveSlug, setMobileActiveSlug] = useState<string | null>(null);
 	const [tab, setTab] = useState<FilterTab>("all");
@@ -104,7 +102,8 @@ export function InstrumentLayout({
 				return;
 			}
 
-			if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+			if (e.defaultPrevented || typing || e.metaKey || e.ctrlKey || e.altKey)
+				return;
 
 			if (e.key === "/") {
 				e.preventDefault();
@@ -160,8 +159,13 @@ export function InstrumentLayout({
 			if (!q) return true;
 			return (
 				project.title.toLowerCase().includes(q) ||
-				project.year.toLowerCase().includes(q) ||
-				project.summary.toLowerCase().includes(q)
+				project.date.toLowerCase().includes(q) ||
+				project.summary.toLowerCase().includes(q) ||
+				project.notes.some(
+					(note) =>
+						note.heading.toLowerCase().includes(q) ||
+						note.body.toLowerCase().includes(q),
+				)
 			);
 		});
 	}, [allProjects, tab, query]);
@@ -272,7 +276,7 @@ export function InstrumentLayout({
 									onClick={() => setTab(item.id)}
 									onKeyDown={(e) => handleTabKeyDown(e, idx)}
 									className={[
-										"min-h-9 lg:min-h-7 px-2.5 py-1 active:scale-[0.96] transition-[transform,color] duration-150 cursor-pointer",
+										"min-w-11 min-h-11 lg:min-w-0 lg:min-h-7 px-2.5 py-1 active:scale-[0.96] transition-[transform,color] duration-150 cursor-pointer",
 										active
 											? "silver-plate font-medium"
 											: "text-white/80 hover:text-white",
@@ -287,7 +291,7 @@ export function InstrumentLayout({
 						</span>
 					</div>
 
-					<div className="inline-flex items-center gap-2 border-b border-white/40 focus-within:border-white pb-1 min-h-9 lg:min-h-7 transition-colors duration-150">
+					<div className="inline-flex items-center gap-2 border-b border-white/40 focus-within:border-white pb-1 min-h-11 lg:min-h-7 transition-colors duration-150">
 						<Search
 							aria-hidden="true"
 							className="w-3.5 h-3.5 text-white/75 shrink-0 translate-y-[0.5px]"
@@ -304,9 +308,9 @@ export function InstrumentLayout({
 									setQuery("");
 								}
 							}}
-							placeholder="e.g. OpenDose"
+							placeholder="e.g. OSCAR"
 							aria-label="Filter projects"
-							className="w-32 sm:w-40 bg-transparent text-sm sm:text-xs text-white placeholder:text-white/70 [&::-webkit-search-cancel-button]:hidden"
+							className="min-h-11 lg:min-h-0 w-32 sm:w-40 bg-transparent text-sm sm:text-xs text-white placeholder:text-white/70 [&::-webkit-search-cancel-button]:hidden"
 						/>
 						{query && (
 							<button
@@ -316,7 +320,7 @@ export function InstrumentLayout({
 									filterInputRef.current?.focus();
 								}}
 								aria-label="Clear filter"
-								className="inline-flex items-center justify-center min-w-7 min-h-7 text-white/80 hover:text-white active:scale-[0.96] transition-[transform,color] duration-150 cursor-pointer"
+								className="inline-flex items-center justify-center min-w-11 min-h-11 lg:min-w-7 lg:min-h-7 text-white/80 hover:text-white active:scale-[0.96] transition-[transform,color] duration-150 cursor-pointer"
 							>
 								<X className="w-3.5 h-3.5" aria-hidden="true" />
 							</button>
@@ -351,7 +355,7 @@ export function InstrumentLayout({
 								setTab("all");
 								filterInputRef.current?.focus();
 							}}
-							className="min-h-8 px-2.5 border border-white/35 text-white hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
+							className="min-h-11 lg:min-h-8 px-2.5 border border-white/35 text-white hover:bg-white hover:text-[var(--ground)] transition-colors cursor-pointer"
 						>
 							Clear filters
 						</button>
@@ -391,20 +395,21 @@ export function InstrumentLayout({
 									style={{ animationDelay: `${45 + index * 35}ms` }}
 									className={[
 										"sheet-chunk project-specimen flex flex-col gap-2 group transition-opacity duration-150",
-										isDimmed ? "opacity-40" : "opacity-100",
+										isDimmed ? "opacity-85" : "opacity-100",
 									].join(" ")}
 								>
 									<div className="aspect-[16/10] w-full flex items-center justify-center overflow-hidden">
 										{project.category === "hardware" ? (
 											<ProgressiveCadPlate
 												slug={project.slug}
-												alt={project.title}
+												src={project.coverImage}
+												alt=""
 												active={isHovered || mobileActiveSlug === project.slug}
 											/>
 										) : (
 											<PlateSprite
-												slug={project.slug}
-												alt={project.title}
+												src={project.coverImage}
+												alt=""
 												className="opacity-85 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150"
 											/>
 										)}
@@ -416,9 +421,7 @@ export function InstrumentLayout({
 											archetype={project.mark.archetype}
 											className="w-3.5 h-3.5 shrink-0"
 										/>
-										<span className="font-medium truncate">
-											{project.title}
-										</span>
+										<span className="font-medium">{project.title}</span>
 										<span className="ml-auto text-xs lg:text-[11px] opacity-80 tabular-nums shrink-0">
 											{project.year}
 										</span>
@@ -481,19 +484,15 @@ export function InstrumentLayout({
 						</nav>
 					</div>
 
-					<Link
-						to="/robotics-and-design"
-						onMouseEnter={() => setRdHovered(true)}
-						onMouseLeave={() => setRdHovered(false)}
-						onFocus={() => setRdHovered(true)}
-						onBlur={() => setRdHovered(false)}
-						className="inline-flex items-center gap-0.5 -ml-2.5 -my-1 min-h-10 lg:min-h-0 text-xs sm:text-sm text-white/90 hover:text-white transition-colors duration-150 w-fit group"
-					>
-						<ChromeAutonomy width={52} height={36} excited={rdHovered} />
-						<span className="group-hover:underline underline-offset-4">
-							Robotics &amp; Design
+					<p className="inline-flex items-center gap-2 -ms-1 -my-1 text-xs sm:text-sm text-white/90 w-fit">
+						<span
+							aria-hidden="true"
+							className="inline-flex pointer-events-none"
+						>
+							<ChromeAutonomy width={36} height={36} muted />
 						</span>
-					</Link>
+						Robotics &amp; Design
+					</p>
 
 					<nav
 						aria-label="Primary"
@@ -530,7 +529,7 @@ export function InstrumentLayout({
 					</nav>
 				</header>
 
-				{/* Desktop-only highlighted 4-project selector + Show more toggle */}
+				{/* Desktop-only highlighted project selector + Show more toggle */}
 				<div className="hidden lg:flex flex-col gap-2">
 					<ul
 						aria-hidden={expanded}
@@ -594,8 +593,6 @@ export function InstrumentLayout({
 							{expanded ? "Esc" : "P"}
 						</kbd>
 					</button>
-
-					<NowPlaying />
 				</div>
 			</div>
 
@@ -612,9 +609,6 @@ export function InstrumentLayout({
 						{/* Mobile / tablet: show all projects directly with zero highlight switcher */}
 						<div className="lg:hidden flex flex-col gap-6">
 							{renderSpecimenGrid()}
-							<div className="pt-2">
-								<NowPlaying />
-							</div>
 						</div>
 
 						{/* Desktop: iconic single-plate stage */}
@@ -628,14 +622,15 @@ export function InstrumentLayout({
 										<div className="aspect-[16/10] w-full flex items-center justify-center">
 											<ProgressiveCadPlate
 												slug={current.slug}
-												alt={current.title}
+												src={current.coverImage}
+												alt={current.coverAlt}
 												active={false}
 											/>
 										</div>
 									) : (
 										<InteractivePlate
 											src={current.coverImage}
-											alt={current.title}
+											alt={current.coverAlt}
 											callouts={current.callouts}
 										/>
 									)}

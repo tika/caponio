@@ -2,7 +2,7 @@
 """
 Plate Callout Calibrator (1200x750 coordinate space)
 Usage:
-  python3 scripts/calibrate-plate.py public/projects/agent-harness-y2k.png [--out /tmp/plate-grid.png]
+  python3 scripts/calibrate-plate.py public/projects/canis.png [--out /tmp/plate-grid.png]
 
 Prints exact 1200x750 bounding boxes of dense ink clusters in a plate image and
 renders a labeled 100px coordinate-grid overlay PNG so agents can position

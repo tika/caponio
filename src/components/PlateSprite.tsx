@@ -1,23 +1,6 @@
 import type { ComponentType } from "react";
 import { useCallback, useEffect, useState } from "react";
 
-/**
- * Single crisp WebP sprite sheet containing all 8 project plates in a 4x2 grid
- * (1 HTTP request for instant first-ever paint before 3D hydrates).
- */
-export const PLATES_SPRITE_URL = "/projects/plates-sprite.webp";
-
-const SPRITE_INDEX: Record<string, [number, number]> = {
-	opendose: [0, 0],
-	"jumping-robot": [1, 0],
-	"ear-cuff": [2, 0],
-	"agent-harness": [3, 0],
-	"haptic-rotary-dial": [0, 1],
-	"tendon-gripper": [1, 1],
-	"imu-telemetry-pod": [2, 1],
-	"planar-linkage-solver": [3, 1],
-};
-
 interface CadTurntableProps {
 	slug: string;
 	alt: string;
@@ -44,48 +27,32 @@ function loadCadTurntable(): Promise<ComponentType<CadTurntableProps>> {
 }
 
 interface PlateSpriteProps {
-	slug: string;
+	src: string;
 	alt: string;
 	className?: string;
 }
 
-/**
- * Zero-JS frame-0 project plate rendered directly from the preloaded
- * single WebP sprite sheet (1 HTTP request for all 8 projects).
- */
-export function PlateSprite({ slug, alt, className = "" }: PlateSpriteProps) {
-	const [col, row] = SPRITE_INDEX[slug] ?? [0, 0];
-	const posX = (col / 3) * 100;
-	const posY = row * 100;
-
+/** The same plate serves as a thumbnail and a fallback on devices without WebGL2. */
+export function PlateSprite({ src, alt, className = "" }: PlateSpriteProps) {
 	return (
-		<div
-			role="img"
-			aria-label={alt}
-			className={`w-full h-full select-none pointer-events-none ${className}`}
-			style={{
-				backgroundImage: `url(${PLATES_SPRITE_URL})`,
-				backgroundSize: "400% 200%",
-				backgroundPosition: `${posX}% ${posY}%`,
-				backgroundRepeat: "no-repeat",
-			}}
+		<img
+			src={src}
+			alt={alt}
+			width={1200}
+			height={750}
+			draggable={false}
+			className={`w-full h-full object-contain select-none pointer-events-none ${className}`}
 		/>
 	);
 }
 
-interface ProgressiveCadPlateProps {
+interface ProgressiveCadPlateProps extends PlateSpriteProps {
 	slug: string;
-	alt: string;
 	active: boolean;
-	className?: string;
 }
 
-/**
- * First-ever cold load: paints instantly from the preloaded WebP sprite sheet,
- * downloads the code-split 3D CadTurntable chunk on idle/hover, and swaps in once.
- * Every subsequent switch/navigation: mounts CadTurntable synchronously (zero flash).
- */
 export function ProgressiveCadPlate({
+	src,
 	slug,
 	alt,
 	active,
@@ -93,7 +60,7 @@ export function ProgressiveCadPlate({
 }: ProgressiveCadPlateProps) {
 	const [Turntable, setTurntable] =
 		useState<ComponentType<CadTurntableProps> | null>(() => cachedCadTurntable);
-	const [ready, setReady] = useState(() => cachedCadTurntable !== null);
+	const [ready, setReady] = useState(false);
 
 	useEffect(() => {
 		if (Turntable) return;
@@ -143,25 +110,18 @@ export function ProgressiveCadPlate({
 		setReady(true);
 	}, []);
 
-	// Once 3D is cached in memory, render it directly with zero sprite flash
-	if (Turntable && ready) {
-		return (
-			<div className={`relative w-full h-full ${className}`}>
-				<Turntable slug={slug} alt={alt} active={active} />
-			</div>
-		);
-	}
-
 	return (
 		<div className={`relative w-full h-full ${className}`}>
-			<PlateSprite slug={slug} alt={alt} className="absolute inset-0" />
+			{!ready && (
+				<PlateSprite src={src} alt={alt} className="absolute inset-0" />
+			)}
 			{Turntable && (
 				<Turntable
 					slug={slug}
-					alt={alt}
+					alt={ready ? alt : ""}
 					active={active}
 					onReady={handleReady}
-					className="relative opacity-0"
+					className={ready ? "" : "opacity-0"}
 				/>
 			)}
 		</div>

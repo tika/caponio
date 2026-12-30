@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as BrandRouteImport } from './routes/brand'
-import { Route as RoboticsAndDesignRouteImport } from './routes/robotics-and-design'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects/$slug'
 import { Route as TilIndexRouteImport } from './routes/til/index'
@@ -31,11 +30,6 @@ const AboutRoute = AboutRouteImport.update({
 const BrandRoute = BrandRouteImport.update({
   id: '/brand',
   path: '/brand',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RoboticsAndDesignRoute = RoboticsAndDesignRouteImport.update({
-  id: '/robotics-and-design',
-  path: '/robotics-and-design',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
@@ -63,7 +57,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/brand': typeof BrandRoute
-  '/robotics-and-design': typeof RoboticsAndDesignRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/til/rss.xml': typeof TilRssDotxmlRoute
   '/projects/': typeof ProjectsIndexRoute
@@ -73,7 +66,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/brand': typeof BrandRoute
-  '/robotics-and-design': typeof RoboticsAndDesignRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/til/rss.xml': typeof TilRssDotxmlRoute
   '/projects': typeof ProjectsIndexRoute
@@ -84,7 +76,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/brand': typeof BrandRoute
-  '/robotics-and-design': typeof RoboticsAndDesignRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/til/rss.xml': typeof TilRssDotxmlRoute
   '/projects/': typeof ProjectsIndexRoute
@@ -96,7 +87,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/brand'
-    | '/robotics-and-design'
     | '/projects/$slug'
     | '/til/rss.xml'
     | '/projects/'
@@ -106,7 +96,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/brand'
-    | '/robotics-and-design'
     | '/projects/$slug'
     | '/til/rss.xml'
     | '/projects'
@@ -116,7 +105,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/brand'
-    | '/robotics-and-design'
     | '/projects/$slug'
     | '/til/rss.xml'
     | '/projects/'
@@ -127,7 +115,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   BrandRoute: typeof BrandRoute
-  RoboticsAndDesignRoute: typeof RoboticsAndDesignRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   TilRssDotxmlRoute: typeof TilRssDotxmlRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
@@ -155,13 +142,6 @@ declare module '@tanstack/react-router' {
       path: '/brand'
       fullPath: '/brand'
       preLoaderRoute: typeof BrandRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/robotics-and-design': {
-      id: '/robotics-and-design'
-      path: '/robotics-and-design'
-      fullPath: '/robotics-and-design'
-      preLoaderRoute: typeof RoboticsAndDesignRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/': {
@@ -199,7 +179,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   BrandRoute: BrandRoute,
-  RoboticsAndDesignRoute: RoboticsAndDesignRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   TilRssDotxmlRoute: TilRssDotxmlRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,

@@ -11,10 +11,10 @@ export interface ProjectLink {
 }
 
 export interface ProjectMedia {
-	type: "image" | "video";
+	view: "closeup" | "screen" | "phone" | "frame";
 	src: string;
 	alt: string;
-	caption?: string;
+	caption: string;
 }
 
 export type CalloutShape =
@@ -39,6 +39,7 @@ export interface ProjectNote {
 	id?: string;
 	heading: string;
 	body: string;
+	galleryAfter?: boolean;
 }
 
 export function getNoteId(note: ProjectNote): string {
@@ -59,477 +60,310 @@ export interface Project {
 	category: ProjectCategory;
 	featured?: boolean;
 	summary: string;
+	context: { name: string; href: string };
+	intro: string;
 	coverImage: string;
+	coverAlt: string;
 	mark: {
 		seed: string;
 		archetype?: Y2kArchetype;
 	};
 	callouts?: ProjectCallout[];
-	media?: ProjectMedia[];
+	media: [ProjectMedia, ...ProjectMedia[]];
 	notes: ProjectNote[];
 	links: ProjectLink[];
 }
 
 export const PROJECTS: Project[] = [
 	{
-		slug: "opendose",
-		title: "OpenDose",
-		year: "2026",
-		date: "March 2026",
-		category: "hardware",
-		featured: true,
-		coverImage: "/projects/opendose-y2k.png",
-		mark: { seed: "opendose", archetype: "rotary" },
-		summary:
-			"Rotary indexing pill dispenser with radial dosing wells, captive central fastener, and tool-free refill geometry.",
-		callouts: [
-			{
-				id: "flange",
-				label: "Captive flange",
-				shape: { ellipse: [598, 332, 196, 112] },
-				side: "left",
-				noteId: "serviceable-enclosure",
-			},
-			{
-				id: "housing",
-				label: "Knurled chassis",
-				shape: {
-					path: "M 402,342 A 196,112 0 0 0 794,342 L 794,458 A 196,112 0 0 1 402,458 Z",
-					anchor: [502, 502],
-				},
-				side: "left",
-				elbow: [298, 560],
-				noteId: "serviceable-enclosure",
-			},
-			{
-				id: "track",
-				label: "Dosing channel",
-				shape: { ellipse: [600, 332, 136, 78] },
-				side: "left",
-				elbow: [300, 182],
-				noteId: "tactile-indexing",
-			},
-			{
-				id: "rotor",
-				label: "Central rotor",
-				shape: {
-					path: "M 548,295 C 548,274 590,264 620,264 C 668,264 686,282 686,304 C 686,326 668,342 652,344 L 652,374 C 652,390 600,394 600,374 L 600,350 C 570,352 544,344 544,332 L 544,348 C 544,362 490,362 490,342 L 490,310 C 490,290 526,288 548,295 Z",
-					anchor: [614, 298],
-				},
-				side: "right",
-				elbow: [768, 172],
-				noteId: "tactile-indexing",
-			},
-			{
-				id: "barbs",
-				label: "Port manifold",
-				shape: {
-					path: "M 758,334 L 898,412 L 888,430 L 748,352 Z",
-					anchor: [824, 382],
-				},
-				side: "right",
-				elbow: [942, 304],
-			},
-		],
-		notes: [
-			{
-				heading: "Tactile Indexing",
-				body: "Each dosing well is chamfered to guide pills cleanly into the drop chute while radial ribs stiffen the thin-walled wheel without adding rotational inertia.",
-			},
-			{
-				heading: "Serviceable Enclosure",
-				body: "A single coin-slotted central fastener locks the carousel onto the drive shaft, letting the entire tray lift out for cleaning and refilling in seconds.",
-			},
-		],
-		links: [
-			{
-				label: "Assembly drawing",
-				href: "https://capon.io/projects/opendose",
-				kind: "pdf",
-			},
-			{
-				label: "Bench test clip",
-				href: "https://x.com/iocapon",
-				kind: "video",
-			},
-			{
-				label: "STEP assembly",
-				href: "https://github.com/tika",
-				kind: "cad",
-			},
-		],
-	},
-	{
-		slug: "jumping-robot",
-		title: "Jumping Robot",
-		year: "2026",
-		date: "February 2026",
-		category: "hardware",
-		featured: true,
-		coverImage: "/projects/jumping-robot-y2k.png",
-		mark: { seed: "jumping-robot-v1", archetype: "kinetic" },
-		summary:
-			"Spring-loaded articulated leg linkage combining rolling locomotion with high-impulse vertical jumping and compliant landing.",
-		callouts: [
-			{
-				id: "actuator",
-				label: "Actuator head",
-				shape: {
-					path: "M 524,186 A 76,44 0 1 1 676,186 L 676,244 A 76,44 0 0 1 524,244 Z",
-					anchor: [638, 184],
-				},
-				side: "right",
-				elbow: [786, 144],
-			},
-			{
-				id: "spring",
-				label: "Helical spring",
-				shape: {
-					path: "M 564,268 C 564,254 636,254 636,268 L 636,512 C 636,526 564,526 564,512 Z",
-					anchor: [626, 392],
-				},
-				side: "right",
-				elbow: [806, 344],
-				noteId: "elastic-energy-storage",
-			},
-			{
-				id: "linkage",
-				label: "Four-bar linkage",
-				shape: {
-					path: "M 548,220 L 456,296 C 434,310 436,338 460,342 L 560,536 L 578,526 L 478,326 L 562,238 Z",
-					anchor: [462, 316],
-				},
-				side: "left",
-				elbow: [288, 250],
-				noteId: "elastic-energy-storage",
-			},
-			{
-				id: "knee",
-				label: "Trailing knee",
-				shape: {
-					path: "M 642,272 L 758,464 C 774,484 756,512 732,504 L 642,566 L 630,548 L 724,482 L 626,284 Z",
-					anchor: [738, 480],
-				},
-				side: "right",
-				elbow: [876, 466],
-				noteId: "field-repairable-pivots",
-			},
-			{
-				id: "foot",
-				label: "Compliant foot",
-				shape: { ellipse: [600, 588, 96, 54] },
-				side: "left",
-				elbow: [338, 606],
-			},
-		],
-		notes: [
-			{
-				heading: "Elastic Energy Storage",
-				body: "The linkage geometry amplifies spring compression near full crouch while keeping the wheel axle vertically aligned during takeoff and touchdown.",
-			},
-			{
-				heading: "Field-Repairable Pivots",
-				body: "All joints use standardized socket-head shoulder hardware with recessed nut pockets so damaged links swap out on the bench with a single hex key.",
-			},
-		],
-		links: [
-			{
-				label: "High-speed jump test",
-				href: "https://x.com/iocapon",
-				kind: "video",
-			},
-			{
-				label: "Linkage & spring analysis",
-				href: "https://capon.io/projects/jumping-robot",
-				kind: "pdf",
-			},
-			{
-				label: "Firmware & CAD repo",
-				href: "https://github.com/tika",
-				kind: "repo",
-			},
-		],
-	},
-	{
-		slug: "ear-cuff",
-		title: "Ear Cuff",
-		year: "2026",
-		date: "January 2026",
-		category: "hardware",
-		featured: true,
-		coverImage: "/projects/ear-cuff-y2k.png",
-		mark: { seed: "ear-cuff-orbital", archetype: "orbital" },
-		summary:
-			"Sculptural metallic wearable exploring continuous variable-radius surfacing, anatomical retention, and mirror-finished cast geometry.",
-		callouts: [
-			{
-				id: "crest",
-				label: "Dorsal crest",
-				shape: {
-					path: "M 522,422 C 600,446 700,446 730,414 C 748,392 736,368 712,356 L 766,326 C 824,358 844,418 814,468 C 778,522 652,534 510,492 Z",
-					anchor: [744, 434],
-				},
-				side: "right",
-				elbow: [894, 386],
-				noteId: "curvature-specular-flow",
-			},
-			{
-				id: "bridge",
-				label: "Helix return",
-				shape: {
-					path: "M 596,314 C 604,284 636,282 678,292 C 724,304 760,322 778,348 L 726,374 C 708,354 676,342 630,338 C 602,336 592,328 596,314 Z",
-					anchor: [648, 314],
-				},
-				side: "right",
-				elbow: [824, 214],
-				noteId: "curvature-specular-flow",
-			},
-			{
-				id: "mesh",
-				label: "Acoustic mesh",
-				shape: { ellipse: [458, 420, 34, 34] },
-				side: "left",
-				elbow: [274, 488],
-			},
-			{
-				id: "tip",
-				label: "Retention tip",
-				shape: { ellipse: [426, 368, 36, 28] },
-				side: "left",
-				elbow: [260, 258],
-				noteId: "non-piercing-ergonomics",
-			},
-		],
-		notes: [
-			{
-				heading: "Curvature & Specular Flow",
-				body: "Sculpted with uninterrupted G3 surface transitions so light runs cleanly from the thick dorsal crest down to the razor-tapered inner tip.",
-			},
-			{
-				heading: "Non-Piercing Ergonomics",
-				body: "Calibrated across multiple ear-scan profiles so the cuff seats securely with distributed contact pressure and zero pinching.",
-			},
-		],
-		links: [
-			{
-				label: "Fit study & scan notes",
-				href: "https://capon.io/projects/ear-cuff",
-				kind: "pdf",
-			},
-			{
-				label: "Turntable render",
-				href: "https://x.com/iocapon",
-				kind: "video",
-			},
-			{
-				label: "Casting mesh",
-				href: "https://github.com/tika",
-				kind: "cad",
-			},
-		],
-	},
-	{
-		slug: "agent-harness",
-		title: "Agent Harness",
-		year: "2025",
-		date: "November 2025",
+		slug: "oscar-radio",
+		title: "OSCAR Radio",
+		year: "2023",
+		date: "2023",
 		category: "software",
 		featured: true,
-		coverImage: "/projects/agent-harness-y2k.png",
-		mark: { seed: "agent-harness-trace", archetype: "starburst" },
+		coverImage: "/projects/oscar-logo.svg",
+		coverAlt: "OSCAR Radio’s wordmark.",
+		mark: { seed: "oscar-radio", archetype: "rotary" },
 		summary:
-			"Durable agent execution runtime built for Interfere’s self-healing software: deterministic resume semantics, bounded fan-out, and investigation timelines.",
+			"The live player, programme schedule and archive for Oundle School’s student radio station.",
+		context: {
+			name: "Oundle School",
+			href: "https://www.oundleschool.org.uk/",
+		},
+		intro:
+			"I built the website for OSCAR Radio, the student station at Oundle School. You can listen live, check the weekly schedule or find a recording by searching for a friend who was on air.",
+		notes: [
+			{
+				id: "on-air",
+				heading: "Finding a show by its host",
+				body: "At Oundle School, students take turns presenting shows and running the desk at OSCAR Radio. If you missed a friend’s broadcast, you might know who was on air and have no idea what the show was called. I built the station website so you could find an episode either way.",
+				galleryAfter: true,
+			},
+			{
+				id: "credits",
+				heading: "Who was behind the mic?",
+				body: "The same student might host one episode and work as a technician on the next. I attached credits to each episode so both jobs show up on their profile. From there, a listener can pick a recording and play it back.",
+			},
+			{
+				id: "archive",
+				heading: "From schedule to archive",
+				body: "During a broadcast season, the weekly schedule shows what’s coming up and the live player carries the station feed. Once a recording is available, the episode keeps its original date and credits in the archive. You can find it again by searching for the show or a host.",
+			},
+		],
+		media: [
+			{
+				view: "closeup",
+				src: "/projects/oscar-archive.jpg",
+				alt: "OSCAR’s searchable archive with cover art for student radio shows.",
+				caption: "Show archive",
+			},
+			{
+				view: "frame",
+				src: "/projects/oscar-episode.jpg",
+				alt: "Episode page with a Listen button and separate credits for hosts and technicians.",
+				caption: "Episode credits",
+			},
+			{
+				view: "frame",
+				src: "/projects/oscar-season.jpg",
+				alt: "The November broadcast schedule grouped by day.",
+				caption: "Season schedule",
+			},
+			{
+				view: "frame",
+				src: "/projects/oscar-home.jpg",
+				alt: "The station’s red and white home page with the player between broadcasts.",
+				caption: "Radio player",
+			},
+		],
+		links: [
+			{
+				label: "Visit OSCAR Radio",
+				href: "https://oscar-radio.org/",
+				kind: "web",
+			},
+			{
+				label: "Explore the archive",
+				href: "https://oscar-radio.org/explore",
+				kind: "web",
+			},
+		],
+	},
+	{
+		slug: "history-day",
+		title: "Massachusetts History Day",
+		year: "2026",
+		date: "2025 / 2026",
+		category: "software",
+		featured: true,
+		coverImage: "/projects/history-day.svg",
+		coverAlt:
+			"Map of Massachusetts drawn from the regional boundaries in the History Day dashboard.",
+		mark: { seed: "history-day", archetype: "wireglobe" },
+		summary:
+			"A dashboard for the Massachusetts Historical Society to see which schools take part in History Day each year.",
 		callouts: [
 			{
-				id: "ingress",
-				label: "Orchestrator",
-				shape: { rect: [128, 258, 170, 198] },
-				side: "top",
-				noteId: "deterministic-recovery",
-			},
-			{
-				id: "workers",
-				label: "Worker lanes",
-				shape: { rect: [400, 152, 514, 412] },
-				side: "top",
-				noteId: "bounded-fan-out",
-			},
-			{
-				id: "timeline",
-				label: "Checkpoint log",
-				shape: { rect: [126, 580, 944, 34] },
+				id: "regions",
+				label: "Regional map",
+				shape: { rect: [396, 157, 248, 232] },
 				side: "bottom",
-				noteId: "deterministic-recovery",
-			},
-			{
-				id: "verifier",
-				label: "Merge verifier",
-				shape: { rect: [996, 286, 86, 146] },
-				side: "top",
-				noteId: "bounded-fan-out",
+				elbow: [610, 479],
+				noteId: "jumbocode",
 			},
 		],
+		context: {
+			name: "JumboCode",
+			href: "https://jumbocode.org/",
+		},
+		intro:
+			"I led design and worked as a design engineer with JumboCode at Tufts. We built a dashboard that helps the Massachusetts Historical Society see which schools take part in History Day each year.",
 		notes: [
 			{
-				heading: "Deterministic Recovery",
-				body: "Every tool call and model step checkpoints into an append-only timeline, allowing interrupted investigations to resume cleanly without duplicating side effects.",
+				id: "jumbocode",
+				heading: "Who takes part in History Day?",
+				body: "A whole class might make History Day projects, while only a few students go on to compete. Counting competition entries alone misses much of the programme. Our JumboCode team built a dashboard for the Massachusetts Historical Society to see how many students took part and which schools they came from.",
+				galleryAfter: true,
 			},
 			{
-				heading: "Bounded Fan-Out",
-				body: "Parallel hypothesis branches run under strict token, latency, and depth budgets so production incident triage stays fast and predictable.",
+				id: "counts",
+				heading: "Two counts for the same year",
+				body: "I led design and worked as a design engineer on the dashboard. We put total participation and competition numbers side by side. Staff can choose a year and see both figures alongside the number of projects, teachers and schools.",
+			},
+			{
+				id: "map",
+				heading: "From a region to a school",
+				body: "I especially enjoyed working on the map with the team. Staff can start with a view of the whole state, filter by year and look up an individual school. They can also export the view as a PDF to share their findings.",
+			},
+		],
+		media: [
+			{
+				view: "screen",
+				src: "/projects/history-day-map.jpg",
+				alt: "Regional map of Massachusetts showing project counts with demonstration data.",
+				caption: "Regional map / Sample data",
+			},
+			{
+				view: "frame",
+				src: "/projects/history-day-dashboard.jpg",
+				alt: "History Day overview comparing projects, teachers, students and schools with demonstration data.",
+				caption: "Dashboard / Sample data",
 			},
 		],
 		links: [
 			{
-				label: "Interfere",
-				href: "https://interfere.com",
-				kind: "web",
-			},
-			{
-				label: "Architecture overview",
-				href: "https://interfere.com",
-				kind: "pdf",
-			},
-		],
-	},
-	{
-		slug: "haptic-rotary-dial",
-		title: "Haptic Rotary Dial",
-		year: "2025",
-		date: "September 2025",
-		category: "hardware",
-		coverImage: "/projects/tactile-dial-y2k.png",
-		mark: { seed: "haptic-dial-bldc", archetype: "rotary" },
-		summary:
-			"Brushless field-oriented desktop controller with software-defined magnetic detents, machined knurled cap, and 14-bit optical encoder.",
-		notes: [
-			{
-				heading: "Programmable Detents",
-				body: "Closed-loop FOC torque control renders crisp mechanical clicks, hard end-stops, and spring return profiles in firmware with zero physical ratchet wear.",
-			},
-			{
-				heading: "Machined Ergonomics",
-				body: "Turned 6061 aluminum housing with low-profile knurling and a recessed finger dimple weighted to glide effortlessly under one finger.",
-			},
-		],
-		links: [
-			{
-				label: "Detent feel demo",
-				href: "https://x.com/iocapon",
-				kind: "video",
-			},
-			{
-				label: "Schematic & BOM",
-				href: "https://github.com/tika",
-				kind: "pdf",
-			},
-			{
-				label: "Firmware repository",
-				href: "https://github.com/tika",
+				label: "View the JumboCode repository",
+				href: "https://github.com/JumboCode/mhd",
 				kind: "repo",
 			},
 		],
 	},
 	{
-		slug: "tendon-gripper",
-		title: "Tendon Gripper",
-		year: "2025",
-		date: "June 2025",
+		slug: "canis",
+		title: "CANIS",
+		year: "2026",
+		date: "November 2026",
 		category: "hardware",
-		coverImage: "/projects/tendon-gripper-y2k.png",
-		mark: { seed: "tendon-gripper-flex", archetype: "triskelion" },
+		featured: true,
+		coverImage: "/projects/canis.png",
+		coverAlt:
+			"CAD illustration of Spot, the quadruped in our CANIS simulation.",
+		mark: { seed: "canis", archetype: "procedural" },
 		summary:
-			"Underactuated three-finger cable-driven end-effector using living flexure hinges for self-centering grasp compliance.",
+			"A simulated Spot that inspects nuclear waste drums and decides when to take a second look.",
+		callouts: [
+			{
+				id: "camera",
+				label: "Inspection camera",
+				shape: { rect: [299, 271, 74, 108] },
+				side: "left",
+				elbow: [215, 241],
+				noteId: "agentverse",
+			},
+		],
+		context: {
+			name: "AgentVerse 2026",
+			href: "https://agentverse.uclai.co.uk/",
+		},
+		intro:
+			"At UCL’s AgentVerse 2026 hackathon, we built a simulation where Spot inspects nuclear waste drums. I wrote the override that makes the robot back away when radiation levels rise too high.",
 		notes: [
 			{
-				heading: "Single-Actuator Compliance",
-				body: "A differential pulley tree equalizes tendon tension across all three fingers so irregular objects wrap evenly without force-torque sensors.",
+				id: "agentverse",
+				heading: "When a shelf hides a drum",
+				body: "A robot can finish a patrol through a nuclear waste store without getting a clear view of every drum. A single rack post can hide a patch of rust. For the robotics track at UCL’s AgentVerse hackathon, we built CANIS to decide when a simulated robot dog should go back for another look.",
+				galleryAfter: true,
 			},
 			{
-				heading: "Zero-Backlash Flexures",
-				body: "Monolithic nylon-12 flexure joints eliminate pin slop and let the fingers survive accidental table collisions cleanly.",
+				id: "inspection",
+				heading: "A second look",
+				body: "We built a warehouse with 420 nuclear waste drums in NVIDIA Isaac Sim. As a simulated Boston Dynamics Spot walked down each aisle, a detector looked for rust and bulges. When the camera couldn’t see enough of a drum, an agent could send Spot to another viewpoint or flag the drum for a person to check.",
+			},
+			{
+				id: "override",
+				heading: "When to stop",
+				body: "I built an override that took priority over the agent. If simulated radiation levels rose above a fixed limit, Spot stopped the patrol and backed away. The inspection log kept track of which drums still needed a visit.",
+			},
+		],
+		media: [
+			{
+				view: "frame",
+				src: "/projects/canis-inspection.jpg",
+				alt: "The simulated camera flags a bulging drum while the inspection log tracks which drums Spot has checked.",
+				caption: "CANIS / Inspection run",
+			},
+			{
+				view: "frame",
+				src: "/projects/canis-hall.png",
+				alt: "Spot standing between rows of drums in the simulated inspection hall.",
+				caption: "Isaac Sim / Early inspection hall",
 			},
 		],
 		links: [
 			{
-				label: "Grasp compliance reel",
-				href: "https://x.com/iocapon",
+				label: "Watch the demo",
+				href: "https://youtu.be/LLFSSkq_OsM",
 				kind: "video",
 			},
 			{
-				label: "Flexure fatigue report",
-				href: "https://capon.io/projects/tendon-gripper",
-				kind: "pdf",
-			},
-			{
-				label: "CAD files",
-				href: "https://github.com/tika",
-				kind: "cad",
-			},
-		],
-	},
-	{
-		slug: "imu-telemetry-pod",
-		title: "IMU Telemetry Pod",
-		year: "2024",
-		date: "October 2024",
-		category: "hardware",
-		coverImage: "/projects/imu-mocap-y2k.png",
-		mark: { seed: "imu-pod-9dof", archetype: "orbital" },
-		summary:
-			"Wireless 9-DOF inertial telemetry node for logging joint angular velocity and impact loads on untethered legged prototypes.",
-		notes: [
-			{
-				heading: "High-Rate Logging",
-				body: "Streams 1 kHz synchronized quaternion and accelerometer packets over 2.4 GHz while buffering peak impact transients to onboard flash.",
-			},
-			{
-				heading: "Clip-On Form Factor",
-				body: "Low-mass CNC enclosure with four M2.5 mounting bores drops directly onto carbon tubes or 3D-printed linkage arms.",
-			},
-		],
-		links: [
-			{
-				label: "Hardware design files",
-				href: "https://github.com/tika",
+				label: "View CANIS on GitHub",
+				href: "https://github.com/tika/canis",
 				kind: "repo",
 			},
-			{
-				label: "Calibration notes",
-				href: "https://capon.io/projects/imu-telemetry-pod",
-				kind: "pdf",
-			},
 		],
 	},
 	{
-		slug: "planar-linkage-solver",
-		title: "Planar Linkage Solver",
-		year: "2024",
-		date: "May 2024",
+		slug: "afterclass",
+		title: "Afterclass",
+		year: "2026",
+		date: "2025 / 2026",
 		category: "software",
-		coverImage: "/projects/kinematics-sim-y2k.png",
-		mark: { seed: "planar-linkage-ik", archetype: "kinetic" },
+		coverImage: "/projects/afterclass.svg",
+		coverAlt: "A club flyer feeding into the Afterclass event calendar.",
+		mark: { seed: "afterclass", archetype: "procedural" },
 		summary:
-			"Browser-based kinematic synthesizer for four-bar and six-bar mechanisms with live coupler-curve tracing and transmission-angle bounds.",
+			"An iOS app for finding club meetings, games and other events at Tufts.",
+		callouts: [
+			{
+				id: "flyer",
+				label: "Flyer upload",
+				shape: { rect: [170, 172, 300, 406] },
+				side: "top",
+				elbow: [405, 87],
+				noteId: "flyers",
+			},
+		],
+		context: { name: "Tufts University", href: "https://www.tufts.edu/" },
+		intro:
+			"I helped build Afterclass, an iPhone app for finding events at Tufts University. Clubs can turn a flyer into a calendar listing, and students can see what’s happening nearby.",
 		notes: [
 			{
-				heading: "Instant Geometry Feedback",
-				body: "Drag ground pivots or link lengths directly to inspect Grashof classification, dead-center singularities, and foot-trajectory loops at 120 fps.",
+				id: "flyers",
+				heading: "What’s happening after class?",
+				body: "At Tufts, I’d check group chats, scroll through Instagram and stop at bulletin boards to find out what was happening on campus. I helped build Afterclass so students could find club meetings and games in the same place.",
+				galleryAfter: true,
 			},
 			{
-				heading: "Direct CAD Export",
-				body: "Exports verified link lengths and pivot coordinates straight to DXF sketch planes for immediate laser-cut or CNC prototyping.",
+				id: "upload",
+				heading: "From flyer to calendar",
+				body: "Clubs already made flyers for Instagram. We let organisers upload that same image to Afterclass. The app pulled out the date, time and location to fill in the event listing, saving them a second round of typing.",
+			},
+			{
+				id: "campus",
+				heading: "Finding something nearby",
+				body: "The daily calendar brings those listings together with the athletics schedule. Students can also browse the campus map or filter the club directory by interest to find a group to join.",
+			},
+		],
+		media: [
+			{
+				view: "phone",
+				src: "/projects/afterclass-map.webp",
+				alt: "Afterclass campus map centred on Tufts University.",
+				caption: "Campus map",
+			},
+			{
+				view: "phone",
+				src: "/projects/afterclass-clubs.webp",
+				alt: "Searchable directory of Tufts student clubs with interest filters.",
+				caption: "Club directory",
+			},
+			{
+				view: "phone",
+				src: "/projects/afterclass-today.webp",
+				alt: "Afterclass Today view with a daily calendar and a link to Discover.",
+				caption: "Daily calendar",
 			},
 		],
 		links: [
 			{
-				label: "Launch interactive solver",
-				href: "https://capon.io/projects/planar-linkage-solver",
+				label: "View on the App Store",
+				href: "https://apps.apple.com/ca/app/afterclass-campus-events/id6758964364",
 				kind: "web",
 			},
 			{
-				label: "Source code",
-				href: "https://github.com/tika",
+				label: "View the public archive",
+				href: "https://github.com/tika/afterclass-pub",
 				kind: "repo",
 			},
 		],

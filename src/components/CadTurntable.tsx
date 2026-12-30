@@ -361,6 +361,7 @@ function getUploadedMesh(r: SharedRenderer, slug: string): UploadedMesh | null {
 
 	const { gl } = r;
 	const data = getCadMesh(slug);
+	if (!data) return null;
 	const triBuf = gl.createBuffer();
 	const edgeBuf = gl.createBuffer();
 	if (!triBuf || !edgeBuf) return null;
@@ -531,6 +532,7 @@ function renderCadFrame(
 	if (!ctx2d) return;
 	ctx2d.clearRect(0, 0, w, h);
 	ctx2d.drawImage(r.canvas, 0, 0, w, h);
+	return true;
 }
 
 interface CadTurntableProps {
@@ -579,14 +581,14 @@ export function CadTurntable({
 				canvas.width = w;
 				canvas.height = h;
 			}
-			renderCadFrame(
+			const rendered = renderCadFrame(
 				canvas,
 				slug,
 				yawRef.current,
 				pitchRef.current,
 				activeRef.current,
 			);
-			if (!readyCalledRef.current) {
+			if (rendered && !readyCalledRef.current) {
 				readyCalledRef.current = true;
 				onReadyRef.current?.();
 			}
@@ -680,7 +682,8 @@ export function CadTurntable({
 		<canvas
 			ref={canvasRef}
 			role="img"
-			aria-label={alt}
+			aria-label={alt || undefined}
+			aria-hidden={!alt}
 			className={`w-full h-full block pointer-events-none ${className}`}
 		/>
 	);

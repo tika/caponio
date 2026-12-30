@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CalloutShape, ProjectCallout } from "@/data/projects";
+import { cn } from "@/lib/utils";
 
 const PLATE_W = 1200;
 const PLATE_H = 750;
@@ -161,8 +162,11 @@ export function InteractivePlate({
 				<svg
 					viewBox={`0 0 ${PLATE_W} ${PLATE_H}`}
 					preserveAspectRatio="xMidYMid meet"
-					className="absolute inset-0 w-full h-full overflow-visible"
-					aria-label={`${alt} interactive CAD assembly`}
+					className={cn(
+						"absolute inset-0 size-full overflow-visible",
+						onSelectPart && "hidden lg:block",
+					)}
+					aria-label="Plate callouts"
 					onMouseLeave={() => setActiveId(null)}
 				>
 					{parts.map(({ callout, d, anchor }) => {
@@ -177,7 +181,7 @@ export function InteractivePlate({
 								role="button"
 								tabIndex={0}
 								aria-label={
-									hasLink ? `${callout.label} — jump to note` : callout.label
+									hasLink ? `${callout.label}, jump to note` : callout.label
 								}
 								className={
 									hasLink
