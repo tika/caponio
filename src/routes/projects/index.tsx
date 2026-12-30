@@ -14,10 +14,16 @@ export const Route = createFileRoute("/projects/")({
 
 function ProjectsIndexRoute() {
 	return (
-		<InstrumentLayout
-			projects={FEATURED_PROJECTS}
-			allProjects={PROJECTS}
-			defaultExpanded
-		/>
+		<div className="relative blue-ground min-h-dvh">
+			<div
+				aria-hidden="true"
+				className="film-grain pointer-events-none fixed inset-0 z-40 opacity-[0.06] mix-blend-overlay"
+			/>
+			<InstrumentLayout
+				projects={FEATURED_PROJECTS}
+				allProjects={PROJECTS}
+				defaultExpanded
+			/>
+		</div>
 	);
 }

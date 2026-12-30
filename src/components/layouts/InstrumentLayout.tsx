@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChromeAutonomy } from "@/components/ChromeAutonomy";
@@ -22,6 +22,10 @@ const TABS: Array<{ id: FilterTab; label: string }> = [
 	{ id: "software", label: "Software" },
 ];
 
+// Preserve the selected home project across `/` <-> `/projects` route switches
+// so toggling "Show more" / "Show less" never jumps back to index 0.
+let lastActiveIndex = 0;
+
 /**
  * Single-Screen Asymmetric Blueprint Instrument (#002FFF)
  * Left column anchors Redaction 35 wordmark (top-left) and 5×5 dot-matrix
@@ -35,7 +39,11 @@ export function InstrumentLayout({
 	defaultExpanded = false,
 }: InstrumentLayoutProps) {
 	const navigate = useNavigate();
-	const [activeIndex, setActiveIndex] = useState(0);
+	const router = useRouter();
+	const [activeIndex, setActiveIndexState] = useState(() =>
+		Math.min(lastActiveIndex, Math.max(0, projects.length - 1)),
+	);
+	const [expanded, setExpandedState] = useState(defaultExpanded);
 	const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 	const [mobileActiveSlug, setMobileActiveSlug] = useState<string | null>(null);
 	const [tab, setTab] = useState<FilterTab>("all");
@@ -45,7 +53,21 @@ export function InstrumentLayout({
 	const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 	const cardRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
 	const focusFilterOnExpandRef = useRef(false);
-	const expanded = defaultExpanded;
+
+	useEffect(() => {
+		setExpandedState(defaultExpanded);
+	}, [defaultExpanded]);
+
+	const setActiveIndex = useCallback(
+		(next: number | ((prev: number) => number)) => {
+			setActiveIndexState((prev) => {
+				const resolved = typeof next === "function" ? next(prev) : next;
+				lastActiveIndex = resolved;
+				return resolved;
+			});
+		},
+		[],
+	);
 
 	const setExpanded = useCallback(
 		(next: boolean, focusFilter = false) => {
@@ -53,6 +75,7 @@ export function InstrumentLayout({
 			if (next && !expanded) {
 				playVaultOpen();
 			}
+			setExpandedState(next);
 			void navigate({ to: next ? "/projects" : "/" });
 		},
 		[expanded, navigate],
@@ -63,7 +86,7 @@ export function InstrumentLayout({
 		(delta: number) => {
 			setActiveIndex((i) => (i + delta + projects.length) % projects.length);
 		},
-		[projects.length],
+		[projects.length, setActiveIndex],
 	);
 
 	useEffect(() => {
@@ -254,7 +277,7 @@ export function InstrumentLayout({
 			aria-label="All projects"
 			className="relative flex flex-col lg:min-h-0 lg:overflow-hidden min-w-0"
 		>
-			<div className="sheet-chunk shrink-0 flex flex-col gap-4 pb-5">
+			<div className="shrink-0 flex flex-col gap-4 pb-5">
 				<div className="flex flex-wrap items-center justify-between gap-4 text-xs">
 					<div
 						role="tablist"
@@ -362,7 +385,7 @@ export function InstrumentLayout({
 					</div>
 				) : (
 					<div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-10 pb-8 pt-2">
-						{filtered.map((project, index) => {
+						{filtered.map((project) => {
 							const isHovered = hoveredSlug === project.slug;
 							const isDimmed = hoveredSlug !== null && !isHovered;
 							return (
@@ -392,9 +415,8 @@ export function InstrumentLayout({
 											prev === project.slug ? null : prev,
 										);
 									}}
-									style={{ animationDelay: `${45 + index * 35}ms` }}
 									className={[
-										"sheet-chunk project-specimen flex flex-col gap-2 group transition-opacity duration-150",
+										"project-specimen flex flex-col gap-2 group transition-opacity duration-150",
 										isDimmed ? "opacity-85" : "opacity-100",
 									].join(" ")}
 								>
@@ -581,6 +603,12 @@ export function InstrumentLayout({
 
 					<button
 						type="button"
+						onMouseEnter={() => {
+							void router.preloadRoute({ to: expanded ? "/" : "/projects" });
+						}}
+						onFocus={() => {
+							void router.preloadRoute({ to: expanded ? "/" : "/projects" });
+						}}
 						onClick={() => setExpanded(!expanded)}
 						aria-expanded={expanded}
 						className={[

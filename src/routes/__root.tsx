@@ -236,11 +236,24 @@ function RouteErrorBoundary({ children }: { children: React.ReactNode }) {
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
 	});
+	const hasErrorRef = useRef(false);
+	const [resetKey, setResetKey] = useState(0);
+	const prevPathRef = useRef(pathname);
+
+	useEffect(() => {
+		if (prevPathRef.current === pathname) return;
+		prevPathRef.current = pathname;
+		if (hasErrorRef.current) {
+			hasErrorRef.current = false;
+			setResetKey((k) => k + 1);
+		}
+	}, [pathname]);
 
 	return (
 		<ErrorBoundary
-			key={pathname}
+			key={resetKey}
 			onError={(error) => {
+				hasErrorRef.current = true;
 				if (import.meta.env.DEV) {
 					console.error("[RouteErrorBoundary]", error);
 				}
