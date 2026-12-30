@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { getCadMesh, loadCadMesh } from "@/lib/cadMeshes";
+import { useEffect, useEffectEvent, useRef } from "react";
+import { type CadMesh, loadCadMesh } from "@/lib/cadMeshes";
 
 interface UploadedMesh {
 	triBuf: WebGLBuffer;
@@ -196,6 +196,7 @@ void main() {
   fragColor = vec4(alpha, alpha, alpha, alpha);
 }`;
 
+let sharedCanvas: HTMLCanvasElement | null = null;
 let sharedRenderer: SharedRenderer | null = null;
 let webglUnavailable = false;
 
@@ -233,13 +234,21 @@ function compileProgram(
 	return prog;
 }
 
-function getSharedRenderer(): SharedRenderer | null {
-	if (typeof window === "undefined" || webglUnavailable) return null;
-	if (sharedRenderer) return sharedRenderer;
-
+function getSharedCanvas() {
+	if (sharedCanvas) return sharedCanvas;
 	const canvas = document.createElement("canvas");
-	canvas.width = 640;
-	canvas.height = 400;
+	canvas.addEventListener("webglcontextlost", (event) => {
+		event.preventDefault();
+		// All programs and mesh buffers must be rebuilt on restoration.
+		sharedRenderer = null;
+	});
+	sharedCanvas = canvas;
+	return canvas;
+}
+
+function getSharedRenderer(canvas: HTMLCanvasElement): SharedRenderer | null {
+	if (webglUnavailable) return null;
+	if (sharedRenderer) return sharedRenderer;
 	const gl = canvas.getContext("webgl2", {
 		antialias: false,
 		alpha: true,
@@ -251,6 +260,7 @@ function getSharedRenderer(): SharedRenderer | null {
 		webglUnavailable = true;
 		return null;
 	}
+	if (gl.isContextLost()) return null;
 
 	const solidProg = compileProgram(gl, SOLID_VS, SOLID_FS);
 	const edgeProg = compileProgram(gl, EDGE_VS, EDGE_FS);
@@ -269,7 +279,7 @@ function getSharedRenderer(): SharedRenderer | null {
 		!fboDepth ||
 		!quadBuf
 	) {
-		webglUnavailable = true;
+		webglUnavailable = !gl.isContextLost();
 		return null;
 	}
 
@@ -356,13 +366,15 @@ function ensureFboSize(r: SharedRenderer, w: number, h: number) {
 	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 }
 
-function getUploadedMesh(r: SharedRenderer, slug: string): UploadedMesh | null {
+function getUploadedMesh(
+	r: SharedRenderer,
+	slug: string,
+	data: CadMesh,
+): UploadedMesh | null {
 	const existing = r.meshes.get(slug);
 	if (existing) return existing;
 
 	const { gl } = r;
-	const data = getCadMesh(slug);
-	if (!data) return null;
 	const triBuf = gl.createBuffer();
 	const edgeBuf = gl.createBuffer();
 	if (!triBuf || !edgeBuf) return null;
@@ -449,21 +461,15 @@ function buildMatrices(
 }
 
 function renderCadFrame(
-	target: HTMLCanvasElement,
-	slug: string,
+	r: SharedRenderer,
+	mesh: UploadedMesh,
+	ctx2d: CanvasRenderingContext2D,
+	w: number,
+	h: number,
 	yaw: number,
 	pitch: number,
 	active: boolean,
 ) {
-	const r = getSharedRenderer();
-	if (!r) return;
-	const mesh = getUploadedMesh(r, slug);
-	if (!mesh) return;
-
-	const w = target.width;
-	const h = target.height;
-	if (w < 2 || h < 2) return;
-
 	if (r.canvas.width !== w || r.canvas.height !== h) {
 		r.canvas.width = w;
 		r.canvas.height = h;
@@ -529,8 +535,10 @@ function renderCadFrame(
 	gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 	gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-	const ctx2d = target.getContext("2d");
-	if (!ctx2d) return;
+	// Preserve the last good 2D copy while the shared context is lost.
+	if (gl.isContextLost()) return false;
+	if (ctx2d.canvas.width !== w) ctx2d.canvas.width = w;
+	if (ctx2d.canvas.height !== h) ctx2d.canvas.height = h;
 	ctx2d.clearRect(0, 0, w, h);
 	ctx2d.drawImage(r.canvas, 0, 0, w, h);
 	return true;
@@ -546,7 +554,7 @@ interface CadTurntableProps {
 
 /**
  * Shared-WebGL2 2-pass Y2K xerox + silhouette toner-splatter 3D CAD turntable.
- * Zero idle GPU at rest; smoothly spins up with inertia while hovered.
+ * Static at rest; smoothly spins up while hovered.
  */
 export function CadTurntable({
 	slug,
@@ -557,137 +565,147 @@ export function CadTurntable({
 }: CadTurntableProps) {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
 	const activeRef = useRef(active);
-	const onReadyRef = useRef(onReady);
-	const readyCalledRef = useRef(false);
-	const yawRef = useRef(0.62);
-	const pitchRef = useRef(0.44);
-	const velRef = useRef(0);
-	const rafRef = useRef<number | null>(null);
-	const lastTimeRef = useRef<number>(0);
+	const onActiveChange = useRef<(() => void) | null>(null);
+	const notifyReady = useEffectEvent(() => onReady?.());
 
-	activeRef.current = active;
-	onReadyRef.current = onReady;
+	useEffect(() => {
+		activeRef.current = active;
+		onActiveChange.current?.();
+	}, [active]);
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
-		if (!canvas) return;
-		readyCalledRef.current = false;
+		if (!canvas || webglUnavailable) return;
+		const ctx = canvas.getContext("2d");
+		if (!ctx) return;
 
-		const syncSizeAndDraw = () => {
-			const rect = canvas.getBoundingClientRect();
-			const dpr = Math.min(window.devicePixelRatio || 1, 2);
-			const w = Math.max(2, Math.round(rect.width * dpr));
-			const h = Math.max(2, Math.round(rect.height * dpr));
-			if (canvas.width !== w || canvas.height !== h) {
-				canvas.width = w;
-				canvas.height = h;
-			}
-			const rendered = renderCadFrame(
-				canvas,
-				slug,
-				yawRef.current,
-				pitchRef.current,
-				activeRef.current,
-			);
-			if (rendered && !readyCalledRef.current) {
-				readyCalledRef.current = true;
-				onReadyRef.current?.();
-			}
+		const source = getSharedCanvas();
+		let renderer = getSharedRenderer(source);
+		if (!renderer && webglUnavailable) return;
+
+		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+		let data: CadMesh | null = null;
+		let mesh: UploadedMesh | null = null;
+		let failed = false;
+		let cancelled = false;
+		let ready = false;
+		let dirty = true;
+		let width = 0;
+		let height = 0;
+		let yaw = 0.62;
+		let pitch = 0.44;
+		let velocity = 0;
+		let lastTime = 0;
+		let frame: number | null = null;
+
+		const stop = () => {
+			if (frame !== null) window.cancelAnimationFrame(frame);
+			frame = null;
+			lastTime = 0;
+			velocity = 0;
 		};
 
-		let cancelled = false;
-		if (getCadMesh(slug)) {
-			syncSizeAndDraw();
-		} else {
-			void loadCadMesh(slug).then((mesh) => {
-				if (!cancelled && mesh) {
-					syncSizeAndDraw();
-				}
-			});
-		}
+		const draw = (now?: number) => {
+			frame = null;
+			if (!renderer || !data || document.hidden || width < 2 || height < 2) {
+				return;
+			}
+			mesh ??= getUploadedMesh(renderer, slug, data);
+			if (!mesh) return;
 
-		const ro = new ResizeObserver(syncSizeAndDraw);
-		ro.observe(canvas);
+			const hovered = activeRef.current;
+			const spinning = hovered && !reduced.matches;
+			if (spinning && now !== undefined) {
+				const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+				lastTime = now;
+				velocity += (1.15 - velocity) * (1 - Math.exp(-dt * 6));
+				yaw += velocity * dt;
+				pitch += (0.38 - pitch) * (1 - Math.exp(-dt * 5));
+				dirty = true;
+			}
+
+			if (dirty) {
+				const rendered = renderCadFrame(
+					renderer,
+					mesh,
+					ctx,
+					width,
+					height,
+					yaw,
+					pitch,
+					hovered,
+				);
+				if (!rendered) return;
+				dirty = false;
+				if (!ready) {
+					ready = true;
+					notifyReady();
+				}
+			}
+			if (spinning) frame = window.requestAnimationFrame(draw);
+		};
+
+		const refresh = () => {
+			stop();
+			draw();
+		};
+
+		const load = () => {
+			failed = false;
+			void loadCadMesh(slug).then((result) => {
+				if (cancelled) return;
+				data = result;
+				failed = !result;
+				if (result) refresh();
+			});
+		};
+
+		onActiveChange.current = () => {
+			dirty = true;
+			if (activeRef.current && failed) load();
+			else refresh();
+		};
+
+		const resize = new ResizeObserver(([entry]) => {
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			const w = Math.round(entry.contentRect.width * dpr);
+			const h = Math.round(entry.contentRect.height * dpr);
+			if (width === w && height === h) return;
+			width = w;
+			height = h;
+			dirty = true;
+			refresh();
+		});
+
+		const onLost = () => {
+			stop();
+			renderer = null;
+			mesh = null;
+			dirty = true;
+		};
+		const onRestored = () => {
+			renderer = getSharedRenderer(source);
+			refresh();
+		};
+
+		source.addEventListener("webglcontextlost", onLost);
+		source.addEventListener("webglcontextrestored", onRestored);
+		document.addEventListener("visibilitychange", refresh);
+		reduced.addEventListener("change", refresh);
+		resize.observe(canvas);
+		load();
 
 		return () => {
 			cancelled = true;
-			ro.disconnect();
+			stop();
+			onActiveChange.current = null;
+			resize.disconnect();
+			reduced.removeEventListener("change", refresh);
+			document.removeEventListener("visibilitychange", refresh);
+			source.removeEventListener("webglcontextlost", onLost);
+			source.removeEventListener("webglcontextrestored", onRestored);
 		};
 	}, [slug]);
-
-	useEffect(() => {
-		const canvas = canvasRef.current;
-		if (!canvas) return;
-
-		const reduced = window.matchMedia(
-			"(prefers-reduced-motion: reduce)",
-		).matches;
-		if (reduced) {
-			renderCadFrame(canvas, slug, yawRef.current, pitchRef.current, active);
-			return;
-		}
-
-		const tick = (now: number) => {
-			const dt = lastTimeRef.current
-				? Math.min(0.05, (now - lastTimeRef.current) / 1000)
-				: 0.016;
-			lastTimeRef.current = now;
-
-			const targetVel = activeRef.current ? 1.15 : 0;
-			const blend = activeRef.current
-				? 1 - Math.exp(-dt * 6)
-				: 1 - Math.exp(-dt * 4.5);
-			velRef.current += (targetVel - velRef.current) * blend;
-			yawRef.current += velRef.current * dt;
-
-			const targetPitch = activeRef.current ? 0.38 : 0.44;
-			pitchRef.current +=
-				(targetPitch - pitchRef.current) * (1 - Math.exp(-dt * 5));
-
-			renderCadFrame(
-				canvas,
-				slug,
-				yawRef.current,
-				pitchRef.current,
-				activeRef.current,
-			);
-
-			if (activeRef.current || Math.abs(velRef.current) > 0.008) {
-				rafRef.current = window.requestAnimationFrame(tick);
-			} else {
-				velRef.current = 0;
-				rafRef.current = null;
-				lastTimeRef.current = 0;
-			}
-		};
-
-		if (active && rafRef.current === null) {
-			lastTimeRef.current = 0;
-			rafRef.current = window.requestAnimationFrame(tick);
-		} else if (!active && rafRef.current === null) {
-			renderCadFrame(canvas, slug, yawRef.current, pitchRef.current, false);
-		}
-
-		return () => {
-			if (
-				!activeRef.current &&
-				rafRef.current !== null &&
-				velRef.current === 0
-			) {
-				window.cancelAnimationFrame(rafRef.current);
-				rafRef.current = null;
-			}
-		};
-	}, [active, slug]);
-
-	useEffect(() => {
-		return () => {
-			if (rafRef.current !== null) {
-				window.cancelAnimationFrame(rafRef.current);
-				rafRef.current = null;
-			}
-		};
-	}, []);
 
 	return (
 		<canvas

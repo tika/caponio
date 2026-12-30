@@ -3,19 +3,13 @@ import type { ReactNode } from "react";
 
 interface FrameShellProps {
 	children: ReactNode;
-	topBar?: ReactNode;
-	lockedViewport?: boolean;
 	wide?: boolean;
 }
 
 /**
  * Clean, borderless #002FFF electric blueprint shell for interior pages.
  */
-export function FrameShell({
-	children,
-	topBar,
-	wide = false,
-}: FrameShellProps) {
+export function FrameShell({ children, wide = false }: FrameShellProps) {
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
 	});
@@ -47,46 +41,43 @@ export function FrameShell({
 						</span>
 					</Link>
 
-					<div className="flex items-center gap-6">
-						{topBar}
-						<nav
-							aria-label="Primary"
-							className="flex items-center gap-4 sm:gap-5 text-sm"
+					<nav
+						aria-label="Primary"
+						className="flex items-center gap-4 sm:gap-5 text-sm"
+					>
+						<Link
+							to="/about"
+							className={
+								isAbout
+									? "inline-flex items-center min-h-11 sm:min-h-7 px-2 -mr-2 sm:mr-0 sm:px-1 text-white underline underline-offset-4"
+									: "inline-flex items-center min-h-11 sm:min-h-7 px-2 -mr-2 sm:mr-0 sm:px-1 text-white/85 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+							}
 						>
-							<Link
-								to="/about"
-								className={
-									isAbout
-										? "inline-flex items-center min-h-11 sm:min-h-7 px-2 -mr-2 sm:mr-0 sm:px-1 text-white underline underline-offset-4"
-										: "inline-flex items-center min-h-11 sm:min-h-7 px-2 -mr-2 sm:mr-0 sm:px-1 text-white/85 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
-								}
-							>
-								About
-							</Link>
-							<a
-								href="https://x.com/iocapon"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="hidden sm:inline-flex items-center min-h-7 px-1 text-white/80 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
-							>
-								X
-							</a>
-							<a
-								href="https://github.com/tika"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="hidden sm:inline-flex items-center min-h-7 px-1 text-white/80 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
-							>
-								GitHub
-							</a>
-							<a
-								href="mailto:tika@capon.io"
-								className="hidden sm:inline-flex items-center min-h-7 px-1 text-white/80 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
-							>
-								Email
-							</a>
-						</nav>
-					</div>
+							About
+						</Link>
+						<a
+							href="https://x.com/iocapon"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="hidden sm:inline-flex items-center min-h-7 px-1 text-white/80 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+						>
+							X
+						</a>
+						<a
+							href="https://github.com/tika"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="hidden sm:inline-flex items-center min-h-7 px-1 text-white/80 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+						>
+							GitHub
+						</a>
+						<a
+							href="mailto:tika@capon.io"
+							className="hidden sm:inline-flex items-center min-h-7 px-1 text-white/80 hover:text-white hover:underline underline-offset-4 transition-colors duration-150"
+						>
+							Email
+						</a>
+					</nav>
 				</header>
 
 				<main id="main-content" tabIndex={-1} className="flex-1 min-w-0">

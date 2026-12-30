@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Copy, Download, Shuffle } from "lucide-react";
-import { lazy, Suspense, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
 	BRAND_AGENTS_INDEX_MD,
 	BRAND_CSS_TOKENS,
@@ -13,14 +13,8 @@ import {
 } from "@/brand/spec";
 import { ChromeAutonomy } from "@/components/ChromeAutonomy";
 import { FrameShell } from "@/components/FrameShell";
-import { PlateSprite } from "@/components/PlateSprite";
+import { ProgressiveCadPlate } from "@/components/PlateSprite";
 import { type Y2kArchetype, Y2kMark } from "@/components/Y2kMark";
-
-const CadTurntable = lazy(() =>
-	import("@/components/CadTurntable").then((m) => ({
-		default: m.CadTurntable,
-	})),
-);
 
 export const Route = createFileRoute("/brand")({
 	head: () => ({
@@ -398,22 +392,12 @@ function BrandPage() {
 									surface === "thermal" ? "invert" : ""
 								}`}
 							>
-								<Suspense
-									fallback={
-										<PlateSprite
-											src="/projects/canis.png"
-											alt="CANIS xerox CAD preview"
-											className="w-full h-full"
-										/>
-									}
-								>
-									<CadTurntable
-										slug="canis"
-										alt="CANIS xerox CAD treatment specimen"
-										active
-										className="w-full h-full"
-									/>
-								</Suspense>
+								<ProgressiveCadPlate
+									slug="canis"
+									src="/projects/canis.png"
+									alt="CANIS xerox CAD treatment specimen"
+									active
+								/>
 							</div>
 						</div>
 

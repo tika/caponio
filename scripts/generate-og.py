@@ -5,11 +5,12 @@ in public/og/<slug>.png using headless Chrome + real Redaction 35 & Ioskeley Mon
 """
 import base64
 import html
-import json
 import os
 import subprocess
 import sys
 import tempfile
+
+from catalogue import read_projects
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PUBLIC_DIR = os.path.join(os.getcwd(), "public")
@@ -21,17 +22,8 @@ def font_b64(filename: str) -> str:
         return base64.b64encode(f.read()).decode("ascii")
 
 
-def read_projects():
-    result = subprocess.check_output(
-        [
-            "node",
-            "--input-type=module",
-            "-e",
-            'import { PROJECTS } from "./src/data/projects.ts"; console.log(JSON.stringify(PROJECTS));',
-        ],
-        text=True,
-    )
-    projects = json.loads(result)
+def selected_projects():
+    projects = read_projects()
     slugs = set(sys.argv[1:])
     if slugs - {project["slug"] for project in projects}:
         sys.exit("Unknown project: " + ", ".join(sorted(slugs - {p["slug"] for p in projects})))
@@ -173,7 +165,7 @@ TEMPLATE = """<!doctype html>
 
 
 def main():
-    projects = read_projects()
+    projects = selected_projects()
     if not sys.argv[1:]:
         projects.append({
             "slug": "",

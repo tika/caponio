@@ -71,7 +71,7 @@ export const Route = createFileRoute("/projects/$slug")({
 function ProjectDetailPage() {
 	const project = Route.useLoaderData();
 	const sketch = projectSketchSrc(project);
-	const [before, after] = project.intro.split(project.context.name);
+	const [before, introLink, after] = project.intro;
 	const router = useRouter();
 	const canGoBack = useCanGoBack();
 	const currentIndex = PROJECTS.findIndex((p) => p.slug === project.slug);
@@ -118,12 +118,12 @@ function ProjectDetailPage() {
 						<p className="max-w-[60ch] text-sm leading-[1.75] text-pretty">
 							{before}
 							<a
-								href={project.context.href}
+								href={introLink.href}
 								target="_blank"
 								rel="noopener noreferrer"
 								className="underline underline-offset-4 hover:no-underline"
 							>
-								{project.context.name}
+								{introLink.label}
 							</a>
 							{after}
 						</p>
@@ -191,8 +191,8 @@ function ProjectDetailPage() {
 						<Link
 							to="/projects/$slug"
 							params={{ slug: prevProject.slug }}
-							onMouseEnter={() => preloadProjectMedia(prevProject, "hero")}
-							onFocus={() => preloadProjectMedia(prevProject, "hero")}
+							onMouseEnter={() => preloadProjectMedia(prevProject)}
+							onFocus={() => preloadProjectMedia(prevProject)}
 							className="inline-flex min-h-11 items-center gap-2.5 text-white/85 hover:text-white transition-colors duration-150 min-w-0 lg:min-h-0"
 						>
 							<ArrowLeft className="size-3.5 shrink-0" />
@@ -207,8 +207,8 @@ function ProjectDetailPage() {
 						<Link
 							to="/projects/$slug"
 							params={{ slug: nextProject.slug }}
-							onMouseEnter={() => preloadProjectMedia(nextProject, "hero")}
-							onFocus={() => preloadProjectMedia(nextProject, "hero")}
+							onMouseEnter={() => preloadProjectMedia(nextProject)}
+							onFocus={() => preloadProjectMedia(nextProject)}
 							className="ms-auto inline-flex min-h-11 items-center gap-2.5 text-white/85 hover:text-white transition-colors duration-150 text-end min-w-0 lg:min-h-0"
 						>
 							<span className="truncate">{nextProject.title}</span>

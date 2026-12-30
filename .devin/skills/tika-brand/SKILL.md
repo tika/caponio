@@ -34,7 +34,7 @@ Keep tokens unopinionated and variables opinionated. Components consume semantic
 ## 3. Structural Motifs & Patterns
 - **0px sharp geometry**: zero border-radius, zero drop shadows, zero gradients, zero blur glassmorphism.
 - **45° CAD section hatch**: repeating `1px` diagonal rules at `8–12px` pitch (`.cad-hatch`) for section bands and dividers.
-- **Square datum ticks + 45° leader callouts**: sharp `4px–6px` square nodes + `1px` mitered 45° leader lines (`InteractivePlate`). Never use concentric circles or soft glows.
+- **Square datum ticks + 45° leader callouts**: sharp `4px–6px` square nodes + `1px` mitered 45° leader lines. Never use concentric circles or soft glows.
 - **5×5 Perforated `Y2kMark`**: circular perforations on a rigid 5×5 grid for part-ID / project stamps (`14px–24px`). Procedural generation MUST use strictly 4-way bilateral symmetry (`D2`) and reject alphanumeric silhouettes (`H, I, 1, O, 0, X, 8`). Never use chiral 90° rotational symmetry (`C4`).
 - **Primary Emblem**: live 3D `<ChromeAutonomy />` WebGL2 gimbal. Always pass `muted` on utility/reference pages where sound is unwanted.
 

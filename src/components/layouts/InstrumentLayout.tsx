@@ -1,13 +1,24 @@
-import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import {
+	Link,
+	type RouterHistory,
+	useLocation,
+	useNavigate,
+	useRouter,
+} from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChromeAutonomy } from "@/components/ChromeAutonomy";
-import { InteractivePlate } from "@/components/InteractivePlate";
 import { PlateSprite, ProgressiveCadPlate } from "@/components/PlateSprite";
 import { Y2kMark } from "@/components/Y2kMark";
 import type { Project, ProjectCategory } from "@/data/projects";
 import { playTick, playVaultOpen } from "@/lib/audio";
 import { preloadProjectMedia } from "@/lib/preloadMedia";
+
+declare module "@tanstack/react-router" {
+	interface HistoryState {
+		focusProjectFilter?: boolean;
+	}
+}
 
 interface InstrumentLayoutProps {
 	projects: Project[];
@@ -23,9 +34,38 @@ const TABS: Array<{ id: FilterTab; label: string }> = [
 	{ id: "hardware", label: "Hardware" },
 ];
 
-// Preserve the selected home project across `/` <-> `/projects` route switches
-// so toggling "Show more" / "Show less" never jumps back to index 0.
-let lastActiveIndex = 0;
+// These routes remount the stage. Scope its selection to this router's history
+// without navigating on every hover or sharing it across server requests.
+const selectedByHistory = new WeakMap<RouterHistory, string>();
+
+function dominantHardwareSlug(grid: HTMLDivElement, projects: Project[]) {
+	const viewport = window.innerHeight;
+	// Aim just above center so the upper card wins a near tie.
+	const target = viewport * 0.48;
+	let closest = Number.POSITIVE_INFINITY;
+	let slug: string | null = null;
+
+	for (const [index, project] of projects.entries()) {
+		if (project.category !== "hardware") continue;
+		const card = grid.children[index];
+		const { top, bottom, height } = card.getBoundingClientRect();
+		const visible = Math.min(bottom, viewport) - Math.max(top, 0);
+		// Large cards need 40% of the screen. Smaller ones need at least
+		// 24% of the screen and three quarters of the card in view.
+		if (
+			visible < viewport * 0.24 ||
+			(visible < viewport * 0.4 && visible < height * 0.75)
+		)
+			continue;
+
+		const distance = Math.abs(top + height / 2 - target);
+		if (distance < closest) {
+			closest = distance;
+			slug = project.slug;
+		}
+	}
+	return slug;
+}
 
 /**
  * Single-Screen Asymmetric Blueprint Instrument (#002FFF)
@@ -37,14 +77,18 @@ let lastActiveIndex = 0;
 export function InstrumentLayout({
 	projects,
 	allProjects,
-	defaultExpanded = false,
+	defaultExpanded: expanded = false,
 }: InstrumentLayoutProps) {
 	const navigate = useNavigate();
 	const router = useRouter();
-	const [activeIndex, setActiveIndexState] = useState(() =>
-		Math.min(lastActiveIndex, Math.max(0, projects.length - 1)),
+	const focusFilter = useLocation({
+		select: (location) => location.state.focusProjectFilter,
+	});
+	const [activeSlug, setActiveSlug] = useState(() =>
+		selectedByHistory.get(router.history),
 	);
-	const [expanded, setExpandedState] = useState(defaultExpanded);
+	const current = projects.find((p) => p.slug === activeSlug) ?? projects[0];
+	const [desktop, setDesktop] = useState(false);
 	const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 	const [mobileActiveSlug, setMobileActiveSlug] = useState<string | null>(null);
 	const [tab, setTab] = useState<FilterTab>("all");
@@ -52,43 +96,43 @@ export function InstrumentLayout({
 	const wheelLockRef = useRef(0);
 	const filterInputRef = useRef<HTMLInputElement | null>(null);
 	const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-	const cardRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
-	const focusFilterOnExpandRef = useRef(false);
+	const selectorRef = useRef<HTMLDivElement>(null);
+	const gridRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
-		setExpandedState(defaultExpanded);
-	}, [defaultExpanded]);
+		const selector = selectorRef.current;
+		if (!selector) return;
+		const observer = new ResizeObserver(([entry]) => {
+			setDesktop(entry.contentRect.width > 0);
+		});
+		observer.observe(selector);
+		return () => observer.disconnect();
+	}, []);
 
-	const setActiveIndex = useCallback(
-		(next: number | ((prev: number) => number)) => {
-			setActiveIndexState((prev) => {
-				const resolved = typeof next === "function" ? next(prev) : next;
-				lastActiveIndex = resolved;
-				return resolved;
+	useEffect(() => {
+		if (!desktop || expanded) return;
+		selectedByHistory.set(router.history, current.slug);
+		preloadProjectMedia(current);
+	}, [current, desktop, expanded, router.history]);
+
+	// The destination owns the input; the originating layout unmounts.
+	useEffect(() => {
+		if (expanded && focusFilter) filterInputRef.current?.focus();
+	}, [expanded, focusFilter]);
+
+	const toggleProjects = useCallback(
+		(focusProjectFilter = false) => {
+			if (!expanded) playVaultOpen();
+			void navigate({
+				to: expanded ? "/" : "/projects",
+				state: { focusProjectFilter },
 			});
-		},
-		[],
-	);
-
-	const setExpanded = useCallback(
-		(next: boolean, focusFilter = false) => {
-			focusFilterOnExpandRef.current = next && focusFilter;
-			if (next && !expanded) {
-				playVaultOpen();
-			}
-			setExpandedState(next);
-			void navigate({ to: next ? "/projects" : "/" });
 		},
 		[expanded, navigate],
 	);
-	const current = projects[activeIndex];
-
-	useEffect(() => {
-		if (!expanded && current) preloadProjectMedia(current, "hero");
-	}, [current, expanded]);
 
 	const preloadProject = (project: Project) => {
-		preloadProjectMedia(project, "hero");
+		preloadProjectMedia(project);
 		void router.preloadRoute({
 			to: "/projects/$slug",
 			params: { slug: project.slug },
@@ -97,64 +141,53 @@ export function InstrumentLayout({
 
 	const step = useCallback(
 		(delta: number) => {
-			setActiveIndex((i) => (i + delta + projects.length) % projects.length);
+			setActiveSlug((slug) => {
+				const index = projects.findIndex((p) => p.slug === slug);
+				const next =
+					(Math.max(0, index) + delta + projects.length) % projects.length;
+				return projects[next].slug;
+			});
 		},
-		[projects.length, setActiveIndex],
+		[projects],
 	);
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
-			const target = e.target as HTMLElement | null;
-			const typing =
-				target &&
-				(target.tagName === "INPUT" ||
-					target.tagName === "TEXTAREA" ||
-					target.isContentEditable);
-
-			if (expanded) {
-				if (e.key === "Escape") {
-					e.preventDefault();
-					setExpanded(false);
-					setQuery("");
-					return;
-				}
-				if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key === "/") {
-					e.preventDefault();
-					filterInputRef.current?.focus();
-					return;
-				}
-				if (
-					!typing &&
-					!e.metaKey &&
-					!e.ctrlKey &&
-					!e.altKey &&
-					(e.key === "p" || e.key === "P")
-				) {
-					e.preventDefault();
-					playTick();
-					setExpanded(false);
-					setQuery("");
-				}
+			if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+			if (desktop && expanded && e.key === "Escape") {
+				e.preventDefault();
+				toggleProjects();
 				return;
 			}
 
-			if (e.defaultPrevented || typing || e.metaKey || e.ctrlKey || e.altKey)
+			const target = e.target as HTMLElement | null;
+			if (
+				target?.tagName === "INPUT" ||
+				target?.tagName === "TEXTAREA" ||
+				target?.isContentEditable
+			)
 				return;
 
 			if (e.key === "/") {
 				e.preventDefault();
-				playTick();
-				setExpanded(true, true);
+				if (!desktop || expanded) {
+					filterInputRef.current?.focus();
+				} else {
+					playTick();
+					toggleProjects(true);
+				}
 				return;
 			}
 
+			if (!desktop) return;
 			if (e.key === "p" || e.key === "P") {
 				e.preventDefault();
 				playTick();
-				setExpanded(true);
+				toggleProjects();
 				return;
 			}
 
+			if (expanded) return;
 			if (e.key === "ArrowDown" || e.key === "ArrowRight") {
 				e.preventDefault();
 				step(1);
@@ -165,19 +198,11 @@ export function InstrumentLayout({
 		};
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [expanded, step, setExpanded]);
-
-	useEffect(() => {
-		if (expanded && focusFilterOnExpandRef.current) {
-			focusFilterOnExpandRef.current = false;
-			window.requestAnimationFrame(() => {
-				filterInputRef.current?.focus();
-			});
-		}
-	}, [expanded]);
+	}, [desktop, expanded, step, toggleProjects]);
 
 	const handleWheel = (e: React.WheelEvent) => {
-		if (expanded) return;
+		if (!desktop || expanded) return;
+		// Ignore tiny trackpad deltas and the momentum tail of a swipe.
 		const now = Date.now();
 		if (now - wheelLockRef.current < 300) return;
 		const delta =
@@ -223,49 +248,26 @@ export function InstrumentLayout({
 		tabRefs.current[nextIndex]?.focus();
 	};
 
-	// Only on single-column mobile (< sm), gently rotate the single dominant hardware card in view.
-	// At >= 640px (2-column grid), cards rotate strictly on hover/focus.
+	// A single-column card spans the rendered grid. Two-column grids rotate
+	// only on hover or focus, even when filtering leaves just one result.
 	useEffect(() => {
-		const mqMobile = window.matchMedia("(max-width: 639px)");
+		const grid = gridRef.current;
+		if (desktop || !grid) {
+			setMobileActiveSlug(null);
+			return;
+		}
 		const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 		let raf = 0;
-
 		const updateDominantCard = () => {
 			raf = 0;
-			if (!mqMobile.matches || mqReduced.matches) {
-				setMobileActiveSlug(null);
-				return;
-			}
-			const vh = window.innerHeight;
-			const targetY = vh * 0.48;
-			let bestSlug: string | null = null;
-			let bestDist = Number.POSITIVE_INFINITY;
-
-			for (const project of filtered) {
-				if (project.category !== "hardware") continue;
-				const el = cardRefs.current.get(project.slug);
-				if (!el) continue;
-				const rect = el.getBoundingClientRect();
-				if (rect.height <= 0) continue;
-				const visiblePx = Math.max(
-					0,
-					Math.min(rect.bottom, vh) - Math.max(rect.top, 0),
-				);
-				const screenShare = visiblePx / vh;
-				const cardVisibleRatio = visiblePx / rect.height;
-				// Dominant card: takes up >= 40% of screen OR is largely in view (>= 75% of card & >= 24% of screen)
-				if (
-					screenShare >= 0.4 ||
-					(cardVisibleRatio >= 0.75 && screenShare >= 0.24)
-				) {
-					const dist = Math.abs(rect.top + rect.height / 2 - targetY);
-					if (dist < bestDist) {
-						bestDist = dist;
-						bestSlug = project.slug;
-					}
-				}
-			}
-			setMobileActiveSlug((prev) => (prev === bestSlug ? prev : bestSlug));
+			const width = grid.clientWidth;
+			const singleColumn =
+				width > 0 && grid.firstElementChild?.clientWidth === width;
+			setMobileActiveSlug(
+				!mqReduced.matches && singleColumn
+					? dominantHardwareSlug(grid, filtered)
+					: null,
+			);
 		};
 
 		const schedule = () => {
@@ -275,16 +277,14 @@ export function InstrumentLayout({
 		updateDominantCard();
 		window.addEventListener("scroll", schedule, { passive: true });
 		window.addEventListener("resize", schedule, { passive: true });
-		mqMobile.addEventListener("change", schedule);
 		mqReduced.addEventListener("change", schedule);
 		return () => {
 			if (raf) window.cancelAnimationFrame(raf);
 			window.removeEventListener("scroll", schedule);
 			window.removeEventListener("resize", schedule);
-			mqMobile.removeEventListener("change", schedule);
 			mqReduced.removeEventListener("change", schedule);
 		};
-	}, [filtered]);
+	}, [desktop, filtered]);
 
 	const renderSpecimenGrid = () => (
 		<section
@@ -404,20 +404,16 @@ export function InstrumentLayout({
 						</button>
 					</div>
 				) : (
-					<div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-10 pb-8 pt-2">
+					<div
+						ref={gridRef}
+						className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-10 pb-8 pt-2"
+					>
 						{filtered.map((project, index) => {
 							const isHovered = hoveredSlug === project.slug;
 							const isDimmed = hoveredSlug !== null && !isHovered;
 							return (
 								<Link
 									key={project.slug}
-									ref={(el) => {
-										if (el) {
-											cardRefs.current.set(project.slug, el);
-										} else {
-											cardRefs.current.delete(project.slug);
-										}
-									}}
 									to="/projects/$slug"
 									params={{ slug: project.slug }}
 									onMouseEnter={() => {
@@ -579,7 +575,7 @@ export function InstrumentLayout({
 				</header>
 
 				{/* Desktop-only highlighted project selector + Show more toggle */}
-				<div className="hidden lg:flex flex-col gap-2">
+				<div ref={selectorRef} className="hidden lg:flex flex-col gap-2">
 					<ul
 						aria-hidden={expanded}
 						className={[
@@ -589,8 +585,8 @@ export function InstrumentLayout({
 								: "opacity-100",
 						].join(" ")}
 					>
-						{projects.map((project, index) => {
-							const isActive = !expanded && index === activeIndex;
+						{projects.map((project) => {
+							const isActive = !expanded && project.slug === current.slug;
 							return (
 								<li key={project.slug}>
 									<Link
@@ -599,14 +595,14 @@ export function InstrumentLayout({
 										tabIndex={expanded ? -1 : undefined}
 										onMouseEnter={() => {
 											preloadProject(project);
-											if (!expanded && activeIndex !== index) {
-												setActiveIndex(index);
+											if (!expanded && !isActive) {
+												setActiveSlug(project.slug);
 												playTick();
 											}
 										}}
 										onFocus={() => {
 											preloadProject(project);
-											if (!expanded) setActiveIndex(index);
+											if (!expanded) setActiveSlug(project.slug);
 										}}
 										className={[
 											"py-1.5 px-2.5 -mx-2.5 flex items-center gap-3 text-sm transition-colors duration-150 w-fit",
@@ -638,7 +634,7 @@ export function InstrumentLayout({
 						onFocus={() => {
 							void router.preloadRoute({ to: expanded ? "/" : "/projects" });
 						}}
-						onClick={() => setExpanded(!expanded)}
+						onClick={() => toggleProjects()}
 						aria-expanded={expanded}
 						className={[
 							"inline-flex items-center gap-2 min-h-7 text-xs enabled:active:scale-[0.96] transition-[transform,color] duration-150 self-start pt-1 cursor-pointer",
@@ -682,10 +678,9 @@ export function InstrumentLayout({
 											/>
 										</div>
 									) : (
-										<InteractivePlate
+										<PlateSprite
 											src={current.coverImage}
 											alt={current.coverAlt}
-											callouts={current.callouts}
 										/>
 									)}
 								</div>

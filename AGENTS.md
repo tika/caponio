@@ -5,8 +5,8 @@ Before building or modifying any UI, route, plate, or brand artifact, read the `
 ## Source of Truth
 - `src/brand/spec.ts` — raw color tokens, semantic variables, Xerox CAD treatment spec, and agent skill/token exports.
 - `src/styles.css` — CSS variables (`--ground`), `Redaction 35` + `Ioskeley Mono` font faces, `.cad-hatch`, `:focus-visible`, and `forced-colors`.
-- `src/data/projects.ts` — project metadata, notes, and `1200×750` `InteractivePlate` callout definitions.
-- Hardware cover plates use the preloaded `public/projects/plates-sprite.webp`. Regenerate with `pnpm plates:sprite`; `src/data/projects.test.ts` enforces coverage, layout, preload, rendering, and size.
+- `src/data/projects.ts` holds project metadata, notes and cover paths. After changing hardware covers or their order, run `pnpm plates:sprite` and commit both `public/projects/plates-sprite.webp` and `src/data/plates.json`.
+- Regenerate affected social cards with `python3 scripts/generate-og.py <slug>`. Omit the slug to include every project and the homepage.
 
 ## Structure (dependencies flow one way: routes -> layouts -> primitives)
 - **Primitives**:
@@ -14,7 +14,6 @@ Before building or modifying any UI, route, plate, or brand artifact, read the `
   - `src/components/ChromeAutonomy.tsx` — live 3D WebGL2 orbital gimbal emblem (supports `muted` prop).
   - `src/components/CadTurntable.tsx` — live WebGL2 hidden-line + 1-bit halftone + 3-density toner dust CAD renderer (hardware only).
   - `src/components/PlateSprite.tsx` — instant sprite-sheet plate renderer (software schematics & pre-hydration hardware).
-  - `src/components/InteractivePlate.tsx` — data-driven `1200×750` SVG datum-tick & 45° leader callout overlay with click-to-scroll.
 - **Layouts / Molecules**:
   - `src/components/FrameShell.tsx` — interior page shell (`Tika Capon` single-line header, mobile `About`-only nav + social footer).
   - `src/components/layouts/InstrumentLayout.tsx` — `/` and `/projects` stage, ARIA tablist, filter bar, mobile scroll-focus rotation.

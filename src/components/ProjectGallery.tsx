@@ -8,7 +8,7 @@ import {
 	ZoomIn,
 	ZoomOut,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Project } from "@/data/projects";
 import { isVideoMedia, preloadMediaUrl } from "@/lib/preloadMedia";
 
@@ -16,31 +16,69 @@ interface GalleryProps {
 	media: Project["media"];
 }
 
+// Moving the existing player keeps the current frame and playback position.
+function movePlayer(video: HTMLVideoElement, target: HTMLElement) {
+	if (target.moveBefore) {
+		target.moveBefore(video, null);
+		return;
+	}
+	const playing = !video.paused;
+	target.append(video);
+	if (playing) playVideo(video);
+}
+
+function playVideo(video: HTMLVideoElement) {
+	void video.play().catch((error: DOMException) => {
+		if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
+			console.error("Gallery video playback failed", error);
+		}
+	});
+}
+
 export function ProjectGallery({ media }: GalleryProps) {
 	const [index, setIndex] = useState(0);
+	const [enlarged, setEnlarged] = useState(false);
 	const [zoomed, setZoomed] = useState(false);
-	const [paused, setPaused] = useState(false);
+	const [paused, setPaused] = useState(true);
+	const stage = useRef<HTMLButtonElement>(null);
 	const dialog = useRef<HTMLDialogElement>(null);
+	const viewer = useRef<HTMLDivElement>(null);
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const current = media[index];
 	const isVideo = isVideoMedia(current.src);
+	const phones = !isVideo && current.view === "phone";
 	const step = (by: number) => {
 		setZoomed(false);
-		setPaused(false);
 		setIndex((i) => (i + by + media.length) % media.length);
 	};
-	const togglePlay = () => {
-		const el = videoRef.current;
-		if (!el) return;
-		if (el.paused) {
-			void el.play();
-			setPaused(false);
-		} else {
-			el.pause();
-			setPaused(true);
-		}
+	const enlarge = () => {
+		if (enlarged) return;
+		const inline = stage.current;
+		if (inline) inline.style.minHeight = `${inline.offsetHeight}px`;
+		dialog.current?.showModal();
+		setEnlarged(true);
 	};
-	const phones = !isVideo && current.view === "phone";
+	const attachPlayer = useCallback(
+		(video: HTMLVideoElement | null) => {
+			if (!video) return;
+			videoRef.current = video;
+			setPaused(video.paused);
+			const inline = video.parentElement;
+			if (enlarged && viewer.current) movePlayer(video, viewer.current);
+			return () => {
+				// Restore React's parent before it removes or reuses the player.
+				if (inline && enlarged) movePlayer(video, inline);
+				videoRef.current = null;
+			};
+		},
+		[enlarged],
+	);
+	const togglePlay = () => {
+		const video = videoRef.current;
+		if (!video) return;
+		if (video.paused) playVideo(video);
+		else video.pause();
+	};
 
 	useEffect(() => {
 		if (media.length < 2) return;
@@ -104,7 +142,7 @@ export function ProjectGallery({ media }: GalleryProps) {
 						type="button"
 						aria-label={`Enlarge ${isVideo ? "video" : "image"} / ${current.caption}`}
 						className="gallery-control"
-						onClick={() => dialog.current?.showModal()}
+						onClick={enlarge}
 					>
 						<Maximize2 size={15} />
 					</button>
@@ -115,23 +153,27 @@ export function ProjectGallery({ media }: GalleryProps) {
 	return (
 		<section aria-label="Project media" className="project-gallery min-w-0">
 			<button
+				ref={stage}
 				type="button"
 				className="gallery-stage"
 				data-view={current.view}
 				aria-label={`Enlarge ${isVideo ? "video" : "image"} / ${current.caption}`}
-				onClick={() => dialog.current?.showModal()}
+				onClick={enlarge}
 			>
 				{isVideo ? (
 					<video
-						ref={videoRef}
 						key={current.src}
-						className="gallery-video"
-						src={current.src}
+						ref={attachPlayer}
+						className={enlarged ? "size-full object-contain" : "gallery-video"}
 						aria-label={current.alt}
-						autoPlay
-						loop
+						src={current.src}
 						muted
+						loop
 						playsInline
+						autoPlay
+						controls={enlarged}
+						onPlay={() => setPaused(false)}
+						onPause={() => setPaused(true)}
 					/>
 				) : (
 					<img
@@ -157,7 +199,12 @@ export function ProjectGallery({ media }: GalleryProps) {
 				ref={dialog}
 				className="gallery-dialog"
 				aria-label="Full-size project media"
-				onClose={() => setZoomed(false)}
+				onClose={(event) => {
+					if (event.currentTarget.open) return;
+					if (stage.current) stage.current.style.minHeight = "";
+					setEnlarged(false);
+					setZoomed(false);
+				}}
 				onKeyDown={(e) => {
 					if (zoomed) return;
 					if (e.key === "ArrowLeft") step(-1);
@@ -193,22 +240,11 @@ export function ProjectGallery({ media }: GalleryProps) {
 						</button>
 					</div>
 					<div
+						ref={viewer}
 						className="min-h-0 flex-1 overflow-auto flex items-center justify-center"
-						key={current.src}
 						tabIndex={zoomed ? 0 : undefined}
 					>
-						{isVideo ? (
-							<video
-								src={current.src}
-								aria-label={current.alt}
-								controls
-								autoPlay
-								loop
-								muted
-								playsInline
-								className="size-full object-contain"
-							/>
-						) : (
+						{enlarged && !isVideo && (
 							<img
 								src={current.src}
 								alt={current.alt}

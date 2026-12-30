@@ -557,7 +557,10 @@ export function loadCadMesh(slug: string): Promise<CadMesh | null> {
 			meshCache.set(slug, mesh);
 			return mesh;
 		})
-		.catch(() => null);
+		.catch(() => null)
+		.finally(() => {
+			loadPromises.delete(slug);
+		});
 	loadPromises.set(slug, promise);
 	return promise;
 }

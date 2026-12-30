@@ -1,21 +1,21 @@
 {
   "short_name": "Tika Capon",
-  "name": "Tika Capon — Product Architect & Engineer",
-  "description": "Mechanical Engineering, Embedded Systems & Software",
+  "name": "Tika Capon / Robotics & Design",
+  "description": "Robotics and design projects by Tika Capon.",
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
     },
     {
-      "src": "clover.svg",
-      "type": "image/svg+xml",
-      "sizes": "any"
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
   "display": "standalone",
-  "theme_color": "#001E53",
-  "background_color": "#001E53"
+  "theme_color": "#002FFF",
+  "background_color": "#002FFF"
 }

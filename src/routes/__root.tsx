@@ -104,10 +104,8 @@ export const Route = createRootRoute({
 				as: "image",
 			},
 			{
-				rel: "preload",
-				href: "/projects/plates-sprite.webp",
-				as: "image",
-				type: "image/webp",
+				rel: "apple-touch-icon",
+				href: "/icon-192.png",
 			},
 			{
 				rel: "stylesheet",
@@ -316,7 +314,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		lastPathRef.current = pathname;
 		window.requestAnimationFrame(() => {
 			const main = document.getElementById("main-content");
-			main?.focus({ preventScroll: true });
+			if (main && !main.contains(document.activeElement)) {
+				main.focus({ preventScroll: true });
+			}
 			if (document.title) {
 				setAnnouncement(document.title);
 			}

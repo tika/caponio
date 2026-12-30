@@ -14,6 +14,7 @@ export function preloadMediaUrl(src: string): void {
 		const video = document.createElement("video");
 		video.preload = "metadata";
 		video.muted = true;
+		video.onerror = () => preloaded.delete(src);
 		video.src = src;
 		video.load();
 		return;
@@ -21,21 +22,14 @@ export function preloadMediaUrl(src: string): void {
 
 	const img = new Image();
 	img.decoding = "async";
+	img.onerror = () => preloaded.delete(src);
 	img.src = src;
-	void img.decode?.().catch(() => {});
+	void img.decode?.().catch(() => preloaded.delete(src));
 }
 
-export function preloadProjectMedia(
-	project: Project,
-	mode: "hero" | "all" = "hero",
-): void {
+export function preloadProjectMedia(project: Project): void {
 	const sketch = projectSketchSrc(project);
 	if (sketch) preloadMediaUrl(sketch);
-
-	if (mode === "all") {
-		for (const item of project.media) preloadMediaUrl(item.src);
-		return;
-	}
 
 	const [hero, side] = project.media;
 	preloadMediaUrl(hero.src);

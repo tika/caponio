@@ -2,12 +2,9 @@ import type { Y2kArchetype } from "@/components/Y2kMark";
 
 export type ProjectCategory = "hardware" | "software";
 
-export type ProjectLinkKind = "web" | "pdf" | "video" | "cad" | "repo";
-
-export interface ProjectLink {
+interface ProjectLink {
 	label: string;
 	href: string;
-	kind: ProjectLinkKind;
 }
 
 export interface ProjectMedia {
@@ -15,24 +12,6 @@ export interface ProjectMedia {
 	src: string;
 	alt: string;
 	caption: string;
-}
-
-export type CalloutShape =
-	| { rect: [number, number, number, number] }
-	| { ellipse: [number, number, number, number] }
-	| { path: string; anchor: [number, number] };
-
-export interface ProjectCallout {
-	id: string;
-	label: string;
-	/** Geometry in 1200×750 plate space (calibrate with scripts/calibrate-plate.py) */
-	shape: CalloutShape;
-	/** Preferred side for the auto-routed 45° leader line */
-	side?: "left" | "right" | "top" | "bottom";
-	/** Optional explicit elbow override in 1200×750 space */
-	elbow?: [number, number];
-	/** Optional note section id to scroll to when clicked */
-	noteId?: string;
 }
 
 export interface ProjectNote {
@@ -61,15 +40,13 @@ export interface Project {
 	category: ProjectCategory;
 	featured?: boolean;
 	summary: string;
-	context: { name: string; href: string };
-	intro: string;
+	intro: [before: string, link: ProjectLink, after: string];
 	coverImage: string;
 	coverAlt: string;
 	mark: {
 		seed: string;
 		archetype?: Y2kArchetype;
 	};
-	callouts?: ProjectCallout[];
 	media: [ProjectMedia, ...ProjectMedia[]];
 	notes: ProjectNote[];
 	links: ProjectLink[];
@@ -89,29 +66,13 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "posefit-v2", archetype: "kinetic" },
 		summary:
 			"Sub-millimeter 6-DoF bolt and nut manipulation on a UR12e using CAD silhouette pose fitting and Jacobian IK.",
-		context: {
-			name: "Reality Check 2026",
-			href: "https://github.com/tika/realitycheck",
-		},
-		intro:
-			"Built for Reality Check 2026 on a UR12e. We already had CAD models for the bolts and fixture, so we fit 3D silhouettes to wrist-camera images instead of training a VLA, placing 9th at 91.32 with zero safety stops.",
-		callouts: [
+		intro: [
+			"Built for ",
 			{
-				id: "wrist-cam",
-				label: "Eye-in-hand RGB",
-				shape: { rect: [640, 290, 140, 110] },
-				side: "right",
-				elbow: [850, 280],
-				noteId: "perception",
+				label: "Reality Check 2026",
+				href: "https://github.com/tika/realitycheck",
 			},
-			{
-				id: "bolt-fit",
-				label: "0.20 mm CAD fit",
-				shape: { rect: [620, 460, 165, 130] },
-				side: "bottom",
-				elbow: [770, 635],
-				noteId: "why-no-vla",
-			},
+			" on a UR12e. We already had CAD models for the bolts and fixture, so we fit 3D silhouettes to wrist-camera images instead of training a VLA, placing 9th at 91.32 with zero safety stops.",
 		],
 		notes: [
 			{
@@ -161,17 +122,14 @@ export const PROJECTS: Project[] = [
 			{
 				label: "View repository on GitHub",
 				href: "https://github.com/tika/realitycheck",
-				kind: "repo",
 			},
 			{
 				label: "Read the technical one-pager (PDF)",
 				href: "/projects/posefit-v2-onepager.pdf",
-				kind: "pdf",
 			},
 			{
 				label: "Trained YOLO11s-seg weights",
 				href: "https://huggingface.co/keanucz/realitycheck-tika-v2-policy",
-				kind: "web",
 			},
 		],
 	},
@@ -185,33 +143,17 @@ export const PROJECTS: Project[] = [
 		featured: true,
 		coverImage: "/projects/am200.png",
 		coverAlt:
-			"CAD illustration of the 7-DOF AM200 Hybrid robotic arm with hybrid yaw fork, planar links, and wrist camera.",
+			"CAD illustration of the 6-DOF AM200 Hybrid robotic arm with hybrid yaw fork, planar links, and wrist camera.",
 		mark: { seed: "am200-hybrid", archetype: "orbital" },
 		summary:
 			"A 6-DOF robotic arm forked from AM-ARM200 for mixed Feetech servos and controlled with dual-camera MuJoCo IK.",
-		context: {
-			name: "AM-ARM200",
-			href: "https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md",
-		},
-		intro:
-			"A mechanical and software fork of AM-ARM200 re-engineered around mixed Feetech servos on my desk and driven closed-loop by dual-camera MuJoCo IK.",
-		callouts: [
+		intro: [
+			"A mechanical and software fork of ",
 			{
-				id: "hybrid-fork",
-				label: "Hybrid yaw fork",
-				shape: { rect: [600, 440, 155, 145] },
-				side: "right",
-				elbow: [825, 495],
-				noteId: "hybrid-adaptation",
+				label: "AM-ARM200",
+				href: "https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md",
 			},
-			{
-				id: "wrist-cam",
-				label: "Wrist camera",
-				shape: { rect: [310, 215, 130, 115] },
-				side: "left",
-				elbow: [200, 200],
-				noteId: "visual-servoing",
-			},
+			" re-engineered around mixed Feetech servos on my desk and driven closed-loop by dual-camera MuJoCo IK.",
 		],
 		notes: [
 			{
@@ -244,12 +186,10 @@ export const PROJECTS: Project[] = [
 			{
 				label: "Upstream AM-ARM200 reference",
 				href: "https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md",
-				kind: "cad",
 			},
 			{
 				label: "Watch the X thread",
 				href: "https://x.com/iocapon/status/2136203870695047586?s=20",
-				kind: "video",
 			},
 		],
 	},
@@ -267,29 +207,10 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "cable-robot", archetype: "triskelion" },
 		summary:
 			"A four-line desk cable robot driven from two diagonally opposite powered rails to keep the workspace clear.",
-		context: {
-			name: "Stringman",
-			href: "https://neufangled.com/stringman",
-		},
-		intro:
-			"A four-line desk cable robot inspired by Stringman. Two diagonally opposite powered rails drive all four braided lines across a two-meter desk, keeping the workspace completely clear.",
-		callouts: [
-			{
-				id: "winch-drums",
-				label: "Winch drums",
-				shape: { rect: [245, 225, 165, 130] },
-				side: "left",
-				elbow: [165, 195],
-				noteId: "tolerances",
-			},
-			{
-				id: "payload-lines",
-				label: "4 braided lines",
-				shape: { rect: [520, 340, 170, 145] },
-				side: "bottom",
-				elbow: [660, 560],
-				noteId: "layout",
-			},
+		intro: [
+			"A four-line desk cable robot inspired by ",
+			{ label: "Stringman", href: "https://neufangled.com/stringman" },
+			". Two diagonally opposite powered rails drive all four braided lines across a two-meter desk, keeping the workspace completely clear.",
 		],
 		notes: [
 			{
@@ -333,12 +254,10 @@ export const PROJECTS: Project[] = [
 			{
 				label: "Stringman kinematic reference",
 				href: "https://neufangled.com/stringman",
-				kind: "web",
 			},
 			{
 				label: "Mikelsons et al. / Cable force distribution (ICRA 2008)",
 				href: "https://doi.org/10.1109/ROBOT.2008.4543805",
-				kind: "pdf",
 			},
 		],
 	},
@@ -356,29 +275,10 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "opendose-rx", archetype: "rotary" },
 		summary:
 			"A six-hopper bulk pill dispenser driven by two motors and a sliding dog clutch, built around a screwless bayonet singulator.",
-		context: {
-			name: "UCL MECH0016",
-			href: "https://www.ucl.ac.uk/",
-		},
-		intro:
-			"Built for UCL MECH0016 to dispense a week of medication from six bulk hoppers using only two motors and a sliding dog clutch, eliminating manual pre-sorting.",
-		callouts: [
-			{
-				id: "singulator-wheel",
-				label: "8-pocket wheel",
-				shape: { rect: [450, 315, 290, 170] },
-				side: "left",
-				elbow: [280, 360],
-				noteId: "clearance-math",
-			},
-			{
-				id: "bayonet-lock",
-				label: "Screwless bayonet",
-				shape: { rect: [455, 495, 290, 115] },
-				side: "right",
-				elbow: [825, 535],
-				noteId: "screwless-dfm",
-			},
+		intro: [
+			"Built for ",
+			{ label: "UCL MECH0016", href: "https://www.ucl.ac.uk/" },
+			" to dispense a week of medication from six bulk hoppers using only two motors and a sliding dog clutch, eliminating manual pre-sorting.",
 		],
 		notes: [
 			{
@@ -445,30 +345,11 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "canis", archetype: "procedural" },
 		summary:
 			"Autonomous quadruped inspection for a 420-drum nuclear waste store in NVIDIA Isaac Sim, with a hard radiation override.",
-		callouts: [
-			{
-				id: "camera",
-				label: "Fault detector",
-				shape: { rect: [299, 271, 74, 108] },
-				side: "left",
-				elbow: [215, 241],
-				noteId: "agentverse",
-			},
-			{
-				id: "override",
-				label: "Safety veto layer",
-				shape: { rect: [495, 235, 210, 125] },
-				side: "top",
-				elbow: [690, 130],
-				noteId: "override",
-			},
+		intro: [
+			"Built for ",
+			{ label: "AgentVerse 2026", href: "https://agentverse.uclai.co.uk/" },
+			" in NVIDIA Isaac Sim. Spot patrols a 420-drum nuclear waste store, stepping to a clearer angle whenever a view is blocked, under a hard radiation override I wrote.",
 		],
-		context: {
-			name: "AgentVerse 2026",
-			href: "https://agentverse.uclai.co.uk/",
-		},
-		intro:
-			"Built for AgentVerse 2026 in NVIDIA Isaac Sim. Spot patrols a 420-drum nuclear waste store, stepping to a clearer angle whenever a view is blocked, under a hard radiation override I wrote.",
 		notes: [
 			{
 				id: "agentverse",
@@ -511,22 +392,18 @@ export const PROJECTS: Project[] = [
 			{
 				label: "View CANIS on GitHub",
 				href: "https://github.com/tika/canis",
-				kind: "repo",
 			},
 			{
 				label: "Watch the simulation demo",
 				href: "https://youtu.be/LLFSSkq_OsM",
-				kind: "video",
 			},
 			{
 				label: "Technical overview (PDF)",
 				href: "https://levirain.com/documents/canis/technical-overview.pdf",
-				kind: "pdf",
 			},
 			{
 				label: "Levi Rain's environment write-up",
 				href: "https://levirain.com/canis",
-				kind: "web",
 			},
 		],
 	},
@@ -543,29 +420,13 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "ear-ergomechanics", archetype: "starburst" },
 		summary:
 			"A zero-strap 3D-printed unilateral ear structure built to carry 25 g through live gymnast flips, backed by a custom generative-CAD Ear Design Lab.",
-		context: {
-			name: "St Giles-in-the-Fields",
-			href: "https://github.com/Rohan101010/ear-hackathon",
-		},
-		intro:
-			"Built in a 48-hour hardware sprint at St Giles-in-the-Fields: a zero-strap unilateral ear structure holding 25 g against steady cheek contact through live gymnast flips.",
-		callouts: [
+		intro: [
+			"Built in a 48-hour hardware sprint at ",
 			{
-				id: "goathorn-anchor",
-				label: "PETG ear anchor",
-				shape: { rect: [490, 210, 210, 260] },
-				side: "right",
-				elbow: [780, 260],
-				noteId: "materials",
+				label: "St Giles-in-the-Fields",
+				href: "https://github.com/Rohan101010/ear-hackathon",
 			},
-			{
-				id: "tpu-leaves",
-				label: "Compliant contact arms",
-				shape: { rect: [380, 320, 175, 220] },
-				side: "left",
-				elbow: [245, 410],
-				noteId: "design-lab",
-			},
+			": a zero-strap unilateral ear structure holding 25 g against steady cheek contact through live gymnast flips.",
 		],
 		notes: [
 			{
@@ -621,12 +482,10 @@ export const PROJECTS: Project[] = [
 			{
 				label: "View Ear Design Lab on GitHub",
 				href: "https://github.com/Rohan101010/ear-hackathon",
-				kind: "repo",
 			},
 			{
 				label: "Built with Rohan",
 				href: "https://github.com/Rohan101010",
-				kind: "web",
 			},
 		],
 	},
@@ -642,12 +501,11 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "oscar-radio", archetype: "rotary" },
 		summary:
 			"The live player, programme schedule and archive for Oundle School's student radio station.",
-		context: {
-			name: "Oundle School",
-			href: "https://www.oundleschool.org.uk/",
-		},
-		intro:
-			"Live player, weekly schedule, and archive for Oundle School's student radio station. Built around people and per-episode credits, so you can find a recording by looking up a friend even if you never knew the show's name.",
+		intro: [
+			"Live player, weekly schedule, and archive for ",
+			{ label: "Oundle School", href: "https://www.oundleschool.org.uk/" },
+			"'s student radio station. Built around people and per-episode credits, so you can find a recording by looking up a friend even if you never knew the show's name.",
+		],
 		notes: [
 			{
 				id: "on-air",
@@ -696,12 +554,10 @@ export const PROJECTS: Project[] = [
 			{
 				label: "Visit OSCAR Radio",
 				href: "https://oscar-radio.org/",
-				kind: "web",
 			},
 			{
 				label: "Explore the archive",
 				href: "https://oscar-radio.org/explore",
-				kind: "web",
 			},
 		],
 	},
@@ -717,22 +573,11 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "history-day", archetype: "wireglobe" },
 		summary:
 			"A dashboard for the Massachusetts Historical Society to see which schools take part in History Day each year.",
-		callouts: [
-			{
-				id: "regions",
-				label: "Regional map",
-				shape: { rect: [396, 157, 248, 232] },
-				side: "bottom",
-				elbow: [610, 479],
-				noteId: "jumbocode",
-			},
+		intro: [
+			"A statewide participation dashboard for the Massachusetts Historical Society, where I led design and worked as a design engineer with ",
+			{ label: "JumboCode", href: "https://jumbocode.org/" },
+			". Tracks classroom reach alongside contest entries on one interactive map.",
 		],
-		context: {
-			name: "JumboCode",
-			href: "https://jumbocode.org/",
-		},
-		intro:
-			"A statewide participation dashboard for the Massachusetts Historical Society, where I led design and worked as a design engineer with JumboCode. Tracks classroom reach alongside contest entries on one interactive map.",
 		notes: [
 			{
 				id: "jumbocode",
@@ -769,7 +614,6 @@ export const PROJECTS: Project[] = [
 			{
 				label: "View the JumboCode repository",
 				href: "https://github.com/JumboCode/mhd",
-				kind: "repo",
 			},
 		],
 	},
@@ -785,19 +629,11 @@ export const PROJECTS: Project[] = [
 		mark: { seed: "afterclass", archetype: "procedural" },
 		summary:
 			"An iOS app for finding club meetings, games and other events at Tufts.",
-		callouts: [
-			{
-				id: "campus-radar",
-				label: "Nearby events",
-				shape: { rect: [490, 290, 220, 210] },
-				side: "top",
-				elbow: [640, 115],
-				noteId: "campus",
-			},
+		intro: [
+			"An iPhone app I helped build for ",
+			{ label: "Tufts University", href: "https://www.tufts.edu/" },
+			" students to see what is happening on campus tonight. Clubs upload the flyers they already make for Instagram, and students browse nearby events on a map and daily feed.",
 		],
-		context: { name: "Tufts University", href: "https://www.tufts.edu/" },
-		intro:
-			"An iPhone app I helped build for Tufts University students to see what is happening on campus tonight. Clubs upload the flyers they already make for Instagram, and students browse nearby events on a map and daily feed.",
 		notes: [
 			{
 				id: "flyers",
@@ -840,12 +676,10 @@ export const PROJECTS: Project[] = [
 			{
 				label: "View on the App Store",
 				href: "https://apps.apple.com/ca/app/afterclass-campus-events/id6758964364",
-				kind: "web",
 			},
 			{
 				label: "View the public archive",
 				href: "https://github.com/tika/afterclass-pub",
-				kind: "repo",
 			},
 		],
 	},

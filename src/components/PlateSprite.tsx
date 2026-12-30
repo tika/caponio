@@ -1,45 +1,15 @@
-import type { ComponentType } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
+import { columns, revision, slugs } from "@/data/plates.json";
 import { cn } from "@/lib/utils";
 
-/** Preloaded hardware plates shown before the 3D turntable hydrates. */
-export const PLATES_SPRITE_URL = "/projects/plates-sprite.webp";
-
-// scripts/build-plate-sprite.py reads the grid and tile coordinates below.
-export const SPRITE_GRID = { cols: 3, rows: 2 } as const;
-export const HARDWARE_SPRITE_INDEX: Record<string, [number, number]> = {
-	posefit: [0, 0],
-	am200: [1, 0],
-	"cable-robot": [2, 0],
-	opendose: [0, 1],
-	canis: [1, 1],
-	"ear-wearable": [2, 1],
-};
-
-interface CadTurntableProps {
-	slug: string;
-	alt: string;
-	active: boolean;
-	className?: string;
-	onReady?: () => void;
-}
-
-// Module-level cache: once the async 3D chunk loads once on first-ever visit,
-// every subsequent project switch or route navigation mounts CadTurntable
-// synchronously with zero sprite flash.
-let cachedCadTurntable: ComponentType<CadTurntableProps> | null = null;
-let loadPromise: Promise<ComponentType<CadTurntableProps>> | null = null;
-
-function loadCadTurntable(): Promise<ComponentType<CadTurntableProps>> {
-	if (cachedCadTurntable) return Promise.resolve(cachedCadTurntable);
-	if (!loadPromise) {
-		loadPromise = import("@/components/CadTurntable").then((m) => {
-			cachedCadTurntable = m.CadTurntable;
-			return m.CadTurntable;
-		});
-	}
-	return loadPromise;
-}
+const spriteUrl = `/projects/plates-sprite.webp?v=${revision}`;
+const rows = Math.ceil(slugs.length / columns);
+const CadTurntable = lazy(() =>
+	import("@/components/CadTurntable").then(({ CadTurntable }) => ({
+		default: CadTurntable,
+	})),
+);
 
 interface PlateSpriteProps {
 	src: string;
@@ -47,7 +17,6 @@ interface PlateSpriteProps {
 	className?: string;
 }
 
-/** The same plate serves as a thumbnail and a fallback on devices without WebGL2. */
 export function PlateSprite({ src, alt, className = "" }: PlateSpriteProps) {
 	return (
 		<img
@@ -69,117 +38,65 @@ interface ProgressiveCadPlateProps extends PlateSpriteProps {
 	active: boolean;
 }
 
-function HardwareSpriteSlice({
-	slug,
-	alt,
-	className = "",
-}: {
-	slug: string;
-	alt: string;
-	className?: string;
-}) {
-	const coords = HARDWARE_SPRITE_INDEX[slug];
-	if (!coords) return null;
-	const [col, row] = coords;
-	const posX = SPRITE_GRID.cols > 1 ? (col / (SPRITE_GRID.cols - 1)) * 100 : 0;
-	const posY = SPRITE_GRID.rows > 1 ? (row / (SPRITE_GRID.rows - 1)) * 100 : 0;
-
-	const style = {
-		backgroundImage: `url(${PLATES_SPRITE_URL})`,
-		backgroundSize: `${SPRITE_GRID.cols * 100}% ${SPRITE_GRID.rows * 100}%`,
-		backgroundPosition: `${posX}% ${posY}%`,
-		backgroundRepeat: "no-repeat",
-	};
-
-	const classes = cn("size-full select-none pointer-events-none", className);
-
-	if (!alt) {
-		return <div aria-hidden="true" className={classes} style={style} />;
+function HardwareSpriteSlice({ slug, src, alt }: ProgressiveCadPlateProps) {
+	const index = slugs.indexOf(slug);
+	if (index === -1) {
+		return <PlateSprite src={src} alt={alt} className="absolute inset-0" />;
 	}
 
-	return <div role="img" aria-label={alt} className={classes} style={style} />;
+	preload(spriteUrl, { as: "image", type: "image/webp" });
+	const x = ((index % columns) / Math.max(1, columns - 1)) * 100;
+	const y = (Math.floor(index / columns) / Math.max(1, rows - 1)) * 100;
+	return (
+		<div
+			role="img"
+			aria-label={alt || undefined}
+			aria-hidden={!alt}
+			className="absolute inset-0 select-none pointer-events-none"
+			style={{
+				backgroundImage: `url(${spriteUrl})`,
+				backgroundSize: `${columns * 100}% ${rows * 100}%`,
+				backgroundPosition: `${x}% ${y}%`,
+				backgroundRepeat: "no-repeat",
+			}}
+		/>
+	);
 }
 
-export function ProgressiveCadPlate({
-	src,
-	slug,
-	alt,
-	active,
-	className = "",
-}: ProgressiveCadPlateProps) {
-	const [Turntable, setTurntable] =
-		useState<ComponentType<CadTurntableProps> | null>(() => cachedCadTurntable);
-	const [ready, setReady] = useState(false);
-	const hasSprite = slug in HARDWARE_SPRITE_INDEX;
+export function ProgressiveCadPlate(props: ProgressiveCadPlateProps) {
+	const { slug, alt, active, className } = props;
+	const container = useRef<HTMLDivElement>(null);
+	const [visible, setVisible] = useState(false);
+	const [readySlug, setReadySlug] = useState<string>();
+	const ready = readySlug === slug;
 
+	// The mobile grid stays in the DOM on desktop, even when it's hidden.
 	useEffect(() => {
-		if (Turntable) return;
-
-		let cancelled = false;
-		const startLoad = () => {
-			void loadCadTurntable().then((Comp) => {
-				if (!cancelled) setTurntable(() => Comp);
-			});
-		};
-
-		if (active) {
-			startLoad();
-			return () => {
-				cancelled = true;
-			};
-		}
-
-		const ric = (
-			window as Window & {
-				requestIdleCallback?: (
-					cb: () => void,
-					opts?: { timeout: number },
-				) => number;
-				cancelIdleCallback?: (id: number) => void;
-			}
-		).requestIdleCallback;
-
-		if (typeof ric === "function") {
-			const id = ric(startLoad, { timeout: 600 });
-			return () => {
-				cancelled = true;
-				(
-					window as Window & { cancelIdleCallback?: (id: number) => void }
-				).cancelIdleCallback?.(id);
-			};
-		}
-
-		const timer = window.setTimeout(startLoad, 120);
-		return () => {
-			cancelled = true;
-			window.clearTimeout(timer);
-		};
-	}, [active, Turntable]);
-
-	const handleReady = useCallback(() => {
-		setReady(true);
+		const element = container.current;
+		if (!element) return;
+		const observer = new IntersectionObserver((entries) => {
+			const { isIntersecting } = entries[entries.length - 1];
+			setVisible(isIntersecting);
+			if (!isIntersecting) setReadySlug(undefined);
+		});
+		observer.observe(element);
+		return () => observer.disconnect();
 	}, []);
 
 	return (
-		<div className={cn("relative size-full", className)}>
-			{!ready &&
-				(hasSprite ? (
-					<HardwareSpriteSlice
+		<div ref={container} className={cn("relative size-full", className)}>
+			{!ready && <HardwareSpriteSlice {...props} />}
+			{visible && (
+				<Suspense fallback={null}>
+					<CadTurntable
+						key={slug}
 						slug={slug}
-						alt={alt}
-						className="absolute inset-0"
+						alt={ready ? alt : ""}
+						active={active}
+						onReady={() => setReadySlug(slug)}
+						className={ready ? "" : "opacity-0"}
 					/>
-				) : (
-					<PlateSprite src={src} alt={alt} className="absolute inset-0" />
-				))}
-			{Turntable && (
-				<Turntable
-					slug={slug}
-					alt={ready ? alt : ""}
-					active={active}
-					onReady={handleReady}
-					className={ready ? "" : "opacity-0"}
-				/>
+				</Suspense>
 			)}
 		</div>
 	);

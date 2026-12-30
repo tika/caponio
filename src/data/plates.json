@@ -1,0 +1,13 @@
+{
+	"columns": 3,
+	"slugs": [
+		"posefit",
+		"am200",
+		"cable-robot",
+		"opendose",
+		"canis",
+		"ear-wearable"
+	],
+	"revision": "af620a12086a",
+	"sources": "cda9e84e70eacc908e5d1f06a942068fe059179424b50e06e5949c526db0b047"
+}
