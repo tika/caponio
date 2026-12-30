@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getSketchCadMesh, loadSketchCadMesh } from "@/lib/cadMeshes";
+import { getCadMesh, loadCadMesh } from "@/lib/cadMeshes";
 
 interface UploadedMesh {
 	triBuf: WebGLBuffer;
@@ -339,7 +339,7 @@ function getUploadedMesh(r: SketchRenderer, slug: string): UploadedMesh | null {
 	if (existing) return existing;
 
 	const { gl } = r;
-	const data = getSketchCadMesh(slug);
+	const data = getCadMesh(slug);
 	if (!data) return null;
 	const triBuf = gl.createBuffer();
 	if (!triBuf) return null;
@@ -517,32 +517,16 @@ const DEFAULT_PITCH = 0.36;
 
 export function ProjectCadSketch({ slug, title }: ProjectCadSketchProps) {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
-	const [meshReady, setMeshReady] = useState(
-		() => getSketchCadMesh(slug) !== null,
-	);
-	const [dragging, setDragging] = useState(false);
-
-	const poseRef = useRef({
-		yaw: DEFAULT_YAW,
-		pitch: DEFAULT_PITCH,
-		velYaw: 0,
-		dragging: false,
-		lastX: 0,
-		lastY: 0,
-	});
+	const [meshReady, setMeshReady] = useState(() => getCadMesh(slug) !== null);
 
 	useEffect(() => {
-		poseRef.current.yaw = DEFAULT_YAW;
-		poseRef.current.pitch = DEFAULT_PITCH;
-		poseRef.current.velYaw = 0;
-
-		if (getSketchCadMesh(slug) !== null) {
+		if (getCadMesh(slug) !== null) {
 			setMeshReady(true);
 			return;
 		}
 		setMeshReady(false);
 		let cancelled = false;
-		void loadSketchCadMesh(slug).then((loaded) => {
+		void loadCadMesh(slug).then((loaded) => {
 			if (!cancelled && loaded) setMeshReady(true);
 		});
 		return () => {
@@ -554,113 +538,22 @@ export function ProjectCadSketch({ slug, title }: ProjectCadSketchProps) {
 		const canvas = canvasRef.current;
 		if (!canvas || !meshReady) return;
 
-		const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-		let dpr = Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
-
-		const syncSize = () => {
+		const render = () => {
 			const rect = canvas.getBoundingClientRect();
-			dpr = Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
+			const dpr = Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
 			const nextW = Math.max(2, Math.round(rect.width * dpr));
 			const nextH = Math.max(2, Math.round(rect.height * dpr));
 			if (canvas.width !== nextW || canvas.height !== nextH) {
 				canvas.width = nextW;
 				canvas.height = nextH;
 			}
-			renderSketchFrame(
-				canvas,
-				slug,
-				poseRef.current.yaw,
-				poseRef.current.pitch,
-				dpr,
-			);
+			renderSketchFrame(canvas, slug, DEFAULT_YAW, DEFAULT_PITCH, dpr);
 		};
 
-		syncSize();
-		const ro = new ResizeObserver(syncSize);
+		render();
+		const ro = new ResizeObserver(render);
 		ro.observe(canvas);
-
-		let raf = 0;
-		let lastTs = performance.now();
-
-		const tick = (now: number) => {
-			const dt = Math.min((now - lastTs) / 1000, 0.05);
-			lastTs = now;
-			const p = poseRef.current;
-
-			if (!p.dragging) {
-				if (Math.abs(p.velYaw) > 0.002) {
-					p.yaw += p.velYaw * dt;
-					p.velYaw *= Math.exp(-5.5 * dt);
-				} else if (!mqReduced.matches) {
-					p.yaw += 0.22 * dt;
-				}
-			}
-
-			renderSketchFrame(canvas, slug, p.yaw, p.pitch, dpr);
-
-			if (!mqReduced.matches || p.dragging || Math.abs(p.velYaw) > 0.002) {
-				raf = requestAnimationFrame(tick);
-			} else {
-				raf = 0;
-			}
-		};
-
-		const wake = () => {
-			if (!raf) {
-				lastTs = performance.now();
-				raf = requestAnimationFrame(tick);
-			}
-		};
-
-		if (!mqReduced.matches) {
-			raf = requestAnimationFrame(tick);
-		}
-
-		const onPointerDown = (e: PointerEvent) => {
-			if (e.button !== 0) return;
-			canvas.setPointerCapture(e.pointerId);
-			poseRef.current.dragging = true;
-			poseRef.current.lastX = e.clientX;
-			poseRef.current.lastY = e.clientY;
-			poseRef.current.velYaw = 0;
-			setDragging(true);
-			wake();
-		};
-
-		const onPointerMove = (e: PointerEvent) => {
-			const p = poseRef.current;
-			if (!p.dragging) return;
-			const dx = e.clientX - p.lastX;
-			const dy = e.clientY - p.lastY;
-			p.lastX = e.clientX;
-			p.lastY = e.clientY;
-			p.yaw += dx * 0.01;
-			p.pitch = Math.max(-1.05, Math.min(1.05, p.pitch + dy * 0.008));
-			p.velYaw = dx * 0.35;
-			if (mqReduced.matches) {
-				renderSketchFrame(canvas, slug, p.yaw, p.pitch, dpr);
-			}
-		};
-
-		const endDrag = () => {
-			if (!poseRef.current.dragging) return;
-			poseRef.current.dragging = false;
-			setDragging(false);
-		};
-
-		canvas.addEventListener("pointerdown", onPointerDown);
-		canvas.addEventListener("pointermove", onPointerMove);
-		canvas.addEventListener("pointerup", endDrag);
-		canvas.addEventListener("pointercancel", endDrag);
-
-		return () => {
-			ro.disconnect();
-			if (raf) cancelAnimationFrame(raf);
-			canvas.removeEventListener("pointerdown", onPointerDown);
-			canvas.removeEventListener("pointermove", onPointerMove);
-			canvas.removeEventListener("pointerup", endDrag);
-			canvas.removeEventListener("pointercancel", endDrag);
-		};
+		return () => ro.disconnect();
 	}, [meshReady, slug]);
 
 	return (
@@ -668,12 +561,8 @@ export function ProjectCadSketch({ slug, title }: ProjectCadSketchProps) {
 			<canvas
 				ref={canvasRef}
 				role="img"
-				aria-label={`${title} interactive CAD line drawing`}
-				className={
-					dragging
-						? "block aspect-[4/3] w-full touch-none select-none cursor-grabbing"
-						: "block aspect-[4/3] w-full touch-none select-none cursor-grab"
-				}
+				aria-label={`${title} CAD line drawing`}
+				className="block aspect-[4/3] w-full select-none pointer-events-none"
 			/>
 		</div>
 	);
