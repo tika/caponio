@@ -2,13 +2,12 @@ import type { ComponentType } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * Single preloaded WebP sprite sheet containing all 6 hardware plates in a 3x2 grid
- * (1 HTTP request, ~111 KB total, instant frame-0 cut before 3D hydrates).
- */
+/** Preloaded hardware plates shown before the 3D turntable hydrates. */
 export const PLATES_SPRITE_URL = "/projects/plates-sprite.webp";
 
-const HARDWARE_SPRITE_INDEX: Record<string, [number, number]> = {
+// scripts/build-plate-sprite.py reads the grid and tile coordinates below.
+export const SPRITE_GRID = { cols: 3, rows: 2 } as const;
+export const HARDWARE_SPRITE_INDEX: Record<string, [number, number]> = {
 	posefit: [0, 0],
 	am200: [1, 0],
 	"cable-robot": [2, 0],
@@ -82,12 +81,12 @@ function HardwareSpriteSlice({
 	const coords = HARDWARE_SPRITE_INDEX[slug];
 	if (!coords) return null;
 	const [col, row] = coords;
-	const posX = (col / 2) * 100;
-	const posY = row * 100;
+	const posX = SPRITE_GRID.cols > 1 ? (col / (SPRITE_GRID.cols - 1)) * 100 : 0;
+	const posY = SPRITE_GRID.rows > 1 ? (row / (SPRITE_GRID.rows - 1)) * 100 : 0;
 
 	const style = {
 		backgroundImage: `url(${PLATES_SPRITE_URL})`,
-		backgroundSize: "300% 200%",
+		backgroundSize: `${SPRITE_GRID.cols * 100}% ${SPRITE_GRID.rows * 100}%`,
 		backgroundPosition: `${posX}% ${posY}%`,
 		backgroundRepeat: "no-repeat",
 	};

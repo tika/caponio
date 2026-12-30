@@ -8,6 +8,7 @@
     "serve": "vite preview",
     "deploy": "cf deploy",
     "test": "vitest run",
+    "plates:sprite": "python3 scripts/build-plate-sprite.py",
     "format": "biome format",
     "lint": "biome lint",
     "lint:design": "oxlint src/",

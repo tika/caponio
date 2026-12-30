@@ -6,6 +6,7 @@ Before building or modifying any UI, route, plate, or brand artifact, read the `
 - `src/brand/spec.ts` — raw color tokens, semantic variables, Xerox CAD treatment spec, and agent skill/token exports.
 - `src/styles.css` — CSS variables (`--ground`), `Redaction 35` + `Ioskeley Mono` font faces, `.cad-hatch`, `:focus-visible`, and `forced-colors`.
 - `src/data/projects.ts` — project metadata, notes, and `1200×750` `InteractivePlate` callout definitions.
+- Hardware cover plates use the preloaded `public/projects/plates-sprite.webp`. Regenerate with `pnpm plates:sprite`; `src/data/projects.test.ts` enforces coverage, layout, preload, rendering, and size.
 
 ## Structure (dependencies flow one way: routes -> layouts -> primitives)
 - **Primitives**:
