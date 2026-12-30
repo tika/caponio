@@ -8,15 +8,12 @@ import {
 	ZoomIn,
 	ZoomOut,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/data/projects";
+import { isVideoMedia, preloadMediaUrl } from "@/lib/preloadMedia";
 
 interface GalleryProps {
 	media: Project["media"];
-}
-
-function isVideoSrc(src: string): boolean {
-	return /\.(mp4|webm)(\?.*)?$/i.test(src);
 }
 
 export function ProjectGallery({ media }: GalleryProps) {
@@ -26,7 +23,7 @@ export function ProjectGallery({ media }: GalleryProps) {
 	const dialog = useRef<HTMLDialogElement>(null);
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const current = media[index];
-	const isVideo = isVideoSrc(current.src);
+	const isVideo = isVideoMedia(current.src);
 	const step = (by: number) => {
 		setZoomed(false);
 		setPaused(false);
@@ -44,6 +41,13 @@ export function ProjectGallery({ media }: GalleryProps) {
 		}
 	};
 	const phones = !isVideo && current.view === "phone";
+
+	useEffect(() => {
+		if (media.length < 2) return;
+		preloadMediaUrl(media[(index + 1) % media.length].src);
+		preloadMediaUrl(media[(index - 1 + media.length) % media.length].src);
+		if (phones) preloadMediaUrl(media[(index + 2) % media.length].src);
+	}, [index, media, phones]);
 	const renderControls = (inDialog: boolean) => (
 		<div className="gallery-bar flex items-center justify-between gap-4 border-t border-white/20 pt-2 text-xs">
 			<span
@@ -123,7 +127,13 @@ export function ProjectGallery({ media }: GalleryProps) {
 						playsInline
 					/>
 				) : (
-					<img className="gallery-image" src={current.src} alt={current.alt} />
+					<img
+						className="gallery-image"
+						src={current.src}
+						alt={current.alt}
+						fetchPriority="high"
+						decoding="async"
+					/>
 				)}
 				{phones && (
 					<img

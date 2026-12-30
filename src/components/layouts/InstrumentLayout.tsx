@@ -7,6 +7,7 @@ import { PlateSprite, ProgressiveCadPlate } from "@/components/PlateSprite";
 import { Y2kMark } from "@/components/Y2kMark";
 import type { Project, ProjectCategory } from "@/data/projects";
 import { playTick, playVaultOpen } from "@/lib/audio";
+import { preloadProjectMedia } from "@/lib/preloadMedia";
 
 interface InstrumentLayoutProps {
 	projects: Project[];
@@ -81,6 +82,18 @@ export function InstrumentLayout({
 		[expanded, navigate],
 	);
 	const current = projects[activeIndex];
+
+	useEffect(() => {
+		if (!expanded && current) preloadProjectMedia(current, "hero");
+	}, [current, expanded]);
+
+	const preloadProject = (project: Project) => {
+		preloadProjectMedia(project, "hero");
+		void router.preloadRoute({
+			to: "/projects/$slug",
+			params: { slug: project.slug },
+		});
+	};
 
 	const step = useCallback(
 		(delta: number) => {
@@ -401,6 +414,7 @@ export function InstrumentLayout({
 									to="/projects/$slug"
 									params={{ slug: project.slug }}
 									onMouseEnter={() => {
+										preloadProject(project);
 										setHoveredSlug(project.slug);
 										playTick();
 									}}
@@ -409,7 +423,10 @@ export function InstrumentLayout({
 											prev === project.slug ? null : prev,
 										);
 									}}
-									onFocus={() => setHoveredSlug(project.slug)}
+									onFocus={() => {
+										preloadProject(project);
+										setHoveredSlug(project.slug);
+									}}
 									onBlur={() => {
 										setHoveredSlug((prev) =>
 											prev === project.slug ? null : prev,
@@ -571,12 +588,14 @@ export function InstrumentLayout({
 										params={{ slug: project.slug }}
 										tabIndex={expanded ? -1 : undefined}
 										onMouseEnter={() => {
+											preloadProject(project);
 											if (!expanded && activeIndex !== index) {
 												setActiveIndex(index);
 												playTick();
 											}
 										}}
 										onFocus={() => {
+											preloadProject(project);
 											if (!expanded) setActiveIndex(index);
 										}}
 										className={[

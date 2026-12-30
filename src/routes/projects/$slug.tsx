@@ -10,6 +10,7 @@ import { FrameShell } from "@/components/FrameShell";
 import { ProjectGallery } from "@/components/ProjectGallery";
 import { Y2kMark } from "@/components/Y2kMark";
 import { getNoteId, getProjectBySlug, PROJECTS } from "@/data/projects";
+import { isVideoMedia, preloadProjectMedia } from "@/lib/preloadMedia";
 
 const SITE = "https://capon.io";
 
@@ -31,8 +32,17 @@ export const Route = createFileRoute("/projects/$slug")({
 			? `${SITE}/og/${loaderData.slug}.png`
 			: `${SITE}/opengraph-image.png?v=3`;
 		const imageAlt = loaderData?.coverAlt ?? title;
+		const links: { rel: string; href: string; as?: "image" }[] = [];
+		if (projectUrl) links.push({ rel: "canonical", href: projectUrl });
+		if (loaderData && !isVideoMedia(loaderData.media[0].src)) {
+			const [hero, side] = loaderData.media;
+			links.push({ rel: "preload", as: "image", href: hero.src });
+			if (hero.view === "phone" && side && !isVideoMedia(side.src)) {
+				links.push({ rel: "preload", as: "image", href: side.src });
+			}
+		}
 		return {
-			links: projectUrl ? [{ rel: "canonical", href: projectUrl }] : [],
+			links,
 			meta: [
 				{ title },
 				{ name: "description", content: description },
@@ -162,6 +172,8 @@ function ProjectDetailPage() {
 						<Link
 							to="/projects/$slug"
 							params={{ slug: prevProject.slug }}
+							onMouseEnter={() => preloadProjectMedia(prevProject, "hero")}
+							onFocus={() => preloadProjectMedia(prevProject, "hero")}
 							className="inline-flex min-h-11 items-center gap-2.5 text-white/85 hover:text-white transition-colors duration-150 min-w-0 lg:min-h-0"
 						>
 							<ArrowLeft className="size-3.5 shrink-0" />
@@ -176,6 +188,8 @@ function ProjectDetailPage() {
 						<Link
 							to="/projects/$slug"
 							params={{ slug: nextProject.slug }}
+							onMouseEnter={() => preloadProjectMedia(nextProject, "hero")}
+							onFocus={() => preloadProjectMedia(nextProject, "hero")}
 							className="ms-auto inline-flex min-h-11 items-center gap-2.5 text-white/85 hover:text-white transition-colors duration-150 text-end min-w-0 lg:min-h-0"
 						>
 							<span className="truncate">{nextProject.title}</span>
