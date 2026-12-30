@@ -19,8 +19,8 @@ type FilterTab = "all" | ProjectCategory;
 
 const TABS: Array<{ id: FilterTab; label: string }> = [
 	{ id: "all", label: "All" },
-	{ id: "hardware", label: "Hardware" },
 	{ id: "software", label: "Software" },
+	{ id: "hardware", label: "Hardware" },
 ];
 
 // Preserve the selected home project across `/` <-> `/projects` route switches
