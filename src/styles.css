@@ -459,6 +459,11 @@ body:has(.til) {
     outline: 2px solid #ffffff;
     outline-offset: 2px;
   }
+
+  .search-filter-input:focus,
+  .search-filter-input:focus-visible {
+    outline: none;
+  }
   main:focus {
     outline: none;
   }

@@ -223,9 +223,10 @@ export function InstrumentLayout({
 		tabRefs.current[nextIndex]?.focus();
 	};
 
-	// On mobile (< lg), gently rotate strictly the single dominant hardware card in view
+	// Only on single-column mobile (< sm), gently rotate the single dominant hardware card in view.
+	// At >= 640px (2-column grid), cards rotate strictly on hover/focus.
 	useEffect(() => {
-		const mqMobile = window.matchMedia("(max-width: 1023px)");
+		const mqMobile = window.matchMedia("(max-width: 639px)");
 		const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 		let raf = 0;
 
@@ -312,7 +313,7 @@ export function InstrumentLayout({
 									onClick={() => setTab(item.id)}
 									onKeyDown={(e) => handleTabKeyDown(e, idx)}
 									className={[
-										"min-w-11 min-h-11 lg:min-w-0 lg:min-h-7 px-2.5 py-1 enabled:active:scale-[0.96] transition-[transform,color] duration-150 cursor-pointer",
+										"min-w-11 min-h-11 sm:min-w-0 sm:min-h-7 px-2.5 py-1 enabled:active:scale-[0.96] transition-[transform,color] duration-150 cursor-pointer",
 										active
 											? "silver-plate font-medium"
 											: "text-white/80 hover:text-white",
@@ -327,10 +328,10 @@ export function InstrumentLayout({
 						</span>
 					</div>
 
-					<div className="inline-flex items-center gap-2 border-b border-white/40 focus-within:border-white pb-1 min-h-11 lg:min-h-7 transition-colors duration-150">
+					<div className="relative inline-flex items-center gap-2 border-b border-white/40 focus-within:border-white focus-within:shadow-[inset_0_-1px_0_#ffffff] h-11 sm:h-7 transition-[border-color,box-shadow] duration-150">
 						<Search
 							aria-hidden="true"
-							className="w-3.5 h-3.5 text-white/75 shrink-0 translate-y-[0.5px]"
+							className="size-3.5 text-white/75 shrink-0"
 						/>
 						<input
 							ref={filterInputRef}
@@ -346,21 +347,27 @@ export function InstrumentLayout({
 							}}
 							placeholder="e.g. PoseFit"
 							aria-label="Filter projects"
-							className="min-h-11 lg:min-h-0 w-32 sm:w-40 bg-transparent text-sm sm:text-xs text-white placeholder:text-white/70 [&::-webkit-search-cancel-button]:hidden"
+							className="search-filter-input h-full w-36 sm:w-44 pe-11 sm:pe-6 bg-transparent text-sm sm:text-xs text-white placeholder:text-white/70 [&::-webkit-search-cancel-button]:hidden"
 						/>
-						{query && (
-							<button
-								type="button"
-								onClick={() => {
-									setQuery("");
-									filterInputRef.current?.focus();
-								}}
-								aria-label="Clear filter"
-								className="inline-flex items-center justify-center min-w-11 min-h-11 lg:min-w-7 lg:min-h-7 text-white/80 hover:text-white enabled:active:scale-[0.96] transition-[transform,color] duration-150 cursor-pointer"
-							>
-								<X className="w-3.5 h-3.5" aria-hidden="true" />
-							</button>
-						)}
+						<button
+							type="button"
+							tabIndex={query ? 0 : -1}
+							aria-hidden={!query}
+							disabled={!query}
+							onClick={() => {
+								setQuery("");
+								filterInputRef.current?.focus();
+							}}
+							aria-label="Clear filter"
+							className={[
+								"absolute inset-y-0 end-0 inline-flex items-center justify-center w-11 sm:w-6 text-white/80 hover:text-white enabled:active:scale-[0.96] transition-[opacity,transform,color] duration-150",
+								query
+									? "opacity-100 cursor-pointer"
+									: "opacity-0 pointer-events-none",
+							].join(" ")}
+						>
+							<X className="size-3.5" aria-hidden="true" />
+						</button>
 					</div>
 				</div>
 
