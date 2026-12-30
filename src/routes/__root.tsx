@@ -395,11 +395,22 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			}
 			if (e.key === "b" || e.key === "B") {
 				const isBlack = document.documentElement.dataset.theme === "black";
+				const noTransition = document.createElement("style");
+				noTransition.append(
+					document.createTextNode(
+						"*,*::before,*::after{transition:none !important}",
+					),
+				);
+				document.head.append(noTransition);
 				if (isBlack) {
 					delete document.documentElement.dataset.theme;
 				} else {
 					document.documentElement.dataset.theme = "black";
 				}
+				void window.getComputedStyle(document.documentElement).backgroundColor;
+				window.requestAnimationFrame(() => {
+					window.requestAnimationFrame(() => noTransition.remove());
+				});
 				const themeMeta = document.querySelector('meta[name="theme-color"]');
 				if (themeMeta) {
 					themeMeta.setAttribute("content", isBlack ? "#002FFF" : "#000000");

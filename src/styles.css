@@ -61,6 +61,7 @@
 html {
   scrollbar-gutter: stable;
   overscroll-behavior: none;
+  scroll-padding-block-start: 3rem;
 }
 
 body {
@@ -100,9 +101,88 @@ html[data-theme="black"] .portrait-photo {
   );
 }
 
+/* Jakub Krehel motion primitives — calm blur-fade entrances & icon swaps */
+@keyframes bayEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes plateEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes fadeOnly {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.bay-enter {
+  animation: bayEnter 220ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.bay-enter-delayed {
+  animation-delay: 60ms;
+}
+
+.plate-enter {
+  animation: plateEnter 160ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.icon-swap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+}
+
+.icon-swap-item {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition-property: opacity, transform, filter;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.icon-swap-item[data-active="true"] {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.icon-swap-item[data-active="false"] {
+  opacity: 0;
+  transform: scale(0.25);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
 /* Specimen grid — sharp #002FFF blueprint style (zero rounded SaaS cards) */
 .project-specimen {
-  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), opacity 150ms ease;
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms ease;
 }
 
 .project-specimen:active {
@@ -130,8 +210,23 @@ html[data-theme="black"] .portrait-photo {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bay-enter,
+  .plate-enter {
+    animation: fadeOnly 150ms ease-out both;
+    animation-delay: 0ms;
+  }
+
+  .icon-swap-item {
+    transition-property: opacity;
+  }
+
+  .icon-swap-item[data-active="false"] {
+    transform: none;
+    filter: none;
+  }
+
   .project-specimen {
-    transition: none;
+    transition: opacity 150ms ease;
   }
 }
 
@@ -528,6 +623,9 @@ body:has(.til) {
   color: #fff;
   background: var(--ground);
   cursor: pointer;
+  transition-property: transform, background-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
 }
 
 @media (min-width: 1024px) {
@@ -535,6 +633,10 @@ body:has(.til) {
     width: 36px;
     height: 36px;
   }
+}
+
+.gallery-control:not(:disabled):active {
+  transform: scale(0.96);
 }
 
 .gallery-control:hover {

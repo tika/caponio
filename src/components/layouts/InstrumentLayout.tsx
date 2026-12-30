@@ -288,9 +288,9 @@ export function InstrumentLayout({
 	const renderSpecimenGrid = () => (
 		<section
 			aria-label="All projects"
-			className="relative flex flex-col lg:min-h-0 lg:overflow-hidden min-w-0"
+			className="relative flex flex-col lg:min-h-0 min-w-0"
 		>
-			<div className="shrink-0 flex flex-col gap-4 pb-5">
+			<div className="bay-enter shrink-0 flex flex-col gap-4 pb-5">
 				<div className="flex flex-wrap items-center justify-between gap-4 text-xs">
 					<div
 						role="tablist"
@@ -312,7 +312,7 @@ export function InstrumentLayout({
 									onClick={() => setTab(item.id)}
 									onKeyDown={(e) => handleTabKeyDown(e, idx)}
 									className={[
-										"min-w-11 min-h-11 lg:min-w-0 lg:min-h-7 px-2.5 py-1 active:scale-[0.96] transition-[transform,color] duration-150 cursor-pointer",
+										"min-w-11 min-h-11 lg:min-w-0 lg:min-h-7 px-2.5 py-1 enabled:active:scale-[0.96] transition-[transform,color] duration-150 cursor-pointer",
 										active
 											? "silver-plate font-medium"
 											: "text-white/80 hover:text-white",
@@ -356,7 +356,7 @@ export function InstrumentLayout({
 									filterInputRef.current?.focus();
 								}}
 								aria-label="Clear filter"
-								className="inline-flex items-center justify-center min-w-11 min-h-11 lg:min-w-7 lg:min-h-7 text-white/80 hover:text-white active:scale-[0.96] transition-[transform,color] duration-150 cursor-pointer"
+								className="inline-flex items-center justify-center min-w-11 min-h-11 lg:min-w-7 lg:min-h-7 text-white/80 hover:text-white enabled:active:scale-[0.96] transition-[transform,color] duration-150 cursor-pointer"
 							>
 								<X className="w-3.5 h-3.5" aria-hidden="true" />
 							</button>
@@ -378,7 +378,7 @@ export function InstrumentLayout({
 					: `${filtered.length} ${filtered.length === 1 ? "project" : "projects"} shown`}
 			</div>
 
-			<div className="bay-scroll flex-1 lg:min-h-0 lg:overflow-y-auto overscroll-none">
+			<div className="bay-enter bay-enter-delayed bay-scroll -mx-2 px-2 flex-1 lg:min-h-0 lg:overflow-y-auto overscroll-none">
 				{filtered.length === 0 ? (
 					<div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-white/80">
 						<p className="[text-wrap:pretty]">
@@ -631,7 +631,7 @@ export function InstrumentLayout({
 						onClick={() => setExpanded(!expanded)}
 						aria-expanded={expanded}
 						className={[
-							"inline-flex items-center gap-2 min-h-7 text-xs active:scale-[0.96] transition-[transform,color] duration-150 self-start pt-1 cursor-pointer",
+							"inline-flex items-center gap-2 min-h-7 text-xs enabled:active:scale-[0.96] transition-[transform,color] duration-150 self-start pt-1 cursor-pointer",
 							expanded ? "text-white" : "text-white/80 hover:text-white",
 						].join(" ")}
 					>

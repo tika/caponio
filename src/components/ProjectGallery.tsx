@@ -61,7 +61,7 @@ export function ProjectGallery({ media }: GalleryProps) {
 				</span>
 				<span className="truncate">{current.caption}</span>
 			</span>
-			<div className="flex shrink-0 items-center">
+			<div className="flex shrink-0 items-center gap-1">
 				{!inDialog && isVideo && (
 					<button
 						type="button"
@@ -69,7 +69,14 @@ export function ProjectGallery({ media }: GalleryProps) {
 						className="gallery-control"
 						onClick={togglePlay}
 					>
-						{paused ? <Play size={15} /> : <Pause size={15} />}
+						<span className="icon-swap" aria-hidden="true">
+							<span className="icon-swap-item" data-active={paused}>
+								<Play size={15} />
+							</span>
+							<span className="icon-swap-item" data-active={!paused}>
+								<Pause size={15} />
+							</span>
+						</span>
 					</button>
 				)}
 				{media.length > 1 && (
@@ -156,7 +163,7 @@ export function ProjectGallery({ media }: GalleryProps) {
 				}}
 			>
 				<div className="flex flex-col h-full">
-					<div className="flex justify-end">
+					<div className="flex justify-end gap-1">
 						{!isVideo && (
 							<button
 								type="button"
@@ -164,7 +171,14 @@ export function ProjectGallery({ media }: GalleryProps) {
 								onClick={() => setZoomed(!zoomed)}
 								aria-label={zoomed ? "Fit image" : "Zoom in"}
 							>
-								{zoomed ? <ZoomOut size={20} /> : <ZoomIn size={20} />}
+								<span className="icon-swap" aria-hidden="true">
+									<span className="icon-swap-item" data-active={zoomed}>
+										<ZoomOut size={20} />
+									</span>
+									<span className="icon-swap-item" data-active={!zoomed}>
+										<ZoomIn size={20} />
+									</span>
+								</span>
 							</button>
 						)}
 						<button
