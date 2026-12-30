@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { getCadMesh, loadCadMesh } from "@/lib/cadMeshes";
 
 interface UploadedMesh {
@@ -426,21 +425,18 @@ function slugSeed(slug: string): number {
 	return h / 97;
 }
 
-function renderSketchFrame(
-	target: HTMLCanvasElement,
-	slug: string,
-	yaw: number,
-	pitch: number,
-	dpr: number,
-) {
+// In the Vite dev console: (await import("/scripts/render-sketch.ts")).downloadSketch("am200")
+// Save the result in public/projects/sketches/ after changing a mesh.
+export async function downloadSketch(slug: string) {
+	if (!(await loadCadMesh(slug))) throw new Error(`Cannot load ${slug}`);
 	const r = getSketchRenderer();
-	if (!r) return;
+	if (!r) throw new Error("WebGL2 unavailable");
 	const mesh = getUploadedMesh(r, slug);
-	if (!mesh) return;
+	if (!mesh) throw new Error(`Cannot upload ${slug}`);
 
-	const w = target.width;
-	const h = target.height;
-	if (w < 2 || h < 2) return;
+	const dpr = 2;
+	const w = 360 * dpr;
+	const h = 270 * dpr;
 
 	if (r.canvas.width !== w || r.canvas.height !== h) {
 		r.canvas.width = w;
@@ -449,7 +445,7 @@ function renderSketchFrame(
 	ensureFboSize(r, w, h);
 
 	const { gl } = r;
-	const { mvp, normalMat } = buildMatrices(yaw, pitch, w / h);
+	const { mvp, normalMat } = buildMatrices(-0.62, 0.36, w / h);
 
 	// Pass 1A: Solid normals + 24-bit depth buffer (hidden-line removal)
 	gl.bindFramebuffer(gl.FRAMEBUFFER, r.fbo);
@@ -501,69 +497,8 @@ function renderSketchFrame(
 	gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 	gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-	const ctx = target.getContext("2d");
-	if (!ctx) return;
-	ctx.clearRect(0, 0, w, h);
-	ctx.drawImage(r.canvas, 0, 0);
-}
-
-interface ProjectCadSketchProps {
-	slug: string;
-	title: string;
-}
-
-const DEFAULT_YAW = -0.62;
-const DEFAULT_PITCH = 0.36;
-
-export function ProjectCadSketch({ slug, title }: ProjectCadSketchProps) {
-	const canvasRef = useRef<HTMLCanvasElement | null>(null);
-	const [meshReady, setMeshReady] = useState(() => getCadMesh(slug) !== null);
-
-	useEffect(() => {
-		if (getCadMesh(slug) !== null) {
-			setMeshReady(true);
-			return;
-		}
-		setMeshReady(false);
-		let cancelled = false;
-		void loadCadMesh(slug).then((loaded) => {
-			if (!cancelled && loaded) setMeshReady(true);
-		});
-		return () => {
-			cancelled = true;
-		};
-	}, [slug]);
-
-	useEffect(() => {
-		const canvas = canvasRef.current;
-		if (!canvas || !meshReady) return;
-
-		const render = () => {
-			const rect = canvas.getBoundingClientRect();
-			const dpr = Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
-			const nextW = Math.max(2, Math.round(rect.width * dpr));
-			const nextH = Math.max(2, Math.round(rect.height * dpr));
-			if (canvas.width !== nextW || canvas.height !== nextH) {
-				canvas.width = nextW;
-				canvas.height = nextH;
-			}
-			renderSketchFrame(canvas, slug, DEFAULT_YAW, DEFAULT_PITCH, dpr);
-		};
-
-		render();
-		const ro = new ResizeObserver(render);
-		ro.observe(canvas);
-		return () => ro.disconnect();
-	}, [meshReady, slug]);
-
-	return (
-		<div className="mt-2 w-full max-w-90">
-			<canvas
-				ref={canvasRef}
-				role="img"
-				aria-label={`${title} CAD line drawing`}
-				className="block aspect-[4/3] w-full select-none pointer-events-none"
-			/>
-		</div>
-	);
+	const link = document.createElement("a");
+	link.download = `${slug}.webp`;
+	link.href = r.canvas.toDataURL("image/webp", 1);
+	link.click();
 }

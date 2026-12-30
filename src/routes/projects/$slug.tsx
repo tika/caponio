@@ -7,11 +7,14 @@ import {
 } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { FrameShell } from "@/components/FrameShell";
-import { ProjectCadSketch } from "@/components/ProjectCadSketch";
 import { ProjectGallery } from "@/components/ProjectGallery";
 import { Y2kMark } from "@/components/Y2kMark";
-import { getNoteId, getProjectBySlug, PROJECTS } from "@/data/projects";
-import { hasCadMesh } from "@/lib/cadMeshes";
+import {
+	getNoteId,
+	getProjectBySlug,
+	PROJECTS,
+	projectSketchSrc,
+} from "@/data/projects";
 import { isVideoMedia, preloadProjectMedia } from "@/lib/preloadMedia";
 
 const SITE = "https://capon.io";
@@ -67,6 +70,7 @@ export const Route = createFileRoute("/projects/$slug")({
 
 function ProjectDetailPage() {
 	const project = Route.useLoaderData();
+	const sketch = projectSketchSrc(project);
 	const [before, after] = project.intro.split(project.context.name);
 	const router = useRouter();
 	const canGoBack = useCanGoBack();
@@ -142,8 +146,17 @@ function ProjectDetailPage() {
 							</ul>
 						)}
 
-						{hasCadMesh(project.slug) && (
-							<ProjectCadSketch slug={project.slug} title={project.title} />
+						{sketch && (
+							<img
+								src={sketch}
+								alt={`${project.title} CAD line drawing`}
+								width={720}
+								height={540}
+								decoding="sync"
+								fetchPriority="high"
+								draggable={false}
+								className="mt-2 h-auto w-full max-w-90 select-none pointer-events-none"
+							/>
 						)}
 					</header>
 					<div className="flex min-w-0 flex-col gap-10 lg:gap-14">

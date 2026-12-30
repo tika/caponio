@@ -248,7 +248,7 @@ export const PROJECTS: Project[] = [
 			},
 			{
 				label: "Watch the X thread",
-				href: "https://x.com/iocapon",
+				href: "https://x.com/iocapon/status/2136203870695047586?s=20",
 				kind: "video",
 			},
 		],
@@ -852,6 +852,12 @@ export const PROJECTS: Project[] = [
 ];
 
 export const FEATURED_PROJECTS = PROJECTS.filter((p) => p.featured);
+
+export function projectSketchSrc(project: Project): string | undefined {
+	return project.category === "hardware"
+		? `/projects/sketches/${project.slug}.webp`
+		: undefined;
+}
 
 export function getProjectBySlug(slug: string): Project | undefined {
 	return PROJECTS.find((p) => p.slug === slug);

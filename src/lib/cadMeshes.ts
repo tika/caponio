@@ -529,10 +529,6 @@ const STL_MODELS: Record<string, string> = {
 const meshCache = new Map<string, CadMesh>();
 const loadPromises = new Map<string, Promise<CadMesh | null>>();
 
-export function hasCadMesh(slug: string): boolean {
-	return slug in PROCEDURAL_BUILDERS || slug in STL_MODELS;
-}
-
 export function getCadMesh(slug: string): CadMesh | null {
 	const cached = meshCache.get(slug);
 	if (cached) return cached;

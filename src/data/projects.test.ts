@@ -1,14 +1,19 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import {
 	HARDWARE_SPRITE_INDEX,
 	PLATES_SPRITE_URL,
 	ProgressiveCadPlate,
 	SPRITE_GRID,
 } from "@/components/PlateSprite";
-import { FEATURED_PROJECTS, getNoteId, PROJECTS } from "./projects";
+import {
+	FEATURED_PROJECTS,
+	getNoteId,
+	PROJECTS,
+	projectSketchSrc,
+} from "./projects";
 
 function expectPublicFile(path: string) {
 	const url = new URL(`../../public${path}`, import.meta.url);
@@ -30,6 +35,11 @@ describe("project catalogue", () => {
 		});
 		it(`ships the art and resolves the note callouts for ${project.slug}`, () => {
 			expectPublicFile(project.coverImage);
+			if (project.category === "hardware") {
+				const sketch = projectSketchSrc(project);
+				assert.isDefined(sketch);
+				expectPublicFile(sketch);
+			}
 			expectPublicFile(`/og/${project.slug}.png`);
 			expect(project.notes.filter((note) => note.galleryAfter)).toHaveLength(1);
 			for (const media of project.media) {

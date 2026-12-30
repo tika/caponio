@@ -1,4 +1,4 @@
-import type { Project } from "@/data/projects";
+import { type Project, projectSketchSrc } from "@/data/projects";
 
 const preloaded = new Set<string>();
 
@@ -29,6 +29,9 @@ export function preloadProjectMedia(
 	project: Project,
 	mode: "hero" | "all" = "hero",
 ): void {
+	const sketch = projectSketchSrc(project);
+	if (sketch) preloadMediaUrl(sketch);
+
 	if (mode === "all") {
 		for (const item of project.media) preloadMediaUrl(item.src);
 		return;
