@@ -42,7 +42,19 @@ function AboutPage() {
 						</h1>
 
 						<div className="flex flex-col gap-4 max-w-[60ch] text-sm leading-[1.7] text-white/85 [text-wrap:pretty]">
-							<p>Mechanical Engineering at UCL (via Tufts University).</p>
+							<p>
+								Mechanical Engineering at UCL (via Tufts University). Open
+								hardware work backed by{" "}
+								<a
+									href="https://variadic.sh"
+									target="_blank"
+									rel="noopener noreferrer"
+									className="underline underline-offset-4 hover:no-underline"
+								>
+									Variadic
+								</a>
+								.
+							</p>
 							<p>
 								I built the agent harness behind{" "}
 								<a

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" fill="none" stroke="white" stroke-width="2">
+<defs>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 9L9 0M8 10L10 8" stroke-width="1.5"/></pattern>
+<pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.7" fill="white" stroke="none"/></pattern>
+</defs>
+<!-- Corner registration crosshairs -->
+<path d="M78 105h24m-12 -12v24"/><path d="M78 645h24m-12 -12v24"/><path d="M1098 105h24m-12 -12v24"/><path d="M1098 645h24m-12 -12v24"/>
+<!-- Subtle technical grid -->
+<path stroke-width="1.2" stroke-dasharray="2 11" opacity=".45" d="M160 125V625M280 125V625M400 125V625M520 125V625M640 125V625M760 125V625M880 125V625M1000 125V625M120 190H1080M120 310H1080M120 430H1080M120 550H1080"/>
+
+<!-- Left module: Studio broadcast desk -->
+<g stroke-width="3">
+  <rect x="145" y="165" width="420" height="420"/>
+  <rect x="163" y="183" width="384" height="58"/>
+  <rect x="163" y="183" width="112" height="58" fill="white"/>
+  <!-- ON AIR indicator dot + bars inside status strip -->
+  <circle cx="305" cy="212" r="9" fill="white" stroke="none"/>
+  <rect x="332" y="198" width="196" height="28" fill="url(#hatch)" stroke-width="2"/>
+  <rect x="332" y="198" width="124" height="28" fill="white" stroke="none" opacity=".25"/>
+</g>
+
+<!-- Rotary gain / frequency dial -->
+<g transform="translate(274 378)">
+  <circle r="90" stroke-width="3" fill="url(#dots)"/>
+  <circle r="66" stroke-width="3" fill="#002FFF" fill-opacity="0"/>
+  <circle r="66" stroke-width="2.5"/>
+  <circle r="44" stroke-width="2" fill="url(#hatch)"/>
+  <circle r="14" fill="white" stroke="none"/>
+  <!-- Pointer needle -->
+  <path d="M0 0L45 -45" stroke-width="5" stroke-linecap="square"/>
+  <!-- Radial calibration ticks -->
+  <path stroke-width="2" d="M0 -98V-108 M69 -69L76 -76 M98 0H108 M69 69L76 76 M-69 69L-76 76 M-98 0H-108 M-69 -69L-76 -76 M38 -91L42 -100 M-38 -91L-42 -100 M91 -38L100 -42 M-91 -38L-100 -42 M91 38L100 42 M-91 38L-100 42"/>
+</g>
+
+<!-- Acoustic speaker / cue bar under dial -->
+<rect x="174" y="510" width="200" height="52" stroke-width="2.5" fill="url(#dots)"/>
+<path stroke-width="3" d="M174 510H374V562H174Z"/>
+
+<!-- 4 Vertical fader channels -->
+<g stroke-width="2.5">
+  <!-- Track rails -->
+  <path d="M418 272V542 M456 272V542 M494 272V542 M532 272V542"/>
+  <!-- Tick marks -->
+  <path stroke-width="1.5" opacity=".7" d="M406 310H412 M406 355H412 M406 400H412 M406 445H412 M406 490H412"/>
+  <!-- Fader caps -->
+  <rect x="405" y="328" width="26" height="44" fill="white" stroke-width="2"/>
+  <rect x="443" y="416" width="26" height="44" fill="url(#hatch)" stroke-width="2.5"/>
+  <rect x="481" y="294" width="26" height="44" fill="white" stroke-width="2"/>
+  <rect x="519" y="376" width="26" height="44" fill="url(#hatch)" stroke-width="2.5"/>
+  <!-- Center notch lines on caps -->
+  <path stroke="#002FFF" stroke-width="2.5" d="M408 350H428 M484 316H504"/>
+</g>
+
+<!-- Right-top module: Broadcast transmission tower + live audio carrier -->
+<g stroke-width="3">
+  <rect x="615" y="165" width="440" height="238"/>
+  <!-- Transmitter tower on left side of bay -->
+  <path d="M708 214L670 382 M708 214L746 382 M670 382H746"/>
+  <path stroke-width="2" d="M695 272H721 M686 312H730 M678 348H738 M695 272L730 312 M721 272L686 312 M686 312L738 348 M730 312L678 348"/>
+  <circle cx="708" cy="206" r="8" fill="white" stroke="none"/>
+  <!-- Concentric RF broadcast arcs -->
+  <path stroke-width="2.5" d="M735 186A36 36 0 0 1 735 226 M754 172A58 58 0 0 1 754 240 M774 158A80 80 0 0 1 774 254"/>
+  <path stroke-width="2.5" d="M681 186A36 36 0 0 0 681 226 M662 172A58 58 0 0 0 662 240"/>
+
+  <!-- Live modulated broadcast spectrum / oscilloscope -->
+  <rect x="795" y="190" width="236" height="188" stroke-width="2" fill="url(#dots)"/>
+  <path stroke-width="1.5" stroke-dasharray="4 6" d="M795 284H1031"/>
+  <!-- Waveform bars -->
+  <path stroke-width="4" d="M814 268V300 M828 248V320 M842 224V344 M856 254V314 M870 212V356 M884 236V332 M898 202V366 M912 244V324 M926 220V348 M940 258V310 M954 214V354 M968 242V326 M982 260V308 M996 238V330 M1010 264V304"/>
+</g>
+
+<!-- Signal link arrow between desk and broadcast/archive -->
+<path stroke-width="2.5" d="M565 284H615 M565 504H615"/>
+
+<!-- Right-bottom module: Weekly schedule & searchable host archive -->
+<g stroke-width="3">
+  <rect x="615" y="432" width="440" height="153"/>
+  <!-- 3 broadcast schedule tracks -->
+  <path stroke-width="1.5" d="M615 483H1055 M615 534H1055"/>
+  <!-- Episode blocks (solid live, hatched archived) -->
+  <rect x="632" y="446" width="108" height="24" fill="url(#hatch)" stroke-width="2"/>
+  <rect x="756" y="446" width="142" height="24" fill="white" stroke-width="2"/>
+  <rect x="914" y="446" width="122" height="24" fill="url(#hatch)" stroke-width="2"/>
+
+  <rect x="632" y="497" width="166" height="24" fill="url(#hatch)" stroke-width="2"/>
+  <rect x="814" y="497" width="96" height="24" fill="url(#dots)" stroke-width="2"/>
+  <rect x="926" y="497" width="110" height="24" fill="url(#hatch)" stroke-width="2"/>
+
+  <rect x="632" y="548" width="84" height="24" fill="url(#dots)" stroke-width="2"/>
+  <rect x="732" y="548" width="154" height="24" fill="url(#hatch)" stroke-width="2"/>
+  <rect x="902" y="548" width="134" height="24" fill="url(#hatch)" stroke-width="2"/>
+
+  <!-- Playhead / current broadcast vertical line -->
+  <path stroke-width="3" d="M808 422V595"/>
+  <path fill="white" stroke="none" d="M800 422H816L808 434Z"/>
+</g>
+</svg>

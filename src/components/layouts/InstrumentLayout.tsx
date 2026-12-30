@@ -18,7 +18,7 @@ type FilterTab = "all" | ProjectCategory;
 
 const TABS: Array<{ id: FilterTab; label: string }> = [
 	{ id: "all", label: "All" },
-	{ id: "hardware", label: "Robotics" },
+	{ id: "hardware", label: "Hardware" },
 	{ id: "software", label: "Software" },
 ];
 
@@ -308,7 +308,7 @@ export function InstrumentLayout({
 									setQuery("");
 								}
 							}}
-							placeholder="e.g. OSCAR"
+							placeholder="e.g. PoseFit"
 							aria-label="Filter projects"
 							className="min-h-11 lg:min-h-0 w-32 sm:w-40 bg-transparent text-sm sm:text-xs text-white placeholder:text-white/70 [&::-webkit-search-cancel-button]:hidden"
 						/>

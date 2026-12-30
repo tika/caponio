@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { getCadMesh } from "@/lib/cadMeshes";
+import { getCadMesh, loadCadMesh } from "@/lib/cadMeshes";
 
 interface UploadedMesh {
 	triBuf: WebGLBuffer;
@@ -594,12 +594,22 @@ export function CadTurntable({
 			}
 		};
 
-		syncSizeAndDraw();
+		let cancelled = false;
+		if (getCadMesh(slug)) {
+			syncSizeAndDraw();
+		} else {
+			void loadCadMesh(slug).then((mesh) => {
+				if (!cancelled && mesh) {
+					syncSizeAndDraw();
+				}
+			});
+		}
 
 		const ro = new ResizeObserver(syncSizeAndDraw);
 		ro.observe(canvas);
 
 		return () => {
+			cancelled = true;
 			ro.disconnect();
 		};
 	}, [slug]);

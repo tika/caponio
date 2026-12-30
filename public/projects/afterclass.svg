@@ -3,18 +3,120 @@
 <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 9L9 0M8 10L10 8" stroke-width="1.5"/></pattern>
 <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.7" fill="white" stroke="none"/></pattern>
 </defs>
+<!-- Corner registration crosshairs -->
 <path d="M78 105h24m-12 -12v24"/><path d="M78 645h24m-12 -12v24"/><path d="M1098 105h24m-12 -12v24"/><path d="M1098 645h24m-12 -12v24"/>
-<path stroke-width="3" d="M170 172H470V578H170Z M155 189h-4v408h301 M134 207h-3v408h300"/>
-<path fill="url(#dots)" d="M191 193h258v222H191Z"/>
-<g transform="translate(320 304)" stroke-width="3"><ellipse rx="103" ry="42" transform="rotate(0)"/><ellipse rx="103" ry="42" transform="rotate(9)"/><ellipse rx="103" ry="42" transform="rotate(18)"/><ellipse rx="103" ry="42" transform="rotate(27)"/><ellipse rx="103" ry="42" transform="rotate(36)"/><ellipse rx="103" ry="42" transform="rotate(45)"/><ellipse rx="103" ry="42" transform="rotate(54)"/><ellipse rx="103" ry="42" transform="rotate(63)"/><ellipse rx="103" ry="42" transform="rotate(72)"/><ellipse rx="103" ry="42" transform="rotate(81)"/><ellipse rx="103" ry="42" transform="rotate(90)"/><ellipse rx="103" ry="42" transform="rotate(99)"/><ellipse rx="103" ry="42" transform="rotate(108)"/><ellipse rx="103" ry="42" transform="rotate(117)"/><ellipse rx="103" ry="42" transform="rotate(126)"/><ellipse rx="103" ry="42" transform="rotate(135)"/><ellipse rx="103" ry="42" transform="rotate(144)"/><ellipse rx="103" ry="42" transform="rotate(153)"/><ellipse rx="103" ry="42" transform="rotate(162)"/><ellipse rx="103" ry="42" transform="rotate(171)"/></g>
-<path stroke-width="16" d="M191 451H357 M191 481H423"/>
-<path stroke-width="5" d="M191 520H337 M191 538H307 M191 556H327"/>
-<path stroke-width="2" d="M516 375H675l-26 -26m26 26l-26 26 M516 351h63m-63 48h63" />
-<g stroke-width="3"><path d="M720 208H1060V542H720Z M720 285H1060 M720 332H1060 M720 374H1060 M720 416H1060 M720 458H1060 M720 500H1060
-M769.0 285V542M817.6 285V542M866.2 285V542M914.8 285V542M963.4 285V542M1012.0 285V542"/>
-<path stroke-width="10" d="M757 185v48M1023 185v48"/>
-<path stroke-width="12" d="M810 247h160"/></g>
-<path fill="url(#hatch)" d="M818 332h48v42h-48ZM915 416h48v42h-48ZM769 458h48v42h-48ZM1012 332h48v42h-48Z"/>
-<path fill="white" d="M915 374h48v42h-48Z M866 458h48v42h-48Z"/>
-<path d="M414 517v39m8 -39v39m9 -39v39m4 -39v39m12 -39v39" stroke-width="4"/>
+<!-- Subtle campus coordinate grid -->
+<path stroke-width="1.2" stroke-dasharray="2 11" opacity=".45" d="M150 115V635M270 115V635M390 115V635M510 115V635M630 115V635M750 115V635M870 115V635M990 115V635M110 175H1090M110 295H1090M110 415H1090M110 535H1090"/>
+
+<!-- Campus map frame -->
+<rect x="132" y="136" width="936" height="456" stroke-width="2.5" opacity=".45"/>
+
+<!-- Campus walkways & hilltop roads -->
+<g stroke-width="2" opacity=".75">
+  <path d="M132 340L410 315L740 342L1068 308"/>
+  <path d="M132 470L455 445L790 485L1068 455"/>
+  <path d="M355 136L410 315L455 445L420 592"/>
+  <path d="M710 136L740 342L790 485L825 592"/>
+  <!-- Diagonal quad footpaths -->
+  <path stroke-dasharray="6 6" d="M410 315L790 485 M740 342L455 445"/>
+</g>
+
+<!-- Central Campus Quad lawn (stipple dot fill) -->
+<polygon points="435,332 722,354 764,468 474,432" fill="url(#dots)" stroke="white" stroke-width="2.5"/>
+
+<!-- Campus buildings & athletic spaces (hatched architectural footprints) -->
+<g stroke-width="3">
+  <!-- Student Center (top-left L-block) -->
+  <path fill="url(#hatch)" d="M180 178H326V230H242V298H180Z"/>
+  <!-- Academic Hall (top-center) -->
+  <rect x="438" y="176" width="218" height="92" fill="url(#hatch)"/>
+  <!-- Athletic Field & Track Oval (top-right) -->
+  <rect x="802" y="168" width="216" height="106" rx="53" fill="url(#dots)" stroke-width="3"/>
+  <rect x="826" y="190" width="168" height="62" rx="31" fill="none" stroke-width="2"/>
+  <path stroke-width="1.5" d="M910 190V252"/>
+  <!-- Dorm / Arts House (bottom-left) -->
+  <rect x="176" y="494" width="194" height="66" fill="url(#hatch)"/>
+  <!-- Library / Auditorium (bottom-right) -->
+  <polygon points="846,496 1020,482 1028,560 854,572" fill="url(#hatch)"/>
+</g>
+
+<!-- Walking-radius proximity radar rings centered on student location -->
+<g stroke-width="1.8" stroke-dasharray="5 7" opacity=".8">
+  <circle cx="595" cy="396" r="105"/>
+  <circle cx="595" cy="396" r="205"/>
+  <circle cx="595" cy="396" r="305" opacity=".5"/>
+</g>
+
+<!-- Student "You are here" reticle on the Quad -->
+<g transform="translate(595 396)">
+  <circle r="18" stroke-width="2.5"/>
+  <circle r="7" fill="white" stroke="none"/>
+  <path stroke-width="2" d="M0 -28V-18 M0 18V28 M-28 0H-18 M18 0H28"/>
+</g>
+
+<!-- Live Event Beacon 1: Student Center club hangout (top-left) -->
+<g transform="translate(268 242)">
+  <circle r="24" stroke-width="1.5" opacity=".7"/>
+  <path fill="white" stroke="white" stroke-width="2" d="M0 -14L11 0L0 14L-11 0Z"/>
+  <path stroke-width="2" d="M18 -14L44 -36H122"/>
+  <rect x="44" y="-66" width="84" height="24" fill="#002FFF" fill-opacity="0" stroke-width="2.5"/>
+  <!-- Mini crowd dots icon + bars -->
+  <circle cx="58" cy="-54" r="3.5" fill="white" stroke="none"/>
+  <circle cx="69" cy="-54" r="3.5" fill="white" stroke="none"/>
+  <path stroke-width="3" d="M82 -58H116 M82 -50H106"/>
+</g>
+
+<!-- Live Event Beacon 2: Pickup game at Athletic Field (top-right) -->
+<g transform="translate(910 221)">
+  <circle r="26" stroke-width="2"/>
+  <circle r="10" fill="white" stroke="none"/>
+  <path stroke-width="2" d="M-20 16L-58 46H-148"/>
+  <rect x="-152" y="16" width="90" height="24" stroke-width="2.5"/>
+  <!-- Mini whistle / game bars -->
+  <rect x="-142" y="23" width="12" height="10" fill="white" stroke="none"/>
+  <path stroke-width="3" d="M-122 25H-74 M-122 33H-90"/>
+</g>
+
+<!-- Live Event Beacon 3: Music / gig at Academic Hall (top-center) -->
+<g transform="translate(546 222)">
+  <circle r="20" stroke-width="1.8" opacity=".75"/>
+  <circle r="8" fill="white" stroke="none"/>
+  <path stroke-width="2" d="M16 -14L38 -36H124"/>
+  <rect x="38" y="-64" width="86" height="22" stroke-width="2.5"/>
+  <!-- Mini audio equalizer bars -->
+  <path stroke-width="3" d="M49 -48V-58 M56 -48V-61 M63 -48V-54 M76 -56H114 M76 -49H102"/>
+</g>
+
+<!-- Live Event Beacon 4: Tonight's main event on the Quad edge (bottom-center) -->
+<g transform="translate(684 446)">
+  <circle r="30" stroke-width="2.5"/>
+  <circle r="18" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <path fill="white" stroke="none" d="M0 -11L9 0L0 11L-9 0Z"/>
+  <path stroke-width="2" d="M22 20L52 48H146"/>
+  <rect x="52" y="54" width="96" height="26" fill="white" stroke-width="2"/>
+  <path stroke="#002FFF" stroke-width="3" d="M64 64H134 M64 72H112"/>
+</g>
+
+<!-- Live Event Beacon 5: Late-night screening / talk (bottom-left) -->
+<g transform="translate(274 526)">
+  <circle r="22" stroke-width="1.8"/>
+  <circle r="7" fill="white" stroke="none"/>
+  <path stroke-width="2" d="M16 -16L42 -42H116"/>
+  <rect x="42" y="-68" width="76" height="20" stroke-width="2"/>
+  <path stroke-width="2.5" d="M52 -61H106 M52 -55H92"/>
+</g>
+
+<!-- Bottom-left walking-time scale bar (matching history-day.svg cartography) -->
+<g stroke-width="2">
+  <path d="M132 626H352 M132 617V635 M242 617V635 M352 617V635"/>
+  <rect x="132" y="626" width="110" height="9" fill="white" stroke="none"/>
+</g>
+
+<!-- Bottom-right "Tonight" live timeline strip (3 active evening slots) -->
+<g stroke-width="2">
+  <path d="M690 626H1068 M690 618V634 M816 618V634 M942 618V634 M1068 618V634"/>
+  <rect x="708" y="618" width="76" height="16" fill="white" stroke="none"/>
+  <rect x="832" y="618" width="92" height="16" fill="url(#hatch)" stroke-width="2"/>
+  <rect x="960" y="618" width="84" height="16" fill="url(#hatch)" stroke-width="2"/>
+</g>
 </svg>

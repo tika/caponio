@@ -89,7 +89,11 @@ function ProjectDetailPage() {
 								<ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
 								<span>Back</span>
 							</Link>
-							<span className="tabular-nums">{project.date}</span>
+							<span className="tabular-nums text-end">
+								{project.status
+									? `${project.date} / ${project.status}`
+									: project.date}
+							</span>
 						</div>
 
 						<h1 className="project-title font-display font-bold tracking-[-0.025em] leading-[1.04]">
@@ -107,21 +111,24 @@ function ProjectDetailPage() {
 							</a>
 							{after}
 						</p>
-						<ul className="flex flex-col text-xs">
-							{project.links.map((link) => (
-								<li key={link.href}>
-									<a
-										href={link.href}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="inline-flex items-center gap-2 min-h-11 lg:min-h-8 underline underline-offset-4 hover:no-underline"
-									>
-										{link.label}
-										<ArrowUpRight size={14} aria-hidden="true" />
-									</a>
-								</li>
-							))}
-						</ul>
+
+						{project.links.length > 0 && (
+							<ul className="flex flex-col text-xs">
+								{project.links.map((link) => (
+									<li key={link.href}>
+										<a
+											href={link.href}
+											target="_blank"
+											rel="noopener noreferrer"
+											className="inline-flex items-center gap-2 min-h-11 lg:min-h-8 underline underline-offset-4 hover:no-underline"
+										>
+											{link.label}
+											<ArrowUpRight size={14} aria-hidden="true" />
+										</a>
+									</li>
+								))}
+							</ul>
+						)}
 					</header>
 					<div className="flex min-w-0 flex-col gap-10 lg:gap-14">
 						{project.notes.map((note) => (

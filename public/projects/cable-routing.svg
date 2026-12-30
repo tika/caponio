@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" fill="none">
+  <rect width="1200" height="750" fill="#002FFF" />
+  <g stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1">
+    <line x1="160" y1="150" x2="1040" y2="150" stroke-dasharray="4 6" />
+    <line x1="160" y1="560" x2="1040" y2="560" stroke-dasharray="4 6" />
+    <line x1="600" y1="130" x2="600" y2="580" stroke-dasharray="2 8" />
+    <line x1="140" y1="355" x2="1060" y2="355" stroke-dasharray="2 8" />
+  </g>
+
+  <!-- 2020 V-slot rails (left and right short ends) -->
+  <g stroke="#FFFFFF" stroke-width="2">
+    <rect x="148" y="150" width="24" height="410" fill="#FFFFFF" fill-opacity="0.08" />
+    <rect x="1028" y="150" width="24" height="410" fill="#FFFFFF" fill-opacity="0.08" />
+  </g>
+
+  <!-- Perimeter feed lines along the two rails -->
+  <g stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6 4">
+    <line x1="184" y1="224" x2="184" y2="524" />
+    <line x1="1016" y1="486" x2="1016" y2="186" />
+  </g>
+
+  <!-- Four independent braided lines converging on suspended payload -->
+  <g stroke="#FFFFFF" stroke-width="2">
+    <line x1="184" y1="186" x2="624" y2="342" />
+    <line x1="184" y1="524" x2="624" y2="342" />
+    <line x1="1016" y1="186" x2="624" y2="342" />
+    <line x1="1016" y1="524" x2="624" y2="342" />
+  </g>
+
+  <!-- Powered winch drum stations (top-left & bottom-right) -->
+  <g fill="#002FFF" stroke="#FFFFFF" stroke-width="2">
+    <!-- Left rail powered drums -->
+    <circle cx="160" cy="224" r="14" />
+    <circle cx="160" cy="268" r="14" />
+    <!-- Right rail powered drums -->
+    <circle cx="1040" cy="486" r="14" />
+    <circle cx="1040" cy="442" r="14" />
+  </g>
+
+  <!-- Swivel eyelets: solid square = powered corner, hollow square = passive corner -->
+  <g stroke="#FFFFFF" stroke-width="2">
+    <rect x="176" y="178" width="16" height="16" fill="#FFFFFF" />
+    <rect x="1008" y="516" width="16" height="16" fill="#FFFFFF" />
+    <rect x="176" y="516" width="16" height="16" fill="#002FFF" />
+    <rect x="1008" y="178" width="16" height="16" fill="#002FFF" />
+  </g>
+
+  <!-- Central suspended payload datum -->
+  <g stroke="#FFFFFF" stroke-width="2">
+    <rect x="614" y="332" width="20" height="20" fill="#002FFF" />
+    <rect x="621" y="339" width="6" height="6" fill="#FFFFFF" />
+  </g>
+
+  <!-- Crisp dimension callouts -->
+  <g stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1">
+    <line x1="160" y1="605" x2="1040" y2="605" />
+    <line x1="160" y1="597" x2="160" y2="613" />
+    <line x1="1040" y1="597" x2="1040" y2="613" />
+
+    <line x1="106" y1="150" x2="106" y2="560" />
+    <line x1="98" y1="150" x2="114" y2="150" />
+    <line x1="98" y1="560" x2="114" y2="560" />
+  </g>
+
+  <!-- Typography strictly in Ioskeley Mono / monospace -->
+  <g fill="#FFFFFF" font-family="'Ioskeley Mono', ui-monospace, SFMono-Regular, monospace" font-size="14">
+    <text x="160" y="96" font-size="15" font-weight="600">STRINGMAN 4-LINE PLAN / 1940 x 600 MM WORKSPACE</text>
+    <text x="160" y="118" fill-opacity="0.78">2 POWERED CORNERS / 2 PASSIVE SWIVELS / 2.53 M TRAVEL PER LINE</text>
+
+    <text x="206" y="191">POWERED ANCHOR A</text>
+    <text x="206" y="529" fill-opacity="0.82">PASSIVE SWIVEL B</text>
+    <text x="822" y="191" fill-opacity="0.82">PASSIVE SWIVEL C</text>
+    <text x="820" y="529">POWERED ANCHOR D</text>
+
+    <text x="648" y="346">PAYLOAD (X, Y, Z)</text>
+    <text x="648" y="366" fill-opacity="0.75">0.23 MM BRAID</text>
+
+    <text x="546" y="632">1940 MM SPAN</text>
+    <text x="48" y="360" transform="rotate(-90 48 360)">600 MM RAIL</text>
+
+    <!-- Legend -->
+    <rect x="160" y="666" width="10" height="10" fill="#FFFFFF" />
+    <text x="180" y="676" fill-opacity="0.85">POWERED EYELET</text>
+    <rect x="350" y="666" width="10" height="10" fill="#002FFF" stroke="#FFFFFF" stroke-width="1.5" />
+    <text x="370" y="676" fill-opacity="0.85">PASSIVE EYELET</text>
+    <circle cx="536" cy="671" r="6" fill="#002FFF" stroke="#FFFFFF" stroke-width="1.5" />
+    <text x="552" y="676" fill-opacity="0.85">STS3215 + 32 MM DRUM</text>
+  </g>
+</svg>

@@ -532,7 +532,15 @@ img[src="/projects/oscar-logo.svg"] {
   overflow: hidden;
   container-type: inline-size;
   cursor: zoom-in;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.gallery-stage[data-view="frame"] {
+  aspect-ratio: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: visible;
 }
 
 .gallery-image,
@@ -569,12 +577,18 @@ img[src="/projects/oscar-logo.svg"] {
   --offset: 107%;
 }
 
-.gallery-stage[data-view="frame"] img {
-  height: 100%;
+.gallery-stage[data-view="frame"] .gallery-image,
+.gallery-stage[data-view="frame"] .gallery-video {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(65vh, 520px);
+  transform: none;
   object-fit: contain;
 }
 
-.gallery-expand,
 .gallery-control {
   display: grid;
   place-items: center;
@@ -582,19 +596,16 @@ img[src="/projects/oscar-logo.svg"] {
   height: 44px;
   color: #fff;
   background: var(--ground);
-}
-
-.gallery-expand {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-}
-
-.gallery-control {
   cursor: pointer;
 }
 
-.gallery-stage:hover .gallery-expand,
+@media (min-width: 1024px) {
+  .gallery-control {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 .gallery-control:hover {
   background: #fff;
   color: var(--ground);

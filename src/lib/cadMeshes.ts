@@ -411,8 +411,249 @@ function buildCanis(): CadMesh {
 	return m.build();
 }
 
+// Sculptural 4-line Stringman desk cable robot: two parallel 2020 V-slot rails,
+// twin STS3215 servo winch drums at diagonally opposite powered corners, two
+// passive swivel eyelets, and four tensioned lines suspending a central payload.
+function buildCableRobot(): CadMesh {
+	const m = new MeshBuilder();
+	const railX = 0.78;
+	const railY = 0.34;
+	const railLen = 0.96;
+
+	// Two parallel 2020 aluminum V-slot rails + low-profile corner legs
+	for (const sx of [-1, 1]) {
+		const rx = sx * railX;
+		m.addBox([rx, railY, 0], [0.06, 0.06, railLen]);
+		// Subtle V-slot groove rails along top/bottom faces
+		m.addBox([rx, railY + 0.032, 0], [0.018, 0.008, railLen]);
+		for (const sz of [-1, 1]) {
+			const pz = sz * (railLen * 0.46);
+			m.addBox([rx, railY - 0.31, pz], [0.055, 0.56, 0.055]);
+			m.addBox([rx, railY - 0.59, pz], [0.13, 0.025, 0.13]);
+		}
+	}
+
+	// Diagonal powered corners: (-railX, -z) and (+railX, +z)
+	const poweredConfigs: Array<{ sx: number; sz: number }> = [
+		{ sx: -1, sz: -1 },
+		{ sx: 1, sz: 1 },
+	];
+	for (const { sx, sz } of poweredConfigs) {
+		const rx = sx * railX;
+		// Two STS3215 servos + saddles + flanged Ø32 mm drums per powered rail
+		for (const offset of [0.16, 0.34]) {
+			const dz = sz * (railLen * 0.5 - offset);
+			// Saddle + servo housing
+			m.addBox([rx, railY - 0.05, dz], [0.14, 0.04, 0.11]);
+			m.addBox([rx, railY + 0.09, dz], [0.11, 0.11, 0.095]);
+			// Flanged winding drum (bottom flange, core, top flange)
+			m.addCylinder([rx, railY + 0.165, dz], 0.088, 0.088, 0.014, 24);
+			m.addCylinder(
+				[rx, railY + 0.195, dz],
+				0.068,
+				0.068,
+				0.046,
+				24,
+				[0, 0, 0],
+				6,
+			);
+			m.addCylinder([rx, railY + 0.225, dz], 0.088, 0.088, 0.014, 24);
+		}
+	}
+
+	// Four swivel V623ZZ roller-fork eyelet stations (two powered, two passive)
+	const payload: Vec3 = [0.06, -0.14, -0.05];
+	const eyelets: Vec3[] = [];
+	for (const sx of [-1, 1]) {
+		for (const sz of [-1, 1]) {
+			const ex = sx * (railX - 0.11);
+			const ey = railY - 0.09;
+			const ez = sz * (railLen * 0.43);
+			// Pedestal bracket + swivel collar + grooved V623ZZ roller
+			m.addBox([sx * (railX - 0.04), railY - 0.055, ez], [0.11, 0.08, 0.065]);
+			m.addCylinder([ex, ey, ez], 0.026, 0.026, 0.032, 16);
+			m.addBox([ex, ey - 0.022, ez], [0.06, 0.012, 0.045]);
+			m.addBox([ex, ey + 0.022, ez], [0.06, 0.012, 0.045]);
+			eyelets.push([ex, ey, ez]);
+		}
+	}
+
+	// Perimeter feed lines from outer drums to far passive eyelets
+	m.addEdge(
+		[-railX, railY + 0.195, -(railLen * 0.5 - 0.34)],
+		[-railX + 0.11, railY - 0.09, railLen * 0.43],
+	);
+	m.addEdge(
+		[railX, railY + 0.195, railLen * 0.5 - 0.34],
+		[railX - 0.11, railY - 0.09, -railLen * 0.43],
+	);
+
+	// Four tensioned braided cables converging onto the suspended end-effector
+	for (const anchor of eyelets) {
+		m.addTube([anchor, payload], [0.0085, 0.0085], 6, 0, 2);
+		m.addEdge(anchor, payload);
+	}
+
+	// Suspended central end-effector payload + gimbal ring
+	m.addRing(
+		[payload[0], payload[1] + 0.04, payload[2]],
+		0.095,
+		0.072,
+		0.022,
+		20,
+	);
+	m.addBox([payload[0], payload[1] - 0.03, payload[2]], [0.14, 0.11, 0.14]);
+	m.addCylinder(
+		[payload[0], payload[1] - 0.11, payload[2]],
+		0.03,
+		0.008,
+		0.07,
+		12,
+	);
+
+	return m.build();
+}
+
+// PoseFit v2: clean UR12e 6-axis industrial arm with offset cylindrical rotary
+// joints, parallel gripper, and precision fixture plate on the base plane.
+function buildPoseFit(): CadMesh {
+	const m = new MeshBuilder();
+	const axisZ: Vec3 = [Math.PI / 2, 0, 0];
+
+	// Base pedestal & turret
+	m.addCylinder([-0.55, -0.58, 0], 0.18, 0.2, 0.09, 28);
+	m.addCylinder([-0.55, -0.46, 0], 0.13, 0.15, 0.18, 28);
+	// J1/J2 shoulder joint drum (offset along +Z like a real UR arm)
+	m.addCylinder([-0.55, -0.34, 0.07], 0.115, 0.115, 0.26, 26, axisZ);
+	m.addCylinder([-0.55, -0.34, 0.21], 0.095, 0.095, 0.03, 24, axisZ);
+
+	// Upper arm tubular link reaching up and forward
+	const sh: Vec3 = [-0.55, -0.34, 0.16];
+	const el: Vec3 = [-0.22, 0.38, 0.16];
+	m.addTube([sh, el], [0.072, 0.068], 18, 0, 6);
+
+	// J3 elbow drum (stepped back toward Z=0)
+	m.addCylinder([-0.22, 0.38, 0.08], 0.095, 0.095, 0.24, 24, axisZ);
+	m.addCylinder([-0.22, 0.38, 0.21], 0.075, 0.075, 0.028, 22, axisZ);
+
+	// Forearm tubular link reaching forward & slightly down
+	const wr: Vec3 = [0.42, 0.24, 0.0];
+	m.addTube([[-0.22, 0.38, 0.0], wr], [0.056, 0.052], 16, 0, 6);
+
+	// J4/J5/J6 compact UR wrist drums
+	m.addCylinder([0.42, 0.24, 0.0], 0.074, 0.074, 0.17, 22, axisZ);
+	m.addCylinder([0.42, 0.12, 0.06], 0.062, 0.062, 0.16, 22);
+	m.addCylinder([0.42, 0.02, 0.06], 0.058, 0.058, 0.06, 22);
+
+	// Compact eye-in-hand camera block & parallel gripper
+	m.addBox([0.52, 0.02, 0.06], [0.065, 0.05, 0.065]);
+	m.addBox([0.42, -0.05, 0.06], [0.15, 0.065, 0.085]);
+	m.addBox([0.365, -0.15, 0.06], [0.024, 0.13, 0.042]);
+	m.addBox([0.475, -0.15, 0.06], [0.024, 0.13, 0.042]);
+
+	// Held M16 bolt + low-profile fixture plate directly below gripper
+	m.addCylinder([0.42, -0.16, 0.06], 0.032, 0.032, 0.03, 6, [0, 0.2, 0], 1);
+	m.addCylinder([0.42, -0.24, 0.06], 0.019, 0.019, 0.13, 14);
+	m.addBox([0.42, -0.58, 0.06], [0.46, 0.075, 0.36]);
+	m.addRing([0.42, -0.525, 0.06], 0.065, 0.038, 0.035, 20);
+	m.addRing([0.56, -0.52, 0.12], 0.068, 0.038, 0.042, 6, [0, 0.3, 0], 1);
+
+	return m.build();
+}
+
+// AM200 Hybrid Arm: crisp mechanical CAD model matching the matte-black &
+// orange hybrid build (slotted baseplate, offset J1/J2 yaw fork, boxy STS3095
+// shoulder/elbow servos, planar links, wrist camera pod, and 2-jaw gripper).
+function buildAm200(): CadMesh {
+	const m = new MeshBuilder();
+	const axisZ: Vec3 = [Math.PI / 2, 0, 0];
+
+	// Heavy slotted mounting baseplate & rear base servo mount
+	m.addBox([0.38, -0.62, 0], [0.56, 0.06, 0.44]);
+	m.addBox([0.54, -0.49, 0], [0.16, 0.21, 0.17]);
+	m.addCylinder([0.32, -0.55, 0], 0.11, 0.11, 0.08, 22);
+
+	// Hybrid J1/J2 yaw fork + lower STS3095 shoulder servo housing
+	m.addBox([0.28, -0.44, 0], [0.24, 0.18, 0.22]);
+	m.addBox([0.28, -0.27, 0], [0.17, 0.22, 0.16]);
+	m.addCylinder([0.28, -0.22, 0], 0.078, 0.078, 0.24, 22, axisZ);
+
+	// Side-plate upper arm twin cheeks + truss bridge leaning back slightly
+	for (const sz of [-1, 1]) {
+		m.addBox([0.34, 0.06, sz * 0.105], [0.22, 0.62, 0.032], [0, 0, -0.12]);
+	}
+	m.addBox([0.36, 0.06, 0], [0.14, 0.36, 0.14], [0, 0, -0.12]);
+
+	// Upper STS3095 elbow servo + clevis cap
+	m.addBox([0.38, 0.34, 0], [0.2, 0.2, 0.18]);
+	m.addCylinder([0.28, 0.34, 0], 0.078, 0.078, 0.24, 22, axisZ);
+
+	// Tapered forearm reaching forward (-X)
+	m.addBox([-0.04, 0.26, 0], [0.64, 0.16, 0.14], [0, 0, 0.18]);
+	m.addBox([0.14, 0.31, 0], [0.26, 0.21, 0.18], [0, 0, 0.18]);
+
+	// Compact wrist pitch/yaw/roll clevis + servo stack
+	m.addBox([-0.38, 0.19, 0], [0.14, 0.15, 0.14], [0, 0, 0.18]);
+	m.addCylinder([-0.42, 0.19, 0], 0.058, 0.058, 0.17, 20, axisZ);
+	m.addBox([-0.55, 0.24, 0], [0.22, 0.18, 0.17], [0, 0, -0.15]);
+
+	// Wrist-mounted camera housing + lens barrel on top of wrist
+	m.addBox([-0.58, 0.38, 0], [0.11, 0.14, 0.13], [0, 0, -0.25]);
+	m.addCylinder([-0.64, 0.4, 0], 0.032, 0.032, 0.04, 18, [0, 0, Math.PI / 2]);
+
+	// Asymmetric two-jaw gripper (fixed lower jaw + hinged upper moving jaw)
+	m.addBox([-0.77, 0.18, 0.03], [0.28, 0.048, 0.055], [0, 0, -0.05]);
+	m.addBox([-0.76, 0.3, -0.02], [0.28, 0.048, 0.055], [0, 0, 0.22]);
+
+	return m.build();
+}
+
+const PROCEDURAL_BUILDERS: Record<string, () => CadMesh> = {
+	canis: buildCanis,
+	"cable-robot": buildCableRobot,
+	posefit: buildPoseFit,
+	am200: buildAm200,
+};
+
+const STL_MODELS: Record<string, string> = {
+	opendose: "/models/opendose.stl",
+	"ear-wearable": "/models/ear-wearable.stl",
+};
+
+const meshCache = new Map<string, CadMesh>();
+const loadPromises = new Map<string, Promise<CadMesh | null>>();
+
 export function getCadMesh(slug: string): CadMesh | null {
-	return slug === "canis" ? buildCanis() : null;
+	const cached = meshCache.get(slug);
+	if (cached) return cached;
+	const builder = PROCEDURAL_BUILDERS[slug];
+	if (!builder) return null;
+	const built = builder();
+	meshCache.set(slug, built);
+	return built;
+}
+
+export function loadCadMesh(slug: string): Promise<CadMesh | null> {
+	const sync = getCadMesh(slug);
+	if (sync) return Promise.resolve(sync);
+
+	const url = STL_MODELS[slug];
+	if (!url) return Promise.resolve(null);
+
+	const inflight = loadPromises.get(slug);
+	if (inflight) return inflight;
+
+	const promise = fetch(url)
+		.then((res) => (res.ok ? res.arrayBuffer() : null))
+		.then((buf) => {
+			if (!buf) return null;
+			const mesh = parseBinaryStl(buf);
+			meshCache.set(slug, mesh);
+			return mesh;
+		})
+		.catch(() => null);
+	loadPromises.set(slug, promise);
+	return promise;
 }
 
 /**
