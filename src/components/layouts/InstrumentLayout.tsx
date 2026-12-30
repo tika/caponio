@@ -290,7 +290,7 @@ export function InstrumentLayout({
 			aria-label="All projects"
 			className="relative flex flex-col lg:min-h-0 min-w-0"
 		>
-			<div className="bay-enter shrink-0 flex flex-col gap-4 pb-5">
+			<div className="shrink-0 flex flex-col gap-4 pb-5">
 				<div className="flex flex-wrap items-center justify-between gap-4 text-xs">
 					<div
 						role="tablist"
@@ -378,7 +378,7 @@ export function InstrumentLayout({
 					: `${filtered.length} ${filtered.length === 1 ? "project" : "projects"} shown`}
 			</div>
 
-			<div className="bay-enter bay-enter-delayed bay-scroll -mx-2 px-2 flex-1 lg:min-h-0 lg:overflow-y-auto overscroll-none">
+			<div className="bay-scroll -mx-2 px-2 flex-1 lg:min-h-0 lg:overflow-y-auto overscroll-none">
 				{filtered.length === 0 ? (
 					<div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-white/80">
 						<p className="[text-wrap:pretty]">
@@ -398,7 +398,7 @@ export function InstrumentLayout({
 					</div>
 				) : (
 					<div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-10 pb-8 pt-2">
-						{filtered.map((project) => {
+						{filtered.map((project, index) => {
 							const isHovered = hoveredSlug === project.slug;
 							const isDimmed = hoveredSlug !== null && !isHovered;
 							return (
@@ -432,8 +432,11 @@ export function InstrumentLayout({
 											prev === project.slug ? null : prev,
 										);
 									}}
+									style={{
+										animationDelay: `${Math.min(index, 6) * 45}ms`,
+									}}
 									className={[
-										"project-specimen flex flex-col gap-2 group transition-opacity duration-150",
+										"grid-item-enter project-specimen flex flex-col gap-2 group transition-opacity duration-150",
 										isDimmed ? "opacity-85" : "opacity-100",
 									].join(" ")}
 								>
@@ -661,10 +664,7 @@ export function InstrumentLayout({
 						{/* Desktop: iconic single-plate stage */}
 						<div className="hidden lg:flex relative flex-1 flex-col items-stretch justify-between min-h-0 min-w-0">
 							<div className="relative w-full flex-1 flex items-center justify-center">
-								<div
-									key={current.slug}
-									className="w-full max-w-[780px] plate-enter"
-								>
+								<div key={current.slug} className="w-full max-w-[780px]">
 									{current.category === "hardware" ? (
 										<div className="aspect-[16/10] w-full flex items-center justify-center">
 											<ProgressiveCadPlate
