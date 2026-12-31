@@ -10,10 +10,28 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Project } from "@/data/projects";
-import { isVideoMedia, preloadMediaUrl } from "@/lib/preloadMedia";
+import {
+	isMediaReady,
+	isVideoMedia,
+	preloadMediaUrl,
+} from "@/lib/preloadMedia";
 
 interface GalleryProps {
 	media: Project["media"];
+}
+
+function slideImageUrls(media: Project["media"], idx: number): string[] {
+	const item = media[idx];
+	if (!item || isVideoMedia(item.src)) return [];
+	if (item.view === "phone" && media.length > 1) {
+		const side = media[(idx + 1) % media.length];
+		return side && !isVideoMedia(side.src) ? [item.src, side.src] : [item.src];
+	}
+	return [item.src];
+}
+
+function isSlideReady(media: Project["media"], idx: number): boolean {
+	return slideImageUrls(media, idx).every(isMediaReady);
 }
 
 // Moving the existing player keeps the current frame and playback position.
@@ -37,6 +55,7 @@ function playVideo(video: HTMLVideoElement) {
 
 export function ProjectGallery({ media }: GalleryProps) {
 	const [index, setIndex] = useState(0);
+	const [renderedIndex, setRenderedIndex] = useState(0);
 	const [enlarged, setEnlarged] = useState(false);
 	const [zoomed, setZoomed] = useState(false);
 	const [paused, setPaused] = useState(true);
@@ -45,11 +64,19 @@ export function ProjectGallery({ media }: GalleryProps) {
 	const viewer = useRef<HTMLDivElement>(null);
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const current = media[index];
-	const isVideo = isVideoMedia(current.src);
-	const phones = !isVideo && current.view === "phone";
+	const shown = media[renderedIndex] ?? current;
+	const shownIsVideo = isVideoMedia(shown.src);
+	const shownPhones = !shownIsVideo && shown.view === "phone";
+	const shownSide = shownPhones
+		? media[(renderedIndex + 1) % media.length]
+		: null;
 	const step = (by: number) => {
 		setZoomed(false);
-		setIndex((i) => (i + by + media.length) % media.length);
+		const next = (index + by + media.length) % media.length;
+		setIndex(next);
+		if (isSlideReady(media, next)) {
+			setRenderedIndex(next);
+		}
 	};
 	const enlarge = () => {
 		if (enlarged) return;
@@ -80,12 +107,40 @@ export function ProjectGallery({ media }: GalleryProps) {
 		else video.pause();
 	};
 
+	// Eagerly preload every slide in this gallery on mount, prioritizing slides
+	// closest to the starting slide so rapid flipping never hits an unloaded image.
 	useEffect(() => {
-		if (media.length < 2) return;
-		preloadMediaUrl(media[(index + 1) % media.length].src);
-		preloadMediaUrl(media[(index - 1 + media.length) % media.length].src);
-		if (phones) preloadMediaUrl(media[(index + 2) % media.length].src);
-	}, [index, media, phones]);
+		if (media.length === 0) return;
+		const order: number[] = [0];
+		for (let offset = 1; offset < media.length; offset++) {
+			const fwd = offset;
+			const bwd = media.length - offset;
+			if (!order.includes(fwd)) order.push(fwd);
+			if (!order.includes(bwd)) order.push(bwd);
+		}
+		for (const idx of order) {
+			void preloadMediaUrl(media[idx].src);
+		}
+	}, [media]);
+
+	// Wait until the target slide's images are decoded before swapping the stage,
+	// preventing stale images from adopting the next slide's view transform or
+	// collapsing the stage while decoding.
+	useEffect(() => {
+		if (renderedIndex === index) return;
+		const urls = slideImageUrls(media, index);
+		if (urls.every(isMediaReady)) {
+			setRenderedIndex(index);
+			return;
+		}
+		let cancelled = false;
+		void Promise.all(urls.map(preloadMediaUrl)).then(() => {
+			if (!cancelled) setRenderedIndex(index);
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [index, renderedIndex, media]);
 	const renderControls = (inDialog: boolean) => (
 		<div className="gallery-bar flex items-center justify-between gap-4 border-t border-white/20 pt-2 text-xs">
 			<span
@@ -100,7 +155,7 @@ export function ProjectGallery({ media }: GalleryProps) {
 				<span className="truncate">{current.caption}</span>
 			</span>
 			<div className="flex shrink-0 items-center gap-1">
-				{!inDialog && isVideo && (
+				{!inDialog && shownIsVideo && (
 					<button
 						type="button"
 						aria-label={paused ? "Play video" : "Pause video"}
@@ -109,10 +164,10 @@ export function ProjectGallery({ media }: GalleryProps) {
 					>
 						<span className="icon-swap" aria-hidden="true">
 							<span className="icon-swap-item" data-active={paused}>
-								<Play size={15} />
+								<Play size={16} />
 							</span>
 							<span className="icon-swap-item" data-active={!paused}>
-								<Pause size={15} />
+								<Pause size={16} />
 							</span>
 						</span>
 					</button>
@@ -140,11 +195,11 @@ export function ProjectGallery({ media }: GalleryProps) {
 				{!inDialog && (
 					<button
 						type="button"
-						aria-label={`Enlarge ${isVideo ? "video" : "image"} / ${current.caption}`}
+						aria-label={`Enlarge ${shownIsVideo ? "video" : "image"} / ${current.caption}`}
 						className="gallery-control"
 						onClick={enlarge}
 					>
-						<Maximize2 size={15} />
+						<Maximize2 size={16} />
 					</button>
 				)}
 			</div>
@@ -156,17 +211,17 @@ export function ProjectGallery({ media }: GalleryProps) {
 				ref={stage}
 				type="button"
 				className="gallery-stage"
-				data-view={current.view}
-				aria-label={`Enlarge ${isVideo ? "video" : "image"} / ${current.caption}`}
+				data-view={shown.view}
+				aria-label={`Enlarge ${shownIsVideo ? "video" : "image"} / ${current.caption}`}
 				onClick={enlarge}
 			>
-				{isVideo ? (
+				{shownIsVideo ? (
 					<video
-						key={current.src}
+						key={shown.src}
 						ref={attachPlayer}
 						className={enlarged ? "size-full object-contain" : "gallery-video"}
-						aria-label={current.alt}
-						src={current.src}
+						aria-label={shown.alt}
+						src={shown.src}
 						muted
 						loop
 						playsInline
@@ -177,17 +232,19 @@ export function ProjectGallery({ media }: GalleryProps) {
 					/>
 				) : (
 					<img
+						key={shown.src}
 						className="gallery-image"
-						src={current.src}
-						alt={current.alt}
+						src={shown.src}
+						alt={shown.alt}
 						fetchPriority="high"
 						decoding="sync"
 					/>
 				)}
-				{phones && (
+				{shownSide && (
 					<img
+						key={shownSide.src}
 						className="phone-side"
-						src={media[(index + 1) % media.length].src}
+						src={shownSide.src}
 						alt=""
 						fetchPriority="high"
 						decoding="sync"
@@ -213,7 +270,7 @@ export function ProjectGallery({ media }: GalleryProps) {
 			>
 				<div className="flex flex-col h-full">
 					<div className="flex justify-end gap-1">
-						{!isVideo && (
+						{!shownIsVideo && (
 							<button
 								type="button"
 								className="gallery-control"
@@ -244,10 +301,11 @@ export function ProjectGallery({ media }: GalleryProps) {
 						className="min-h-0 flex-1 overflow-auto flex items-center justify-center"
 						tabIndex={zoomed ? 0 : undefined}
 					>
-						{enlarged && !isVideo && (
+						{enlarged && !shownIsVideo && (
 							<img
-								src={current.src}
-								alt={current.alt}
+								key={shown.src}
+								src={shown.src}
+								alt={shown.alt}
 								className={
 									zoomed
 										? "mx-auto min-h-[125%] max-w-none"

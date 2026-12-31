@@ -278,7 +278,7 @@ export const PROJECTS: Project[] = [
 		intro: [
 			"Built for ",
 			{ label: "UCL MECH0016", href: "https://www.ucl.ac.uk/" },
-			" to dispense a week of medication from six bulk hoppers using only two motors and a sliding dog clutch, eliminating manual pre-sorting.",
+			" with Levi, Gaspard, Selim, Youssef, and Théo to dispense a week of medication from six bulk hoppers using only two motors and a sliding dog clutch, eliminating manual pre-sorting.",
 		],
 		notes: [
 			{

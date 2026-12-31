@@ -76,16 +76,12 @@ body {
 
 :root {
   --ground: #002fff;
-  --ground-glow: #113cff;
-  --mx: 74%;
-  --my: 26%;
   --sheen-x: 50%;
   --sheen-angle: 125deg;
 }
 
 html[data-theme="black"] {
   --ground: #000000;
-  --ground-glow: #121212;
 }
 
 html[data-theme="black"] .portrait-photo {
@@ -94,11 +90,6 @@ html[data-theme="black"] .portrait-photo {
 
 .blue-ground {
   background-color: var(--ground);
-  background-image: radial-gradient(
-    75% 70% at var(--mx) var(--my),
-    var(--ground-glow) 0%,
-    var(--ground) 70%
-  );
 }
 
 /* Jakub Krehel staggered card entrance (opacity + blur + translateY, no scale) */
@@ -132,8 +123,6 @@ html[data-theme="black"] .portrait-photo {
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 1em;
-  height: 1em;
 }
 
 .icon-swap-item {
@@ -544,7 +533,7 @@ body:has(.til) {
   aspect-ratio: auto;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   overflow: visible;
 }
 

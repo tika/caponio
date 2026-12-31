@@ -605,7 +605,7 @@ export function InstrumentLayout({
 											if (!expanded) setActiveSlug(project.slug);
 										}}
 										className={[
-											"py-1.5 px-2.5 -mx-2.5 flex items-center gap-3 text-sm transition-colors duration-150 w-fit",
+											"py-1.5 px-2.5 -mx-2.5 flex items-center gap-3 text-sm w-fit",
 											isActive
 												? "silver-plate"
 												: "text-white/80 hover:text-white",
